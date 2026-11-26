@@ -1,0 +1,4833 @@
+{
+ "dataset": "SeekDB 智能图书馆实验书籍素材库",
+ "version": "2.0",
+ "collected_at": "2026-11-26",
+ "book_count": 100,
+ "category_count": 9,
+ "categories": [
+  "科幻小说",
+  "中国文学",
+  "外国文学",
+  "历史",
+  "社会学",
+  "哲学",
+  "科普",
+  "人工智能",
+  "计算机科学"
+ ],
+ "books": [
+  {
+   "book_id": "B001",
+   "isbn": "9787536692930",
+   "title": "三体",
+   "authors": [
+    {
+     "name": "刘慈欣",
+     "country": "中国",
+     "author_order": 1
+    }
+   ],
+   "author_names": [
+    "刘慈欣"
+   ],
+   "translators": [],
+   "publisher": "重庆出版社",
+   "publish_year": 2021,
+   "category": "科幻小说",
+   "price_cny": 23.0,
+   "description": "从特殊年代的红岸工程切入，讲述地球文明首次接触三体文明后引发的科学危机与思想分化。作品把物理学、宇宙尺度和人类选择结合起来，适合检索外星接触、科技封锁与文明生存主题。",
+   "topics": [
+    "外星文明",
+    "红岸工程",
+    "基础科学",
+    "文明冲突",
+    "宇宙探索"
+   ],
+   "sample_inventory": {
+    "total_copies": 4,
+    "available_copies": 3,
+    "status": "ON_SHELF"
+   },
+   "cover": {
+    "local_path": "covers/B001.jpg",
+    "source_url": "https://img3.doubanio.com/view/subject/l/public/s34863232.jpg",
+    "source_page": "https://book.douban.com/subject/36892731/",
+    "source": "豆瓣读书",
+    "width": 1080,
+    "height": 1440,
+    "bytes": 105894,
+    "sha256": "7cff8727429e59a64899b3e4caf023c22d05c60c226f121afe6ef8abe0b6ca65"
+   },
+   "data_notes": "出版信息与封面来自来源页；简介和主题词为实验改写；馆藏数量与状态为虚构测试数据。",
+   "source_text": "书名：三体；作者：刘慈欣；类别：科幻小说；主题词：外星文明、红岸工程、基础科学、文明冲突、宇宙探索；简介：从特殊年代的红岸工程切入，讲述地球文明首次接触三体文明后引发的科学危机与思想分化。作品把物理学、宇宙尺度和人类选择结合起来，适合检索外星接触、科技封锁与文明生存主题。"
+  },
+  {
+   "book_id": "B002",
+   "isbn": "9787536693968",
+   "title": "三体2：黑暗森林",
+   "authors": [
+    {
+     "name": "刘慈欣",
+     "country": "中国",
+     "author_order": 1
+    }
+   ],
+   "author_names": [
+    "刘慈欣"
+   ],
+   "translators": [],
+   "publisher": "重庆出版社",
+   "publish_year": 2011,
+   "category": "科幻小说",
+   "price_cny": 32.0,
+   "description": "面对三体舰队与智子监控，人类启动面壁计划，罗辑从宇宙社会学推导出黑暗森林法则。故事讨论猜疑链、技术爆炸、战略威慑和文明博弈，也涉及未来智能技术与社会组织。",
+   "topics": [
+    "黑暗森林",
+    "面壁计划",
+    "宇宙社会学",
+    "战略威慑",
+    "人工智能"
+   ],
+   "sample_inventory": {
+    "total_copies": 3,
+    "available_copies": 2,
+    "status": "ON_SHELF"
+   },
+   "cover": {
+    "local_path": "covers/B002.jpg",
+    "source_url": "https://img9.doubanio.com/view/subject/l/public/s34850045.jpg",
+    "source_page": "https://book.douban.com/subject/36874301/",
+    "source": "豆瓣读书",
+    "width": 770,
+    "height": 1180,
+    "bytes": 213220,
+    "sha256": "e82e2b780f807a490280b6b82b1d388d42c7c87718eadda962ca19246d491d6d"
+   },
+   "data_notes": "出版信息与封面来自来源页；简介和主题词为实验改写；馆藏数量与状态为虚构测试数据。",
+   "source_text": "书名：三体2：黑暗森林；作者：刘慈欣；类别：科幻小说；主题词：黑暗森林、面壁计划、宇宙社会学、战略威慑、人工智能；简介：面对三体舰队与智子监控，人类启动面壁计划，罗辑从宇宙社会学推导出黑暗森林法则。故事讨论猜疑链、技术爆炸、战略威慑和文明博弈，也涉及未来智能技术与社会组织。"
+  },
+  {
+   "book_id": "B003",
+   "isbn": "9787229030933",
+   "title": "三体3：死神永生",
+   "authors": [
+    {
+     "name": "刘慈欣",
+     "country": "中国",
+     "author_order": 1
+    }
+   ],
+   "author_names": [
+    "刘慈欣"
+   ],
+   "translators": [],
+   "publisher": "重庆出版社",
+   "publish_year": 2011,
+   "category": "科幻小说",
+   "price_cny": 38.0,
+   "description": "程心与云天明的故事贯穿威慑失败、星际逃亡和宇宙终极命运。曲率驱动、黑域与降维打击等设定呈现技术选择的代价，适合讨论未来科技、人工智能时代的责任与文明延续。",
+   "topics": [
+    "曲率驱动",
+    "降维打击",
+    "星际航行",
+    "宇宙终点",
+    "科技伦理"
+   ],
+   "sample_inventory": {
+    "total_copies": 3,
+    "available_copies": 0,
+    "status": "ON_SHELF"
+   },
+   "cover": {
+    "local_path": "covers/B003.jpg",
+    "source_url": "https://img3.doubanio.com/view/subject/l/public/s34850049.jpg",
+    "source_page": "https://book.douban.com/subject/36874305/",
+    "source": "豆瓣读书",
+    "width": 800,
+    "height": 1200,
+    "bytes": 223921,
+    "sha256": "36a58ca4402a3732d7d9f50de6073b7790e4a89dcc0b57892d952bac5bb0167d"
+   },
+   "data_notes": "出版信息与封面来自来源页；简介和主题词为实验改写；馆藏数量与状态为虚构测试数据。",
+   "source_text": "书名：三体3：死神永生；作者：刘慈欣；类别：科幻小说；主题词：曲率驱动、降维打击、星际航行、宇宙终点、科技伦理；简介：程心与云天明的故事贯穿威慑失败、星际逃亡和宇宙终极命运。曲率驱动、黑域与降维打击等设定呈现技术选择的代价，适合讨论未来科技、人工智能时代的责任与文明延续。"
+  },
+  {
+   "book_id": "B004",
+   "isbn": "9787536493759",
+   "title": "流浪地球",
+   "authors": [
+    {
+     "name": "刘慈欣",
+     "country": "中国",
+     "author_order": 1
+    }
+   ],
+   "author_names": [
+    "刘慈欣"
+   ],
+   "translators": [],
+   "publisher": "四川科学技术出版社",
+   "publish_year": 2019,
+   "category": "科幻小说",
+   "price_cny": 68.0,
+   "description": "刘慈欣中短篇科幻小说集。同名作品设想太阳灾变前人类建造行星发动机、带着地球寻找新家园，其他故事也关注科学发现、工程壮举、乡村教育与普通人在宇宙中的位置。",
+   "topics": [
+    "太阳危机",
+    "行星发动机",
+    "人类共同体",
+    "科学想象",
+    "短篇科幻"
+   ],
+   "sample_inventory": {
+    "total_copies": 5,
+    "available_copies": 4,
+    "status": "ON_SHELF"
+   },
+   "cover": {
+    "local_path": "covers/B004.jpg",
+    "source_url": "https://img3.doubanio.com/view/subject/l/public/s29989149.jpg",
+    "source_page": "https://book.douban.com/subject/30443982/",
+    "source": "豆瓣读书",
+    "width": 800,
+    "height": 1113,
+    "bytes": 188943,
+    "sha256": "9c3b200e1feba772ef59523dd3c124fa3a1edb192e23792067560132eb0147ff"
+   },
+   "data_notes": "出版信息与封面来自来源页；简介和主题词为实验改写；馆藏数量与状态为虚构测试数据。",
+   "source_text": "书名：流浪地球；作者：刘慈欣；类别：科幻小说；主题词：太阳危机、行星发动机、人类共同体、科学想象、短篇科幻；简介：刘慈欣中短篇科幻小说集。同名作品设想太阳灾变前人类建造行星发动机、带着地球寻找新家园，其他故事也关注科学发现、工程壮举、乡村教育与普通人在宇宙中的位置。"
+  },
+  {
+   "book_id": "B005",
+   "isbn": "9787506365437",
+   "title": "活着",
+   "authors": [
+    {
+     "name": "余华",
+     "country": "中国",
+     "author_order": 1
+    }
+   ],
+   "author_names": [
+    "余华"
+   ],
+   "translators": [],
+   "publisher": "作家出版社",
+   "publish_year": 2012,
+   "category": "中国文学",
+   "price_cny": 28.0,
+   "description": "以福贵一家的命运为主线，在个人与家庭的悲欢离合中呈现时代变迁。语言朴素克制，重点不是渲染苦难，而是表现普通人在失去之后仍然维持生活、亲情与尊严的力量。",
+   "topics": [
+    "生命韧性",
+    "家庭亲情",
+    "时代变迁",
+    "苦难",
+    "乡村生活"
+   ],
+   "sample_inventory": {
+    "total_copies": 6,
+    "available_copies": 5,
+    "status": "ON_SHELF"
+   },
+   "cover": {
+    "local_path": "covers/B005.jpg",
+    "source_url": "https://img9.doubanio.com/view/subject/l/public/s29869926.jpg",
+    "source_page": "https://book.douban.com/subject/4913064/",
+    "source": "豆瓣读书",
+    "width": 347,
+    "height": 500,
+    "bytes": 11569,
+    "sha256": "d703f3a2f9d0cb8cb5f2f4511a0762d65e3091d05735b0864855db5051a93762"
+   },
+   "data_notes": "出版信息与封面来自来源页；简介和主题词为实验改写；馆藏数量与状态为虚构测试数据。",
+   "source_text": "书名：活着；作者：余华；类别：中国文学；主题词：生命韧性、家庭亲情、时代变迁、苦难、乡村生活；简介：以福贵一家的命运为主线，在个人与家庭的悲欢离合中呈现时代变迁。语言朴素克制，重点不是渲染苦难，而是表现普通人在失去之后仍然维持生活、亲情与尊严的力量。"
+  },
+  {
+   "book_id": "B006",
+   "isbn": "9787020090006",
+   "title": "围城",
+   "authors": [
+    {
+     "name": "钱钟书",
+     "country": "中国",
+     "author_order": 1
+    }
+   ],
+   "author_names": [
+    "钱钟书"
+   ],
+   "translators": [],
+   "publisher": "人民文学出版社",
+   "publish_year": 1991,
+   "category": "中国文学",
+   "price_cny": 39.0,
+   "description": "围绕方鸿渐回国后的求职、爱情与婚姻展开，以机智幽默的语言观察知识分子的自我矛盾。‘围城’既指婚姻关系，也象征人在职业、身份和理想之间进退两难的处境。",
+   "topics": [
+    "知识分子",
+    "婚姻",
+    "讽刺小说",
+    "留学",
+    "人生困境"
+   ],
+   "sample_inventory": {
+    "total_copies": 4,
+    "available_copies": 3,
+    "status": "ON_SHELF"
+   },
+   "cover": {
+    "local_path": "covers/B006.jpg",
+    "source_url": "https://img3.doubanio.com/view/subject/l/public/s11276847.jpg",
+    "source_page": "https://book.douban.com/subject/11524204/",
+    "source": "豆瓣读书",
+    "width": 338,
+    "height": 500,
+    "bytes": 64213,
+    "sha256": "2c00755dd751e3899d832283ae28036fa3aae9385b35fe526030a276392bc0fd"
+   },
+   "data_notes": "出版信息与封面来自来源页；简介和主题词为实验改写；馆藏数量与状态为虚构测试数据。",
+   "source_text": "书名：围城；作者：钱钟书；类别：中国文学；主题词：知识分子、婚姻、讽刺小说、留学、人生困境；简介：围绕方鸿渐回国后的求职、爱情与婚姻展开，以机智幽默的语言观察知识分子的自我矛盾。‘围城’既指婚姻关系，也象征人在职业、身份和理想之间进退两难的处境。"
+  },
+  {
+   "book_id": "B007",
+   "isbn": "9787530216781",
+   "title": "平凡的世界",
+   "authors": [
+    {
+     "name": "路遥",
+     "country": "中国",
+     "author_order": 1
+    }
+   ],
+   "author_names": [
+    "路遥"
+   ],
+   "translators": [],
+   "publisher": "北京十月文艺出版社",
+   "publish_year": 2017,
+   "category": "中国文学",
+   "price_cny": 108.0,
+   "description": "以孙少安、孙少平兄弟为中心，描绘社会转型时期乡村与城市青年的劳动、爱情和理想。人物在贫困与机会之间作出选择，展现平凡生活中改变命运的愿望和坚韧精神。",
+   "topics": [
+    "城乡变迁",
+    "青年奋斗",
+    "劳动",
+    "理想",
+    "家庭"
+   ],
+   "sample_inventory": {
+    "total_copies": 3,
+    "available_copies": 2,
+    "status": "ON_SHELF"
+   },
+   "cover": {
+    "local_path": "covers/B007.jpg",
+    "source_url": "https://img3.doubanio.com/view/subject/l/public/s29980023.jpg",
+    "source_page": "https://book.douban.com/subject/27186298/",
+    "source": "豆瓣读书",
+    "width": 420,
+    "height": 595,
+    "bytes": 33983,
+    "sha256": "c1e3830614e466e916b6c01891fbc0206a43d9338c8a5717d62c5d5242a2d0ca"
+   },
+   "data_notes": "出版信息与封面来自来源页；简介和主题词为实验改写；馆藏数量与状态为虚构测试数据。",
+   "source_text": "书名：平凡的世界；作者：路遥；类别：中国文学；主题词：城乡变迁、青年奋斗、劳动、理想、家庭；简介：以孙少安、孙少平兄弟为中心，描绘社会转型时期乡村与城市青年的劳动、爱情和理想。人物在贫困与机会之间作出选择，展现平凡生活中改变命运的愿望和坚韧精神。"
+  },
+  {
+   "book_id": "B008",
+   "isbn": "9787020002207",
+   "title": "红楼梦（下）",
+   "authors": [
+    {
+     "name": "曹雪芹",
+     "country": "中国",
+     "author_order": 1
+    },
+    {
+     "name": "高鹗",
+     "country": "中国",
+     "author_order": 2
+    }
+   ],
+   "author_names": [
+    "曹雪芹",
+    "高鹗"
+   ],
+   "translators": [],
+   "publisher": "人民文学出版社",
+   "publish_year": 1982,
+   "category": "中国文学",
+   "price_cny": null,
+   "description": "中国古典小说《红楼梦》的下册，继续展开贾府由盛转衰及宝玉、黛玉等人的命运。作品通过家族日常、诗词礼俗和人物关系，呈现传统社会结构与青春理想的破灭。",
+   "topics": [
+    "古典小说",
+    "家族兴衰",
+    "宝黛爱情",
+    "社会风俗",
+    "悲剧"
+   ],
+   "sample_inventory": {
+    "total_copies": 2,
+    "available_copies": 1,
+    "status": "OFF_SHELF"
+   },
+   "cover": {
+    "local_path": "covers/B008.jpg",
+    "source_url": "https://img3.doubanio.com/view/subject/l/public/s35281077.jpg",
+    "source_page": "https://book.douban.com/subject/37668119/",
+    "source": "豆瓣读书",
+    "width": 746,
+    "height": 928,
+    "bytes": 144449,
+    "sha256": "489a688a25e06c4fd939a1c1bb171cef0d768dfb4088964cdf063a79cb8b63b9"
+   },
+   "data_notes": "出版信息与封面来自来源页；简介和主题词为实验改写；馆藏数量与状态为虚构测试数据。",
+   "source_text": "书名：红楼梦（下）；作者：曹雪芹、高鹗；类别：中国文学；主题词：古典小说、家族兴衰、宝黛爱情、社会风俗、悲剧；简介：中国古典小说《红楼梦》的下册，继续展开贾府由盛转衰及宝玉、黛玉等人的命运。作品通过家族日常、诗词礼俗和人物关系，呈现传统社会结构与青春理想的破灭。"
+  },
+  {
+   "book_id": "B009",
+   "isbn": "9787544253994",
+   "title": "百年孤独",
+   "authors": [
+    {
+     "name": "加西亚·马尔克斯",
+     "country": "哥伦比亚",
+     "author_order": 1
+    }
+   ],
+   "author_names": [
+    "加西亚·马尔克斯"
+   ],
+   "translators": [
+    "范晔"
+   ],
+   "publisher": "南海出版公司",
+   "publish_year": 2011,
+   "category": "外国文学",
+   "price_cny": 39.5,
+   "description": "讲述布恩迪亚家族多代人在马孔多小镇的兴衰，将神话、历史与日常生活交织在一起。反复出现的名字和命运构成循环，讨论孤独、记忆、战争以及拉丁美洲社会的变迁。",
+   "topics": [
+    "魔幻现实主义",
+    "家族史诗",
+    "孤独",
+    "拉丁美洲",
+    "时间与记忆"
+   ],
+   "sample_inventory": {
+    "total_copies": 4,
+    "available_copies": 3,
+    "status": "ON_SHELF"
+   },
+   "cover": {
+    "local_path": "covers/B009.jpg",
+    "source_url": "https://img3.doubanio.com/view/subject/l/public/s27237850.jpg",
+    "source_page": "https://book.douban.com/subject/6082808/",
+    "source": "豆瓣读书",
+    "width": 353,
+    "height": 500,
+    "bytes": 50799,
+    "sha256": "a29521adb64aeaea665dc2db6c8918155a7dadd83b727e658430ac03b8485679"
+   },
+   "data_notes": "出版信息与封面来自来源页；简介和主题词为实验改写；馆藏数量与状态为虚构测试数据。",
+   "source_text": "书名：百年孤独；作者：加西亚·马尔克斯；类别：外国文学；主题词：魔幻现实主义、家族史诗、孤独、拉丁美洲、时间与记忆；简介：讲述布恩迪亚家族多代人在马孔多小镇的兴衰，将神话、历史与日常生活交织在一起。反复出现的名字和命运构成循环，讨论孤独、记忆、战争以及拉丁美洲社会的变迁。"
+  },
+  {
+   "book_id": "B010",
+   "isbn": "9787508647357",
+   "title": "人类简史：从动物到上帝",
+   "authors": [
+    {
+     "name": "尤瓦尔·赫拉利",
+     "country": "以色列",
+     "author_order": 1
+    }
+   ],
+   "author_names": [
+    "尤瓦尔·赫拉利"
+   ],
+   "translators": [
+    "林俊宏"
+   ],
+   "publisher": "中信出版社",
+   "publish_year": 2014,
+   "category": "历史",
+   "price_cny": 68.0,
+   "description": "从认知革命、农业革命到科学革命梳理智人历史，讨论货币、国家、宗教和公司等共同想象如何促成大规模合作，并反思资本主义、帝国与科技怎样改变人类和其他生物。",
+   "topics": [
+    "认知革命",
+    "农业革命",
+    "科学革命",
+    "人类演化",
+    "共同想象"
+   ],
+   "sample_inventory": {
+    "total_copies": 5,
+    "available_copies": 4,
+    "status": "ON_SHELF"
+   },
+   "cover": {
+    "local_path": "covers/B010.jpg",
+    "source_url": "https://img3.doubanio.com/view/subject/l/public/s27814883.jpg",
+    "source_page": "https://book.douban.com/subject/25985021/",
+    "source": "豆瓣读书",
+    "width": 1080,
+    "height": 1563,
+    "bytes": 96710,
+    "sha256": "b89cc9d3f4d6528aaef598da6f7cfd55b2ba6595bfae00e97e8561fc2782629f"
+   },
+   "data_notes": "出版信息与封面来自来源页；简介和主题词为实验改写；馆藏数量与状态为虚构测试数据。",
+   "source_text": "书名：人类简史：从动物到上帝；作者：尤瓦尔·赫拉利；类别：历史；主题词：认知革命、农业革命、科学革命、人类演化、共同想象；简介：从认知革命、农业革命到科学革命梳理智人历史，讨论货币、国家、宗教和公司等共同想象如何促成大规模合作，并反思资本主义、帝国与科技怎样改变人类和其他生物。"
+  },
+  {
+   "book_id": "B011",
+   "isbn": "9787508672069",
+   "title": "未来简史：从智人到神人",
+   "authors": [
+    {
+     "name": "尤瓦尔·赫拉利",
+     "country": "以色列",
+     "author_order": 1
+    }
+   ],
+   "author_names": [
+    "尤瓦尔·赫拉利"
+   ],
+   "translators": [
+    "林俊宏"
+   ],
+   "publisher": "中信出版社",
+   "publish_year": 2025,
+   "category": "历史",
+   "price_cny": null,
+   "description": "面向未来讨论人工智能、生物技术和数据主义可能带来的社会变化，追问算法比人更了解自己之后，自由意志、人的价值与政治权力将如何变化，适合检索科技伦理和未来社会。",
+   "topics": [
+    "人工智能",
+    "数据主义",
+    "生物科技",
+    "算法",
+    "人类未来"
+   ],
+   "sample_inventory": {
+    "total_copies": 4,
+    "available_copies": 3,
+    "status": "ON_SHELF"
+   },
+   "cover": {
+    "local_path": "covers/B011.jpg",
+    "source_url": "https://img3.doubanio.com/view/subject/l/public/s35115442.jpg",
+    "source_page": "https://book.douban.com/subject/37294999/",
+    "source": "豆瓣读书",
+    "width": 1080,
+    "height": 1635,
+    "bytes": 146738,
+    "sha256": "ea2e9955c07478bf22de91649075a1f5920578667bea0a4cc839e5f3cdbe1f7f"
+   },
+   "data_notes": "出版信息与封面来自来源页；简介和主题词为实验改写；馆藏数量与状态为虚构测试数据。",
+   "source_text": "书名：未来简史：从智人到神人；作者：尤瓦尔·赫拉利；类别：历史；主题词：人工智能、数据主义、生物科技、算法、人类未来；简介：面向未来讨论人工智能、生物技术和数据主义可能带来的社会变化，追问算法比人更了解自己之后，自由意志、人的价值与政治权力将如何变化，适合检索科技伦理和未来社会。"
+  },
+  {
+   "book_id": "B012",
+   "isbn": "9787532772322",
+   "title": "枪炮、病菌与钢铁：人类社会的命运",
+   "authors": [
+    {
+     "name": "贾雷德·戴蒙德",
+     "country": "美国",
+     "author_order": 1
+    }
+   ],
+   "author_names": [
+    "贾雷德·戴蒙德"
+   ],
+   "translators": [
+    "谢延光"
+   ],
+   "publisher": "上海译文出版社",
+   "publish_year": 2016,
+   "category": "历史",
+   "price_cny": 55.0,
+   "description": "从地理、动植物驯化、病菌和技术传播解释不同大陆社会发展的差异，反对以种族优劣说明历史。跨学科视角把生态环境与粮食生产、人口规模和国家形成联系起来。",
+   "topics": [
+    "文明差异",
+    "地理环境",
+    "农业起源",
+    "病菌",
+    "技术传播"
+   ],
+   "sample_inventory": {
+    "total_copies": 3,
+    "available_copies": 2,
+    "status": "ON_SHELF"
+   },
+   "cover": {
+    "local_path": "covers/B012.jpg",
+    "source_url": "https://img3.doubanio.com/view/subject/l/public/s28919530.jpg",
+    "source_page": "https://book.douban.com/subject/26743265/",
+    "source": "豆瓣读书",
+    "width": 1080,
+    "height": 1523,
+    "bytes": 268886,
+    "sha256": "c5a250d6f86cec908a7dcb968cc40f664724dea745837bce75c3eb68cea67479"
+   },
+   "data_notes": "出版信息与封面来自来源页；简介和主题词为实验改写；馆藏数量与状态为虚构测试数据。",
+   "source_text": "书名：枪炮、病菌与钢铁：人类社会的命运；作者：贾雷德·戴蒙德；类别：历史；主题词：文明差异、地理环境、农业起源、病菌、技术传播；简介：从地理、动植物驯化、病菌和技术传播解释不同大陆社会发展的差异，反对以种族优劣说明历史。跨学科视角把生态环境与粮食生产、人口规模和国家形成联系起来。"
+  },
+  {
+   "book_id": "B013",
+   "isbn": "9787108009821",
+   "title": "万历十五年",
+   "authors": [
+    {
+     "name": "黄仁宇",
+     "country": "美国",
+     "author_order": 1
+    }
+   ],
+   "author_names": [
+    "黄仁宇"
+   ],
+   "translators": [],
+   "publisher": "生活·读书·新知三联书店",
+   "publish_year": 1997,
+   "category": "历史",
+   "price_cny": 18.0,
+   "description": "选取明代万历十五年前后的历史人物与事件，分析皇帝、文官集团、财政和军事制度之间的牵制。通过张居正、海瑞等人的处境，说明个人努力如何受到制度结构限制。",
+   "topics": [
+    "明代政治",
+    "制度史",
+    "张居正",
+    "海瑞",
+    "大历史观"
+   ],
+   "sample_inventory": {
+    "total_copies": 3,
+    "available_copies": 2,
+    "status": "ON_SHELF"
+   },
+   "cover": {
+    "local_path": "covers/B013.jpg",
+    "source_url": "https://img9.doubanio.com/view/subject/l/public/s1800355.jpg",
+    "source_page": "https://book.douban.com/subject/1041482/",
+    "source": "豆瓣读书",
+    "width": 500,
+    "height": 744,
+    "bytes": 102023,
+    "sha256": "47ce6f971da257b92c803b7c35cfae732a0e621e45d91c22e225299b140c1a27"
+   },
+   "data_notes": "出版信息与封面来自来源页；简介和主题词为实验改写；馆藏数量与状态为虚构测试数据。",
+   "source_text": "书名：万历十五年；作者：黄仁宇；类别：历史；主题词：明代政治、制度史、张居正、海瑞、大历史观；简介：选取明代万历十五年前后的历史人物与事件，分析皇帝、文官集团、财政和军事制度之间的牵制。通过张居正、海瑞等人的处境，说明个人努力如何受到制度结构限制。"
+  },
+  {
+   "book_id": "B014",
+   "isbn": "9787208161603",
+   "title": "乡土中国",
+   "authors": [
+    {
+     "name": "费孝通",
+     "country": "中国",
+     "author_order": 1
+    }
+   ],
+   "author_names": [
+    "费孝通"
+   ],
+   "translators": [],
+   "publisher": "上海人民出版社",
+   "publish_year": 2019,
+   "category": "社会学",
+   "price_cny": null,
+   "description": "以简洁篇幅分析中国乡村社会的结构，提出差序格局、礼治秩序、无讼和长老统治等概念，帮助理解熟人关系、家族制度、道德规范及现代化过程中的社会变化。",
+   "topics": [
+    "差序格局",
+    "熟人社会",
+    "礼治秩序",
+    "乡村社会",
+    "社会结构"
+   ],
+   "sample_inventory": {
+    "total_copies": 5,
+    "available_copies": 5,
+    "status": "ON_SHELF"
+   },
+   "cover": {
+    "local_path": "covers/B014.jpg",
+    "source_url": "https://img2.doubanio.com/view/subject/l/public/s33523171.jpg",
+    "source_page": "https://book.douban.com/subject/34892989/",
+    "source": "豆瓣读书",
+    "width": 750,
+    "height": 1063,
+    "bytes": 179942,
+    "sha256": "e5dd48d087c810f37dbf913b0a0c21f83edca469fbee3d2b0991f6ae2c3d288d"
+   },
+   "data_notes": "出版信息与封面来自来源页；简介和主题词为实验改写；馆藏数量与状态为虚构测试数据。",
+   "source_text": "书名：乡土中国；作者：费孝通；类别：社会学；主题词：差序格局、熟人社会、礼治秩序、乡村社会、社会结构；简介：以简洁篇幅分析中国乡村社会的结构，提出差序格局、礼治秩序、无讼和长老统治等概念，帮助理解熟人关系、家族制度、道德规范及现代化过程中的社会变化。"
+  },
+  {
+   "book_id": "B015",
+   "isbn": "9787506394864",
+   "title": "苏菲的世界",
+   "authors": [
+    {
+     "name": "乔斯坦·贾德",
+     "country": "挪威",
+     "author_order": 1
+    }
+   ],
+   "author_names": [
+    "乔斯坦·贾德"
+   ],
+   "translators": [
+    "萧宝森"
+   ],
+   "publisher": "作家出版社",
+   "publish_year": 2017,
+   "category": "哲学",
+   "price_cny": 38.0,
+   "description": "少女苏菲通过神秘来信和哲学课程接触从古希腊到现代的重要思想家。小说把‘我是谁’‘世界从何而来’等问题融入悬念故事，适合作为西方哲学史与批判性思考的入门读物。",
+   "topics": [
+    "哲学入门",
+    "西方哲学史",
+    "存在",
+    "知识",
+    "成长小说"
+   ],
+   "sample_inventory": {
+    "total_copies": 4,
+    "available_copies": 3,
+    "status": "ON_SHELF"
+   },
+   "cover": {
+    "local_path": "covers/B015.jpg",
+    "source_url": "https://img9.doubanio.com/view/subject/l/public/s29580784.jpg",
+    "source_page": "https://book.douban.com/subject/27172839/",
+    "source": "豆瓣读书",
+    "width": 339,
+    "height": 499,
+    "bytes": 38071,
+    "sha256": "2d09386dad2d7924965f4269bfc5474a58c04ae7c601dc9458a9628ff4f013d8"
+   },
+   "data_notes": "出版信息与封面来自来源页；简介和主题词为实验改写；馆藏数量与状态为虚构测试数据。",
+   "source_text": "书名：苏菲的世界；作者：乔斯坦·贾德；类别：哲学；主题词：哲学入门、西方哲学史、存在、知识、成长小说；简介：少女苏菲通过神秘来信和哲学课程接触从古希腊到现代的重要思想家。小说把‘我是谁’‘世界从何而来’等问题融入悬念故事，适合作为西方哲学史与批判性思考的入门读物。"
+  },
+  {
+   "book_id": "B016",
+   "isbn": "9787532761760",
+   "title": "局外人",
+   "authors": [
+    {
+     "name": "阿尔贝·加缪",
+     "country": "法国",
+     "author_order": 1
+    }
+   ],
+   "author_names": [
+    "阿尔贝·加缪"
+   ],
+   "translators": [
+    "柳鸣九"
+   ],
+   "publisher": "上海译文出版社",
+   "publish_year": 2013,
+   "category": "外国文学",
+   "price_cny": 32.0,
+   "description": "默尔索在母亲葬礼后的平静表现，与后来案件审判中社会对他的道德评判形成冲突。小说以冷峻叙述呈现个体与规范的疏离，引导读者思考荒诞、真实和存在的意义。",
+   "topics": [
+    "荒诞哲学",
+    "存在主义",
+    "社会规范",
+    "审判",
+    "异化"
+   ],
+   "sample_inventory": {
+    "total_copies": 3,
+    "available_copies": 2,
+    "status": "ON_SHELF"
+   },
+   "cover": {
+    "local_path": "covers/B016.jpg",
+    "source_url": "https://img3.doubanio.com/view/subject/l/public/s27003183.jpg",
+    "source_page": "https://book.douban.com/subject/24257486/",
+    "source": "豆瓣读书",
+    "width": 1080,
+    "height": 1554,
+    "bytes": 236530,
+    "sha256": "290d44dc2a2c0b0c624ca32e5dd4aaff622881b5af1a8de3fe136f0d16ab239b"
+   },
+   "data_notes": "出版信息与封面来自来源页；简介和主题词为实验改写；馆藏数量与状态为虚构测试数据。",
+   "source_text": "书名：局外人；作者：阿尔贝·加缪；类别：外国文学；主题词：荒诞哲学、存在主义、社会规范、审判、异化；简介：默尔索在母亲葬礼后的平静表现，与后来案件审判中社会对他的道德评判形成冲突。小说以冷峻叙述呈现个体与规范的疏离，引导读者思考荒诞、真实和存在的意义。"
+  },
+  {
+   "book_id": "B017",
+   "isbn": "9787532749003",
+   "title": "月亮和六便士",
+   "authors": [
+    {
+     "name": "威廉·萨默塞特·毛姆",
+     "country": "英国",
+     "author_order": 1
+    }
+   ],
+   "author_names": [
+    "威廉·萨默塞特·毛姆"
+   ],
+   "translators": [
+    "傅惟慈"
+   ],
+   "publisher": "上海译文出版社",
+   "publish_year": 2009,
+   "category": "外国文学",
+   "price_cny": 32.0,
+   "description": "以画家高更的经历为灵感，讲述斯特里克兰放弃稳定生活、追求绘画理想的过程。作品不把主人公简单塑造成英雄，而是让艺术激情、个人自由与对他人的伤害同时接受审视。",
+   "topics": [
+    "艺术理想",
+    "自由",
+    "世俗生活",
+    "高更",
+    "自我实现"
+   ],
+   "sample_inventory": {
+    "total_copies": 4,
+    "available_copies": 4,
+    "status": "ON_SHELF"
+   },
+   "cover": {
+    "local_path": "covers/B017.jpg",
+    "source_url": "https://img9.doubanio.com/view/subject/l/public/s6088624.jpg",
+    "source_page": "https://book.douban.com/subject/4123116/",
+    "source": "豆瓣读书",
+    "width": 354,
+    "height": 500,
+    "bytes": 92638,
+    "sha256": "ae1efb798711598736d093af9c205616a2329efafaf2be66662f43795abf975c"
+   },
+   "data_notes": "出版信息与封面来自来源页；简介和主题词为实验改写；馆藏数量与状态为虚构测试数据。",
+   "source_text": "书名：月亮和六便士；作者：威廉·萨默塞特·毛姆；类别：外国文学；主题词：艺术理想、自由、世俗生活、高更、自我实现；简介：以画家高更的经历为灵感，讲述斯特里克兰放弃稳定生活、追求绘画理想的过程。作品不把主人公简单塑造成英雄，而是让艺术激情、个人自由与对他人的伤害同时接受审视。"
+  },
+  {
+   "book_id": "B018",
+   "isbn": "9787544258609",
+   "title": "白夜行",
+   "authors": [
+    {
+     "name": "东野圭吾",
+     "country": "日本",
+     "author_order": 1
+    }
+   ],
+   "author_names": [
+    "东野圭吾"
+   ],
+   "translators": [
+    "刘姿君"
+   ],
+   "publisher": "南海出版公司",
+   "publish_year": 2013,
+   "category": "外国文学",
+   "price_cny": 39.5,
+   "description": "围绕一桩多年未解的案件，追踪唐泽雪穗与桐原亮司看似分离又彼此牵连的人生。叙事通过周围人物逐渐拼出真相，重点呈现秘密、伤害和共生关系造成的长期阴影。",
+   "topics": [
+    "悬疑推理",
+    "人性",
+    "童年创伤",
+    "共生关系",
+    "犯罪"
+   ],
+   "sample_inventory": {
+    "total_copies": 4,
+    "available_copies": 2,
+    "status": "ON_SHELF"
+   },
+   "cover": {
+    "local_path": "covers/B018.jpg",
+    "source_url": "https://img3.doubanio.com/view/subject/l/public/s24514468.jpg",
+    "source_page": "https://book.douban.com/subject/10554308/",
+    "source": "豆瓣读书",
+    "width": 643,
+    "height": 901,
+    "bytes": 48803,
+    "sha256": "d07e9307c68def5b1b6d03e070152fab969ed7069a499301e26bcdc796123c37"
+   },
+   "data_notes": "出版信息与封面来自来源页；简介和主题词为实验改写；馆藏数量与状态为虚构测试数据。",
+   "source_text": "书名：白夜行；作者：东野圭吾；类别：外国文学；主题词：悬疑推理、人性、童年创伤、共生关系、犯罪；简介：围绕一桩多年未解的案件，追踪唐泽雪穗与桐原亮司看似分离又彼此牵连的人生。叙事通过周围人物逐渐拼出真相，重点呈现秘密、伤害和共生关系造成的长期阴影。"
+  },
+  {
+   "book_id": "B019",
+   "isbn": "9787544267618",
+   "title": "嫌疑人X的献身",
+   "authors": [
+    {
+     "name": "东野圭吾",
+     "country": "日本",
+     "author_order": 1
+    }
+   ],
+   "author_names": [
+    "东野圭吾"
+   ],
+   "translators": [
+    "赵峻"
+   ],
+   "publisher": "南海出版公司",
+   "publish_year": 2014,
+   "category": "外国文学",
+   "price_cny": 35.0,
+   "description": "数学天才石神为帮助邻居掩盖案件设计严密谜局，物理学家汤川学则从逻辑与人情两端逼近真相。小说将诡计、推理和人物牺牲结合，讨论理性能否安排爱与道德。",
+   "topics": [
+    "数学天才",
+    "逻辑推理",
+    "牺牲",
+    "犯罪谜局",
+    "汤川学"
+   ],
+   "sample_inventory": {
+    "total_copies": 3,
+    "available_copies": 1,
+    "status": "ON_SHELF"
+   },
+   "cover": {
+    "local_path": "covers/B019.jpg",
+    "source_url": "https://img2.doubanio.com/view/subject/l/public/s27676061.jpg",
+    "source_page": "https://book.douban.com/subject/25924253/",
+    "source": "豆瓣读书",
+    "width": 1080,
+    "height": 1437,
+    "bytes": 466355,
+    "sha256": "e5027a888d88c717a47f0f1084d70067cced958543bc0ec9beaa8cf6be513505"
+   },
+   "data_notes": "出版信息与封面来自来源页；简介和主题词为实验改写；馆藏数量与状态为虚构测试数据。",
+   "source_text": "书名：嫌疑人X的献身；作者：东野圭吾；类别：外国文学；主题词：数学天才、逻辑推理、牺牲、犯罪谜局、汤川学；简介：数学天才石神为帮助邻居掩盖案件设计严密谜局，物理学家汤川学则从逻辑与人情两端逼近真相。小说将诡计、推理和人物牺牲结合，讨论理性能否安排爱与道德。"
+  },
+  {
+   "book_id": "B020",
+   "isbn": "9787302423287",
+   "title": "机器学习",
+   "authors": [
+    {
+     "name": "周志华",
+     "country": "中国",
+     "author_order": 1
+    }
+   ],
+   "author_names": [
+    "周志华"
+   ],
+   "translators": [],
+   "publisher": "清华大学出版社",
+   "publish_year": 2016,
+   "category": "人工智能",
+   "price_cny": 88.0,
+   "description": "系统介绍机器学习基础与主要方法，包括模型评估、线性模型、决策树、神经网络、支持向量机、贝叶斯分类、集成学习和聚类，适合作为人工智能课程与算法实践的教材。",
+   "topics": [
+    "机器学习",
+    "模型评估",
+    "决策树",
+    "支持向量机",
+    "集成学习",
+    "聚类"
+   ],
+   "sample_inventory": {
+    "total_copies": 5,
+    "available_copies": 3,
+    "status": "ON_SHELF"
+   },
+   "cover": {
+    "local_path": "covers/B020.jpg",
+    "source_url": "https://img3.doubanio.com/view/subject/l/public/s28735609.jpg",
+    "source_page": "https://book.douban.com/subject/26708119/",
+    "source": "豆瓣读书",
+    "width": 715,
+    "height": 833,
+    "bytes": 58219,
+    "sha256": "6c462f3dfe4ba5427bca4a8cfa6a70112f64b7c14029ee861656a09ab7d87444"
+   },
+   "data_notes": "出版信息与封面来自来源页；简介和主题词为实验改写；馆藏数量与状态为虚构测试数据。",
+   "source_text": "书名：机器学习；作者：周志华；类别：人工智能；主题词：机器学习、模型评估、决策树、支持向量机、集成学习、聚类；简介：系统介绍机器学习基础与主要方法，包括模型评估、线性模型、决策树、神经网络、支持向量机、贝叶斯分类、集成学习和聚类，适合作为人工智能课程与算法实践的教材。"
+  },
+  {
+   "book_id": "B021",
+   "isbn": "9787115461476",
+   "title": "深度学习",
+   "authors": [
+    {
+     "name": "伊恩·古德费洛",
+     "country": "美国",
+     "author_order": 1
+    },
+    {
+     "name": "约书亚·本吉奥",
+     "country": "加拿大",
+     "author_order": 2
+    },
+    {
+     "name": "亚伦·库维尔",
+     "country": "美国",
+     "author_order": 3
+    }
+   ],
+   "author_names": [
+    "伊恩·古德费洛",
+    "约书亚·本吉奥",
+    "亚伦·库维尔"
+   ],
+   "translators": [
+    "赵申剑",
+    "黎彧君",
+    "符天凡",
+    "李凯"
+   ],
+   "publisher": "人民邮电出版社",
+   "publish_year": 2017,
+   "category": "人工智能",
+   "price_cny": 168.0,
+   "description": "深度学习领域经典教材，从线性代数、概率和数值优化出发，讲解前馈网络、正则化、卷积网络、循环网络及表示学习，适合理解现代人工智能模型的理论基础。",
+   "topics": [
+    "深度学习",
+    "神经网络",
+    "卷积网络",
+    "循环网络",
+    "表示学习",
+    "优化"
+   ],
+   "sample_inventory": {
+    "total_copies": 5,
+    "available_copies": 2,
+    "status": "ON_SHELF"
+   },
+   "cover": {
+    "local_path": "covers/B021.jpg",
+    "source_url": "https://img3.doubanio.com/view/subject/l/public/s29518349.jpg",
+    "source_page": "https://book.douban.com/subject/27087503/",
+    "source": "豆瓣读书",
+    "width": 356,
+    "height": 500,
+    "bytes": 107635,
+    "sha256": "b248500019808fbb3b268f01c71ad1e8dbd2e7e44bb0d3f033405d853e395b23"
+   },
+   "data_notes": "出版信息与封面来自来源页；简介和主题词为实验改写；馆藏数量与状态为虚构测试数据。",
+   "source_text": "书名：深度学习；作者：伊恩·古德费洛、约书亚·本吉奥、亚伦·库维尔；类别：人工智能；主题词：深度学习、神经网络、卷积网络、循环网络、表示学习、优化；简介：深度学习领域经典教材，从线性代数、概率和数值优化出发，讲解前馈网络、正则化、卷积网络、循环网络及表示学习，适合理解现代人工智能模型的理论基础。"
+  },
+  {
+   "book_id": "B022",
+   "isbn": "9787302517276",
+   "title": "统计学习方法（第2版）",
+   "authors": [
+    {
+     "name": "李航",
+     "country": "中国",
+     "author_order": 1
+    }
+   ],
+   "author_names": [
+    "李航"
+   ],
+   "translators": [],
+   "publisher": "清华大学出版社",
+   "publish_year": 2019,
+   "category": "人工智能",
+   "price_cny": 98.0,
+   "description": "从统计学习角度讲解监督学习的主要模型，包括感知机、朴素贝叶斯、决策树、逻辑斯蒂回归、支持向量机、隐马尔可夫模型和条件随机场，兼顾公式推导与算法步骤。",
+   "topics": [
+    "统计学习",
+    "监督学习",
+    "感知机",
+    "隐马尔可夫模型",
+    "条件随机场"
+   ],
+   "sample_inventory": {
+    "total_copies": 4,
+    "available_copies": 4,
+    "status": "ON_SHELF"
+   },
+   "cover": {
+    "local_path": "covers/B022.jpg",
+    "source_url": "https://img3.doubanio.com/view/subject/l/public/s33778163.jpg",
+    "source_page": "https://book.douban.com/subject/33437381/",
+    "source": "豆瓣读书",
+    "width": 733,
+    "height": 957,
+    "bytes": 44695,
+    "sha256": "3ba2c7513d15fbce5d8f6e1833b813f9361c430534d227d42510e91e892aabf6"
+   },
+   "data_notes": "出版信息与封面来自来源页；简介和主题词为实验改写；馆藏数量与状态为虚构测试数据。",
+   "source_text": "书名：统计学习方法（第2版）；作者：李航；类别：人工智能；主题词：统计学习、监督学习、感知机、隐马尔可夫模型、条件随机场；简介：从统计学习角度讲解监督学习的主要模型，包括感知机、朴素贝叶斯、决策树、逻辑斯蒂回归、支持向量机、隐马尔可夫模型和条件随机场，兼顾公式推导与算法步骤。"
+  },
+  {
+   "book_id": "B023",
+   "isbn": "9787115428028",
+   "title": "Python编程：从入门到实践",
+   "authors": [
+    {
+     "name": "埃里克·马瑟斯",
+     "country": "美国",
+     "author_order": 1
+    }
+   ],
+   "author_names": [
+    "埃里克·马瑟斯"
+   ],
+   "translators": [
+    "袁国忠"
+   ],
+   "publisher": "人民邮电出版社",
+   "publish_year": 2016,
+   "category": "计算机科学",
+   "price_cny": 89.0,
+   "description": "面向初学者介绍 Python 语法、数据结构、函数、类、文件与测试，并通过游戏、数据可视化和 Web 应用项目组织练习，适合作为本实验后端与数据处理编程的参考书。",
+   "topics": [
+    "Python",
+    "编程入门",
+    "项目实践",
+    "数据可视化",
+    "Web开发"
+   ],
+   "sample_inventory": {
+    "total_copies": 6,
+    "available_copies": 5,
+    "status": "ON_SHELF"
+   },
+   "cover": {
+    "local_path": "covers/B023.jpg",
+    "source_url": "https://img9.doubanio.com/view/subject/l/public/s28891775.jpg",
+    "source_page": "https://book.douban.com/subject/26829016/",
+    "source": "豆瓣读书",
+    "width": 591,
+    "height": 742,
+    "bytes": 89720,
+    "sha256": "e1056503de7d2c9d0e46c3bdbf696123096780851f115faaf5b95a6ea085fa04"
+   },
+   "data_notes": "出版信息与封面来自来源页；简介和主题词为实验改写；馆藏数量与状态为虚构测试数据。",
+   "source_text": "书名：Python编程：从入门到实践；作者：埃里克·马瑟斯；类别：计算机科学；主题词：Python、编程入门、项目实践、数据可视化、Web开发；简介：面向初学者介绍 Python 语法、数据结构、函数、类、文件与测试，并通过游戏、数据可视化和 Web 应用项目组织练习，适合作为本实验后端与数据处理编程的参考书。"
+  },
+  {
+   "book_id": "B024",
+   "isbn": "9787111407010",
+   "title": "算法导论（原书第3版）",
+   "authors": [
+    {
+     "name": "托马斯·H. 科尔曼",
+     "country": "美国",
+     "author_order": 1
+    },
+    {
+     "name": "查尔斯·E. 雷瑟森",
+     "country": "美国",
+     "author_order": 2
+    },
+    {
+     "name": "罗纳德·L. 里维斯特",
+     "country": "美国",
+     "author_order": 3
+    },
+    {
+     "name": "克利福德·斯坦",
+     "country": "美国",
+     "author_order": 4
+    }
+   ],
+   "author_names": [
+    "托马斯·H. 科尔曼",
+    "查尔斯·E. 雷瑟森",
+    "罗纳德·L. 里维斯特",
+    "克利福德·斯坦"
+   ],
+   "translators": [
+    "殷建平",
+    "徐云",
+    "王刚",
+    "刘晓光",
+    "苏明",
+    "邹恒明",
+    "王宏志"
+   ],
+   "publisher": "机械工业出版社",
+   "publish_year": 2012,
+   "category": "计算机科学",
+   "price_cny": 128.0,
+   "description": "全面介绍算法设计与分析，覆盖渐近复杂度、排序、数据结构、动态规划、贪心算法和图算法。既强调数学证明，也给出伪代码，适合作为计算机科学基础工具书。",
+   "topics": [
+    "算法",
+    "数据结构",
+    "动态规划",
+    "图算法",
+    "复杂度分析"
+   ],
+   "sample_inventory": {
+    "total_copies": 2,
+    "available_copies": 1,
+    "status": "ON_SHELF"
+   },
+   "cover": {
+    "local_path": "covers/B024.jpg",
+    "source_url": "https://img9.doubanio.com/view/subject/l/public/s25648004.jpg",
+    "source_page": "https://book.douban.com/subject/20432061/",
+    "source": "豆瓣读书",
+    "width": 515,
+    "height": 706,
+    "bytes": 91429,
+    "sha256": "a29a75eb8c528b6b964e01ec5a221f01bcc14a5f9b892e738efaf9cdaea1b096"
+   },
+   "data_notes": "出版信息与封面来自来源页；简介和主题词为实验改写；馆藏数量与状态为虚构测试数据。",
+   "source_text": "书名：算法导论（原书第3版）；作者：托马斯·H. 科尔曼、查尔斯·E. 雷瑟森、罗纳德·L. 里维斯特、克利福德·斯坦；类别：计算机科学；主题词：算法、数据结构、动态规划、图算法、复杂度分析；简介：全面介绍算法设计与分析，覆盖渐近复杂度、排序、数据结构、动态规划、贪心算法和图算法。既强调数学证明，也给出伪代码，适合作为计算机科学基础工具书。"
+  },
+  {
+   "book_id": "B025",
+   "isbn": "9787539983295",
+   "title": "银河帝国1：基地",
+   "authors": [
+    {
+     "name": "艾萨克·阿西莫夫",
+     "country": "美国",
+     "author_order": 1
+    }
+   ],
+   "author_names": [
+    "艾萨克·阿西莫夫"
+   ],
+   "translators": [
+    "叶李华"
+   ],
+   "publisher": "江苏凤凰文艺出版社",
+   "publish_year": 2015,
+   "category": "科幻小说",
+   "price_cny": 45.0,
+   "description": "银河帝国走向衰亡之际，哈里·谢顿用心理史学预测未来，并在银河边缘建立基地以保存知识。小说将数学预测、政治危机与文明复兴结合，适合检索宏大历史尺度的科幻作品。",
+   "topics": [
+    "心理史学",
+    "银河帝国",
+    "文明衰亡",
+    "科学预测",
+    "太空歌剧"
+   ],
+   "sample_inventory": {
+    "total_copies": 2,
+    "available_copies": 1,
+    "status": "ON_SHELF"
+   },
+   "cover": {
+    "local_path": "covers/B025.jpg",
+    "source_url": "https://img3.doubanio.com/view/subject/l/public/s34391220.jpg",
+    "source_page": "https://book.douban.com/subject/26389900/",
+    "source": "豆瓣读书",
+    "width": 1080,
+    "height": 1548,
+    "bytes": 206285,
+    "sha256": "5d4d0c6de5cf7db3421f2f870d353524c46c940d1e989819bc7feb9706ed2ced"
+   },
+   "data_notes": "出版信息与封面来自来源页；简介和主题词为实验改写；馆藏数量与状态为虚构测试数据。",
+   "source_text": "书名：银河帝国1：基地；作者：艾萨克·阿西莫夫；类别：科幻小说；主题词：心理史学、银河帝国、文明衰亡、科学预测、太空歌剧；简介：银河帝国走向衰亡之际，哈里·谢顿用心理史学预测未来，并在银河边缘建立基地以保存知识。小说将数学预测、政治危机与文明复兴结合，适合检索宏大历史尺度的科幻作品。"
+  },
+  {
+   "book_id": "B026",
+   "isbn": "9787539967363",
+   "title": "沙丘",
+   "authors": [
+    {
+     "name": "弗兰克·赫伯特",
+     "country": "美国",
+     "author_order": 1
+    }
+   ],
+   "author_names": [
+    "弗兰克·赫伯特"
+   ],
+   "translators": [
+    "潘振华"
+   ],
+   "publisher": "江苏凤凰文艺出版社",
+   "publish_year": 2017,
+   "category": "科幻小说",
+   "price_cny": 68.0,
+   "description": "保罗·厄崔迪家族前往沙漠星球厄拉科斯，围绕珍贵香料卷入政治与宗教冲突。作品把生态系统、资源争夺、殖民权力和预言叙事结合，构建复杂的未来社会。",
+   "topics": [
+    "沙漠星球",
+    "香料",
+    "生态",
+    "权力斗争",
+    "预言"
+   ],
+   "sample_inventory": {
+    "total_copies": 3,
+    "available_copies": 2,
+    "status": "ON_SHELF"
+   },
+   "cover": {
+    "local_path": "covers/B026.jpg",
+    "source_url": "https://img9.doubanio.com/view/subject/l/public/s29245314.jpg",
+    "source_page": "https://book.douban.com/subject/26836970/",
+    "source": "豆瓣读书",
+    "width": 1080,
+    "height": 1550,
+    "bytes": 541846,
+    "sha256": "d402858b8f06f89c81c0922e8bd2e35a22f4262800e7ac25c152952d707a946e"
+   },
+   "data_notes": "出版信息与封面来自来源页；简介和主题词为实验改写；馆藏数量与状态为虚构测试数据。",
+   "source_text": "书名：沙丘；作者：弗兰克·赫伯特；类别：科幻小说；主题词：沙漠星球、香料、生态、权力斗争、预言；简介：保罗·厄崔迪家族前往沙漠星球厄拉科斯，围绕珍贵香料卷入政治与宗教冲突。作品把生态系统、资源争夺、殖民权力和预言叙事结合，构建复杂的未来社会。"
+  },
+  {
+   "book_id": "B027",
+   "isbn": "9787544738767",
+   "title": "仿生人会梦见电子羊吗？",
+   "authors": [
+    {
+     "name": "菲利普·迪克",
+     "country": "美国",
+     "author_order": 1
+    }
+   ],
+   "author_names": [
+    "菲利普·迪克"
+   ],
+   "translators": [
+    "姚向辉"
+   ],
+   "publisher": "译林出版社",
+   "publish_year": 2013,
+   "category": "科幻小说",
+   "price_cny": 28.0,
+   "description": "赏金猎人德卡德在核战后的世界追捕逃亡仿生人，却不断遭遇真实与人工生命的边界问题。小说通过共情测试、电子动物和身份危机，追问何以为人以及机器是否拥有内在生活。",
+   "topics": [
+    "仿生人",
+    "人工智能",
+    "身份认同",
+    "共情",
+    "反乌托邦"
+   ],
+   "sample_inventory": {
+    "total_copies": 4,
+    "available_copies": 2,
+    "status": "ON_SHELF"
+   },
+   "cover": {
+    "local_path": "covers/B027.jpg",
+    "source_url": "https://img9.doubanio.com/view/subject/l/public/s26858994.jpg",
+    "source_page": "https://book.douban.com/subject/24715686/",
+    "source": "豆瓣读书",
+    "width": 1080,
+    "height": 1532,
+    "bytes": 229382,
+    "sha256": "0538b807faaa29c00c1b4574bb2a43eef66d3b03728db10990595d486a7ed792"
+   },
+   "data_notes": "出版信息与封面来自来源页；简介和主题词为实验改写；馆藏数量与状态为虚构测试数据。",
+   "source_text": "书名：仿生人会梦见电子羊吗？；作者：菲利普·迪克；类别：科幻小说；主题词：仿生人、人工智能、身份认同、共情、反乌托邦；简介：赏金猎人德卡德在核战后的世界追捕逃亡仿生人，却不断遭遇真实与人工生命的边界问题。小说通过共情测试、电子动物和身份危机，追问何以为人以及机器是否拥有内在生活。"
+  },
+  {
+   "book_id": "B028",
+   "isbn": "9787539951331",
+   "title": "神经漫游者",
+   "authors": [
+    {
+     "name": "威廉·吉布森",
+     "country": "美国",
+     "author_order": 1
+    }
+   ],
+   "author_names": [
+    "威廉·吉布森"
+   ],
+   "translators": [
+    "Denovo"
+   ],
+   "publisher": "江苏凤凰文艺出版社",
+   "publish_year": 2013,
+   "category": "科幻小说",
+   "price_cny": 32.0,
+   "description": "黑客凯斯受雇进入网络空间执行任务，逐渐发现幕后人工智能的目标。作品以高科技与底层生活并置的赛博朋克世界，讨论资本垄断、人体改造、数据自由和机器意识。",
+   "topics": [
+    "赛博朋克",
+    "网络空间",
+    "黑客",
+    "人工智能",
+    "虚拟现实"
+   ],
+   "sample_inventory": {
+    "total_copies": 5,
+    "available_copies": 4,
+    "status": "ON_SHELF"
+   },
+   "cover": {
+    "local_path": "covers/B028.jpg",
+    "source_url": "https://img2.doubanio.com/view/subject/l/public/s26817921.jpg",
+    "source_page": "https://book.douban.com/subject/24107596/",
+    "source": "豆瓣读书",
+    "width": 496,
+    "height": 714,
+    "bytes": 93358,
+    "sha256": "34dee224477123f756b376c5689747f9fee71c7271c139e557b40d6c8dcbd072"
+   },
+   "data_notes": "出版信息与封面来自来源页；简介和主题词为实验改写；馆藏数量与状态为虚构测试数据。",
+   "source_text": "书名：神经漫游者；作者：威廉·吉布森；类别：科幻小说；主题词：赛博朋克、网络空间、黑客、人工智能、虚拟现实；简介：黑客凯斯受雇进入网络空间执行任务，逐渐发现幕后人工智能的目标。作品以高科技与底层生活并置的赛博朋克世界，讨论资本垄断、人体改造、数据自由和机器意识。"
+  },
+  {
+   "book_id": "B029",
+   "isbn": "9787533944940",
+   "title": "安德的游戏",
+   "authors": [
+    {
+     "name": "奥森·斯科特·卡德",
+     "country": "美国",
+     "author_order": 1
+    }
+   ],
+   "author_names": [
+    "奥森·斯科特·卡德"
+   ],
+   "translators": [
+    "李毅"
+   ],
+   "publisher": "浙江文艺出版社",
+   "publish_year": 2016,
+   "category": "科幻小说",
+   "price_cny": 39.0,
+   "description": "面对虫族威胁，少年安德被送入战斗学校，通过模拟战争学习指挥与协作。故事在天才成长、军事训练和游戏规则之外，追问信息不透明时个人应为胜利承担怎样的道德责任。",
+   "topics": [
+    "战争训练",
+    "虫族",
+    "天才少年",
+    "模拟游戏",
+    "道德责任"
+   ],
+   "sample_inventory": {
+    "total_copies": 6,
+    "available_copies": 1,
+    "status": "ON_SHELF"
+   },
+   "cover": {
+    "local_path": "covers/B029.jpg",
+    "source_url": "https://img3.doubanio.com/view/subject/l/public/s28733028.jpg",
+    "source_page": "https://book.douban.com/subject/26767247/",
+    "source": "豆瓣读书",
+    "width": 1080,
+    "height": 1564,
+    "bytes": 171147,
+    "sha256": "9aff277a17e1b60caa654ba52394bb88610938bbd9dfd0c1c966dfb65c5a72ec"
+   },
+   "data_notes": "出版信息与封面来自来源页；简介和主题词为实验改写；馆藏数量与状态为虚构测试数据。",
+   "source_text": "书名：安德的游戏；作者：奥森·斯科特·卡德；类别：科幻小说；主题词：战争训练、虫族、天才少年、模拟游戏、道德责任；简介：面对虫族威胁，少年安德被送入战斗学校，通过模拟战争学习指挥与协作。故事在天才成长、军事训练和游戏规则之外，追问信息不透明时个人应为胜利承担怎样的道德责任。"
+  },
+  {
+   "book_id": "B030",
+   "isbn": "9787544757225",
+   "title": "火星救援",
+   "authors": [
+    {
+     "name": "安迪·威尔",
+     "country": "美国",
+     "author_order": 1
+    }
+   ],
+   "author_names": [
+    "安迪·威尔"
+   ],
+   "translators": [
+    "陈灼"
+   ],
+   "publisher": "译林出版社",
+   "publish_year": 2015,
+   "category": "科幻小说",
+   "price_cny": 38.0,
+   "description": "宇航员马克·沃特尼被独自留在火星，只能利用基地物资、植物学和工程计算维持生命。小说以任务日志呈现问题拆解与实验过程，同时描写地球团队协作展开救援。",
+   "topics": [
+    "火星求生",
+    "航天工程",
+    "科学计算",
+    "国际救援",
+    "技术实践"
+   ],
+   "sample_inventory": {
+    "total_copies": 2,
+    "available_copies": 0,
+    "status": "ON_SHELF"
+   },
+   "cover": {
+    "local_path": "covers/B030.jpg",
+    "source_url": "https://img3.doubanio.com/view/subject/l/public/s28284337.jpg",
+    "source_page": "https://book.douban.com/subject/26586492/",
+    "source": "豆瓣读书",
+    "width": 640,
+    "height": 908,
+    "bytes": 41417,
+    "sha256": "95990485bbf6b430eecc2b112074285df87cf0504f20df7fa4187f662d881982"
+   },
+   "data_notes": "出版信息与封面来自来源页；简介和主题词为实验改写；馆藏数量与状态为虚构测试数据。",
+   "source_text": "书名：火星救援；作者：安迪·威尔；类别：科幻小说；主题词：火星求生、航天工程、科学计算、国际救援、技术实践；简介：宇航员马克·沃特尼被独自留在火星，只能利用基地物资、植物学和工程计算维持生命。小说以任务日志呈现问题拆解与实验过程，同时描写地球团队协作展开救援。"
+  },
+  {
+   "book_id": "B031",
+   "isbn": "9787506365680",
+   "title": "许三观卖血记",
+   "authors": [
+    {
+     "name": "余华",
+     "country": "中国",
+     "author_order": 1
+    }
+   ],
+   "author_names": [
+    "余华"
+   ],
+   "translators": [],
+   "publisher": "作家出版社",
+   "publish_year": 2012,
+   "category": "中国文学",
+   "price_cny": 24.0,
+   "description": "许三观多次依靠卖血渡过家庭难关，身体损耗与父亲、丈夫的责任交织在一起。小说以朴素而带有幽默感的叙述，呈现普通人在贫困和时代变化中守护家庭的愿望。",
+   "topics": [
+    "底层生活",
+    "家庭责任",
+    "卖血",
+    "苦难",
+    "亲情"
+   ],
+   "sample_inventory": {
+    "total_copies": 3,
+    "available_copies": 3,
+    "status": "ON_SHELF"
+   },
+   "cover": {
+    "local_path": "covers/B031.jpg",
+    "source_url": "https://img3.doubanio.com/view/subject/l/public/s24575140.jpg",
+    "source_page": "https://book.douban.com/subject/4760224/",
+    "source": "豆瓣读书",
+    "width": 331,
+    "height": 500,
+    "bytes": 30406,
+    "sha256": "16182446bdd0a8ec9cff08298ac3b44ac058fc9e3a9cb15fa386091afd5a4bfe"
+   },
+   "data_notes": "出版信息与封面来自来源页；简介和主题词为实验改写；馆藏数量与状态为虚构测试数据。",
+   "source_text": "书名：许三观卖血记；作者：余华；类别：中国文学；主题词：底层生活、家庭责任、卖血、苦难、亲情；简介：许三观多次依靠卖血渡过家庭难关，身体损耗与父亲、丈夫的责任交织在一起。小说以朴素而带有幽默感的叙述，呈现普通人在贫困和时代变化中守护家庭的愿望。"
+  },
+  {
+   "book_id": "B032",
+   "isbn": "9787020096879",
+   "title": "白鹿原",
+   "authors": [
+    {
+     "name": "陈忠实",
+     "country": "中国",
+     "author_order": 1
+    }
+   ],
+   "author_names": [
+    "陈忠实"
+   ],
+   "translators": [],
+   "publisher": "人民文学出版社",
+   "publish_year": 1997,
+   "category": "中国文学",
+   "price_cny": null,
+   "description": "以关中白鹿原上白、鹿两家的关系为中心，展现乡村社会在数十年历史变动中的冲突与重组。土地、宗族、礼俗和革命共同影响人物命运，构成一部地方家族史诗。",
+   "topics": [
+    "关中乡村",
+    "家族历史",
+    "土地",
+    "宗法制度",
+    "社会变革"
+   ],
+   "sample_inventory": {
+    "total_copies": 4,
+    "available_copies": 2,
+    "status": "ON_SHELF"
+   },
+   "cover": {
+    "local_path": "covers/B032.jpg",
+    "source_url": "https://img9.doubanio.com/view/subject/l/public/s27296884.jpg",
+    "source_page": "https://book.douban.com/subject/25899941/",
+    "source": "豆瓣读书",
+    "width": 368,
+    "height": 500,
+    "bytes": 14052,
+    "sha256": "ee6196de61ad3d054f240c86bc9b4958892b3a7821aa47cdea1d30c36c5c18b1"
+   },
+   "data_notes": "出版信息与封面来自来源页；简介和主题词为实验改写；馆藏数量与状态为虚构测试数据。",
+   "source_text": "书名：白鹿原；作者：陈忠实；类别：中国文学；主题词：关中乡村、家族历史、土地、宗法制度、社会变革；简介：以关中白鹿原上白、鹿两家的关系为中心，展现乡村社会在数十年历史变动中的冲突与重组。土地、宗族、礼俗和革命共同影响人物命运，构成一部地方家族史诗。"
+  },
+  {
+   "book_id": "B033",
+   "isbn": "9787530212837",
+   "title": "穆斯林的葬礼",
+   "authors": [
+    {
+     "name": "霍达",
+     "country": "中国",
+     "author_order": 1
+    }
+   ],
+   "author_names": [
+    "霍达"
+   ],
+   "translators": [],
+   "publisher": "北京十月文艺出版社",
+   "publish_year": 2015,
+   "category": "中国文学",
+   "price_cny": 49.8,
+   "description": "围绕一个回族玉器世家两代人的经历，交织工艺传承、家庭秘密、爱情和信仰。作品通过不同人物的选择，呈现战争与和平年代中个人命运、民族文化和伦理关系的碰撞。",
+   "topics": [
+    "家族命运",
+    "玉器工艺",
+    "信仰",
+    "爱情",
+    "民族文化"
+   ],
+   "sample_inventory": {
+    "total_copies": 5,
+    "available_copies": 3,
+    "status": "ON_SHELF"
+   },
+   "cover": {
+    "local_path": "covers/B033.jpg",
+    "source_url": "https://img3.doubanio.com/view/subject/l/public/s28361689.jpg",
+    "source_page": "https://book.douban.com/subject/26660831/",
+    "source": "豆瓣读书",
+    "width": 320,
+    "height": 500,
+    "bytes": 26396,
+    "sha256": "fab4276d6441f42649519b53ceafd15e67f02127c10b1f8bfe08b942bc3965be"
+   },
+   "data_notes": "出版信息与封面来自来源页；简介和主题词为实验改写；馆藏数量与状态为虚构测试数据。",
+   "source_text": "书名：穆斯林的葬礼；作者：霍达；类别：中国文学；主题词：家族命运、玉器工艺、信仰、爱情、民族文化；简介：围绕一个回族玉器世家两代人的经历，交织工艺传承、家庭秘密、爱情和信仰。作品通过不同人物的选择，呈现战争与和平年代中个人命运、民族文化和伦理关系的碰撞。"
+  },
+  {
+   "book_id": "B034",
+   "isbn": "9787108063106",
+   "title": "我们仨",
+   "authors": [
+    {
+     "name": "杨绛",
+     "country": "中国",
+     "author_order": 1
+    }
+   ],
+   "author_names": [
+    "杨绛"
+   ],
+   "translators": [],
+   "publisher": "生活·读书·新知三联书店",
+   "publish_year": 2018,
+   "category": "中国文学",
+   "price_cny": null,
+   "description": "杨绛以回忆和梦境书写与钱钟书、钱瑗共同生活的岁月，从日常相处写到亲人离去。文字节制温暖，重点呈现家庭之间的理解、学术生活和漫长告别中的思念。",
+   "topics": [
+    "家庭回忆",
+    "亲情",
+    "钱钟书",
+    "离别",
+    "学者生活"
+   ],
+   "sample_inventory": {
+    "total_copies": 6,
+    "available_copies": 6,
+    "status": "OFF_SHELF"
+   },
+   "cover": {
+    "local_path": "covers/B034.jpg",
+    "source_url": "https://img3.doubanio.com/view/subject/l/public/s33773567.jpg",
+    "source_page": "https://book.douban.com/subject/30216767/",
+    "source": "豆瓣读书",
+    "width": 555,
+    "height": 800,
+    "bytes": 77469,
+    "sha256": "110e36f06b193a1ec8cbfde1ac72512de5720853e0cab854d0623092294dd19c"
+   },
+   "data_notes": "出版信息与封面来自来源页；简介和主题词为实验改写；馆藏数量与状态为虚构测试数据。",
+   "source_text": "书名：我们仨；作者：杨绛；类别：中国文学；主题词：家庭回忆、亲情、钱钟书、离别、学者生活；简介：杨绛以回忆和梦境书写与钱钟书、钱瑗共同生活的岁月，从日常相处写到亲人离去。文字节制温暖，重点呈现家庭之间的理解、学术生活和漫长告别中的思念。"
+  },
+  {
+   "book_id": "B035",
+   "isbn": "9787530216590",
+   "title": "沉默的大多数",
+   "authors": [
+    {
+     "name": "王小波",
+     "country": "中国",
+     "author_order": 1
+    }
+   ],
+   "author_names": [
+    "王小波"
+   ],
+   "translators": [],
+   "publisher": "北京十月文艺出版社",
+   "publish_year": 2017,
+   "category": "中国文学",
+   "price_cny": 35.0,
+   "description": "收录王小波讨论知识、文化、伦理和个体尊严的杂文。作者以幽默和逻辑反思话语权力与从众心理，强调独立思考、有趣生活和尊重差异，适合检索理性精神与公共表达。",
+   "topics": [
+    "杂文",
+    "独立思考",
+    "知识分子",
+    "个体尊严",
+    "幽默"
+   ],
+   "sample_inventory": {
+    "total_copies": 2,
+    "available_copies": 2,
+    "status": "ON_SHELF"
+   },
+   "cover": {
+    "local_path": "covers/B035.jpg",
+    "source_url": "https://img3.doubanio.com/view/subject/l/public/s29419068.jpg",
+    "source_page": "https://book.douban.com/subject/27013716/",
+    "source": "豆瓣读书",
+    "width": 1080,
+    "height": 1519,
+    "bytes": 113136,
+    "sha256": "3c32fd584dd1358a22d607c662c29fd542bc5c31a6a17088c80dbd3bbc948eb1"
+   },
+   "data_notes": "出版信息与封面来自来源页；简介和主题词为实验改写；馆藏数量与状态为虚构测试数据。",
+   "source_text": "书名：沉默的大多数；作者：王小波；类别：中国文学；主题词：杂文、独立思考、知识分子、个体尊严、幽默；简介：收录王小波讨论知识、文化、伦理和个体尊严的杂文。作者以幽默和逻辑反思话语权力与从众心理，强调独立思考、有趣生活和尊重差异，适合检索理性精神与公共表达。"
+  },
+  {
+   "book_id": "B036",
+   "isbn": "9787535447340",
+   "title": "文化苦旅",
+   "authors": [
+    {
+     "name": "余秋雨",
+     "country": "中国",
+     "author_order": 1
+    }
+   ],
+   "author_names": [
+    "余秋雨"
+   ],
+   "translators": [],
+   "publisher": "长江文艺出版社",
+   "publish_year": 2014,
+   "category": "中国文学",
+   "price_cny": 38.0,
+   "description": "以旅行中的历史遗迹和文化空间为线索，书写敦煌、都江堰、古城与文人的历史记忆。散文将现场见闻、史料联想和文明反思结合，关注文化遗产所承载的兴衰与选择。",
+   "topics": [
+    "文化散文",
+    "历史遗迹",
+    "旅行",
+    "文明记忆",
+    "中华文化"
+   ],
+   "sample_inventory": {
+    "total_copies": 3,
+    "available_copies": 0,
+    "status": "ON_SHELF"
+   },
+   "cover": {
+    "local_path": "covers/B036.jpg",
+    "source_url": "https://img3.doubanio.com/view/subject/l/public/s27226968.jpg",
+    "source_page": "https://book.douban.com/subject/19940743/",
+    "source": "豆瓣读书",
+    "width": 1080,
+    "height": 1552,
+    "bytes": 243884,
+    "sha256": "403a85f1ac98c189e63dfefd3751f8fbd7141d92a89ed9fad31823d172d6ee6f"
+   },
+   "data_notes": "出版信息与封面来自来源页；简介和主题词为实验改写；馆藏数量与状态为虚构测试数据。",
+   "source_text": "书名：文化苦旅；作者：余秋雨；类别：中国文学；主题词：文化散文、历史遗迹、旅行、文明记忆、中华文化；简介：以旅行中的历史遗迹和文化空间为线索，书写敦煌、都江堰、古城与文人的历史记忆。散文将现场见闻、史料联想和文明反思结合，关注文化遗产所承载的兴衰与选择。"
+  },
+  {
+   "book_id": "B037",
+   "isbn": "9787530214787",
+   "title": "撒哈拉的故事",
+   "authors": [
+    {
+     "name": "三毛",
+     "country": "中国",
+     "author_order": 1
+    }
+   ],
+   "author_names": [
+    "三毛"
+   ],
+   "translators": [],
+   "publisher": "北京十月文艺出版社",
+   "publish_year": 2017,
+   "category": "中国文学",
+   "price_cny": 35.0,
+   "description": "记录三毛在撒哈拉沙漠生活的见闻，从简陋居所、邻里交往到荒漠旅行，呈现不同文化接触中的误解与温情。作品语言明快，突出自由、好奇和普通日常中的冒险。",
+   "topics": [
+    "旅行文学",
+    "撒哈拉",
+    "异域生活",
+    "自由",
+    "日常冒险"
+   ],
+   "sample_inventory": {
+    "total_copies": 4,
+    "available_copies": 2,
+    "status": "ON_SHELF"
+   },
+   "cover": {
+    "local_path": "covers/B037.jpg",
+    "source_url": "https://img3.doubanio.com/view/subject/l/public/s29401350.jpg",
+    "source_page": "https://book.douban.com/subject/26997048/",
+    "source": "豆瓣读书",
+    "width": 1080,
+    "height": 1506,
+    "bytes": 205576,
+    "sha256": "dbdda0c6aed3efc7e1255ea6a159296830ed4cc75375501c8f74cc58975a00db"
+   },
+   "data_notes": "出版信息与封面来自来源页；简介和主题词为实验改写；馆藏数量与状态为虚构测试数据。",
+   "source_text": "书名：撒哈拉的故事；作者：三毛；类别：中国文学；主题词：旅行文学、撒哈拉、异域生活、自由、日常冒险；简介：记录三毛在撒哈拉沙漠生活的见闻，从简陋居所、邻里交往到荒漠旅行，呈现不同文化接触中的误解与温情。作品语言明快，突出自由、好奇和普通日常中的冒险。"
+  },
+  {
+   "book_id": "B038",
+   "isbn": "9787530211168",
+   "title": "倾城之恋",
+   "authors": [
+    {
+     "name": "张爱玲",
+     "country": "中国",
+     "author_order": 1
+    }
+   ],
+   "author_names": [
+    "张爱玲"
+   ],
+   "translators": [],
+   "publisher": "北京十月文艺出版社",
+   "publish_year": 2012,
+   "category": "中国文学",
+   "price_cny": 29.8,
+   "description": "收录张爱玲描写都市男女情感与家庭关系的小说。同名作品在战争背景下展开白流苏与范柳原的试探和选择，以精细冷静的语言呈现爱情、现实利益与社会风气。",
+   "topics": [
+    "爱情小说",
+    "都市男女",
+    "战争",
+    "家庭关系",
+    "世态人情"
+   ],
+   "sample_inventory": {
+    "total_copies": 5,
+    "available_copies": 2,
+    "status": "ON_SHELF"
+   },
+   "cover": {
+    "local_path": "covers/B038.jpg",
+    "source_url": "https://img3.doubanio.com/view/subject/l/public/s10205753.jpg",
+    "source_page": "https://book.douban.com/subject/10757940/",
+    "source": "豆瓣读书",
+    "width": 351,
+    "height": 500,
+    "bytes": 76335,
+    "sha256": "07836eebe9a1866fdc7884697aeab4afa736ac1671331a37c2a975a68ad16a7f"
+   },
+   "data_notes": "出版信息与封面来自来源页；简介和主题词为实验改写；馆藏数量与状态为虚构测试数据。",
+   "source_text": "书名：倾城之恋；作者：张爱玲；类别：中国文学；主题词：爱情小说、都市男女、战争、家庭关系、世态人情；简介：收录张爱玲描写都市男女情感与家庭关系的小说。同名作品在战争背景下展开白流苏与范柳原的试探和选择，以精细冷静的语言呈现爱情、现实利益与社会风气。"
+  },
+  {
+   "book_id": "B039",
+   "isbn": "9787532747993",
+   "title": "一九八四",
+   "authors": [
+    {
+     "name": "乔治·奥威尔",
+     "country": "英国",
+     "author_order": 1
+    }
+   ],
+   "author_names": [
+    "乔治·奥威尔"
+   ],
+   "translators": [
+    "董乐山"
+   ],
+   "publisher": "上海译文出版社",
+   "publish_year": 2009,
+   "category": "外国文学",
+   "price_cny": 29.0,
+   "description": "温斯顿生活在被老大哥全面监控的社会，历史不断被改写，语言也被用于限制思想。小说通过个人反抗与情感经历，揭示极权统治如何控制事实、记忆和人的内心。",
+   "topics": [
+    "反乌托邦",
+    "极权主义",
+    "思想控制",
+    "监控",
+    "语言操纵"
+   ],
+   "sample_inventory": {
+    "total_copies": 6,
+    "available_copies": 4,
+    "status": "ON_SHELF"
+   },
+   "cover": {
+    "local_path": "covers/B039.jpg",
+    "source_url": "https://img2.doubanio.com/view/subject/l/public/s3864641.jpg",
+    "source_page": "https://book.douban.com/subject/3815131/",
+    "source": "豆瓣读书",
+    "width": 564,
+    "height": 800,
+    "bytes": 134545,
+    "sha256": "a63c71338521d1e8008fafa351b9901ba3eefb58cd6a2774915ac49768e044e1"
+   },
+   "data_notes": "出版信息与封面来自来源页；简介和主题词为实验改写；馆藏数量与状态为虚构测试数据。",
+   "source_text": "书名：一九八四；作者：乔治·奥威尔；类别：外国文学；主题词：反乌托邦、极权主义、思想控制、监控、语言操纵；简介：温斯顿生活在被老大哥全面监控的社会，历史不断被改写，语言也被用于限制思想。小说通过个人反抗与情感经历，揭示极权统治如何控制事实、记忆和人的内心。"
+  },
+  {
+   "book_id": "B040",
+   "isbn": "9787532751457",
+   "title": "动物农场",
+   "authors": [
+    {
+     "name": "乔治·奥威尔",
+     "country": "英国",
+     "author_order": 1
+    }
+   ],
+   "author_names": [
+    "乔治·奥威尔"
+   ],
+   "translators": [
+    "荣如德"
+   ],
+   "publisher": "上海译文出版社",
+   "publish_year": 2010,
+   "category": "外国文学",
+   "price_cny": 22.0,
+   "description": "农场动物推翻人类主人并建立平等社会，猪却逐步掌握特权、修改规则。寓言以简明故事呈现革命理想的异化，讨论宣传、权力集中和‘所有动物一律平等’口号的变形。",
+   "topics": [
+    "政治寓言",
+    "反乌托邦",
+    "革命",
+    "权力异化",
+    "平等"
+   ],
+   "sample_inventory": {
+    "total_copies": 2,
+    "available_copies": 1,
+    "status": "ON_SHELF"
+   },
+   "cover": {
+    "local_path": "covers/B040.jpg",
+    "source_url": "https://img9.doubanio.com/view/subject/l/public/s4468486.jpg",
+    "source_page": "https://book.douban.com/subject/4908879/",
+    "source": "豆瓣读书",
+    "width": 348,
+    "height": 500,
+    "bytes": 57774,
+    "sha256": "6aa2625942fb90efae47e396921b23f247c8a50a55c043387228b7d4a5e946ae"
+   },
+   "data_notes": "出版信息与封面来自来源页；简介和主题词为实验改写；馆藏数量与状态为虚构测试数据。",
+   "source_text": "书名：动物农场；作者：乔治·奥威尔；类别：外国文学；主题词：政治寓言、反乌托邦、革命、权力异化、平等；简介：农场动物推翻人类主人并建立平等社会，猪却逐步掌握特权、修改规则。寓言以简明故事呈现革命理想的异化，讨论宣传、权力集中和‘所有动物一律平等’口号的变形。"
+  },
+  {
+   "book_id": "B041",
+   "isbn": "9787020042494",
+   "title": "小王子",
+   "authors": [
+    {
+     "name": "安托万·德·圣-埃克苏佩里",
+     "country": "法国",
+     "author_order": 1
+    }
+   ],
+   "author_names": [
+    "安托万·德·圣-埃克苏佩里"
+   ],
+   "translators": [
+    "马振骋"
+   ],
+   "publisher": "人民文学出版社",
+   "publish_year": 2003,
+   "category": "外国文学",
+   "price_cny": 22.0,
+   "description": "飞行员在沙漠遇见来自小行星的小王子，听他讲述访问不同星球及与玫瑰、狐狸相处的经历。童话借儿童视角审视权力、虚荣和功利，强调关系中的责任与理解。",
+   "topics": [
+    "童话",
+    "友谊",
+    "孤独",
+    "爱",
+    "成长"
+   ],
+   "sample_inventory": {
+    "total_copies": 3,
+    "available_copies": 1,
+    "status": "ON_SHELF"
+   },
+   "cover": {
+    "local_path": "covers/B041.jpg",
+    "source_url": "https://img3.doubanio.com/view/subject/l/public/s1237549.jpg",
+    "source_page": "https://book.douban.com/subject/1084336/",
+    "source": "豆瓣读书",
+    "width": 436,
+    "height": 540,
+    "bytes": 31530,
+    "sha256": "7876f7f79db97903b8765898250a2d5993a44a7eb4b9074b9894f942b6dfcdf7"
+   },
+   "data_notes": "出版信息与封面来自来源页；简介和主题词为实验改写；馆藏数量与状态为虚构测试数据。",
+   "source_text": "书名：小王子；作者：安托万·德·圣-埃克苏佩里；类别：外国文学；主题词：童话、友谊、孤独、爱、成长；简介：飞行员在沙漠遇见来自小行星的小王子，听他讲述访问不同星球及与玫瑰、狐狸相处的经历。童话借儿童视角审视权力、虚荣和功利，强调关系中的责任与理解。"
+  },
+  {
+   "book_id": "B042",
+   "isbn": "9787532740093",
+   "title": "老人与海",
+   "authors": [
+    {
+     "name": "欧内斯特·海明威",
+     "country": "美国",
+     "author_order": 1
+    }
+   ],
+   "author_names": [
+    "欧内斯特·海明威"
+   ],
+   "translators": [
+    "吴劳"
+   ],
+   "publisher": "上海译文出版社",
+   "publish_year": 2006,
+   "category": "外国文学",
+   "price_cny": 10.0,
+   "description": "老渔夫圣地亚哥连续多日没有收获，独自远航后与大鱼和鲨鱼搏斗。小说以简洁语言表现体力衰竭中的坚持，讨论失败、尊严以及人与自然之间既对抗又依存的关系。",
+   "topics": [
+    "海洋",
+    "老人",
+    "尊严",
+    "意志",
+    "人与自然"
+   ],
+   "sample_inventory": {
+    "total_copies": 4,
+    "available_copies": 2,
+    "status": "ON_SHELF"
+   },
+   "cover": {
+    "local_path": "covers/B042.jpg",
+    "source_url": "https://img3.doubanio.com/view/subject/l/public/s2102557.jpg",
+    "source_page": "https://book.douban.com/subject/1880992/",
+    "source": "豆瓣读书",
+    "width": 200,
+    "height": 291,
+    "bytes": 6715,
+    "sha256": "9045d7a4d141eb4515bd04fe1eafd85a89e3ed5f6dcaa999e8c23591758310c3"
+   },
+   "data_notes": "出版信息与封面来自来源页；简介和主题词为实验改写；馆藏数量与状态为虚构测试数据。",
+   "source_text": "书名：老人与海；作者：欧内斯特·海明威；类别：外国文学；主题词：海洋、老人、尊严、意志、人与自然；简介：老渔夫圣地亚哥连续多日没有收获，独自远航后与大鱼和鲨鱼搏斗。小说以简洁语言表现体力衰竭中的坚持，讨论失败、尊严以及人与自然之间既对抗又依存的关系。"
+  },
+  {
+   "book_id": "B043",
+   "isbn": "9787208061644",
+   "title": "追风筝的人",
+   "authors": [
+    {
+     "name": "卡勒德·胡赛尼",
+     "country": "美国",
+     "author_order": 1
+    }
+   ],
+   "author_names": [
+    "卡勒德·胡赛尼"
+   ],
+   "translators": [
+    "李继宏"
+   ],
+   "publisher": "上海人民出版社",
+   "publish_year": 2006,
+   "category": "外国文学",
+   "price_cny": 29.0,
+   "description": "阿米尔与哈桑的友谊因背叛留下长久阴影，成年后的阿米尔在战乱背景下重返故乡寻找弥补机会。小说把个人愧疚、父子关系与阿富汗社会变迁连接起来，主题是勇气与救赎。",
+   "topics": [
+    "阿富汗",
+    "友谊",
+    "救赎",
+    "战争",
+    "成长"
+   ],
+   "sample_inventory": {
+    "total_copies": 5,
+    "available_copies": 1,
+    "status": "ON_SHELF"
+   },
+   "cover": {
+    "local_path": "covers/B043.jpg",
+    "source_url": "https://img3.doubanio.com/view/subject/l/public/s1727290.jpg",
+    "source_page": "https://book.douban.com/subject/1770782/",
+    "source": "豆瓣读书",
+    "width": 600,
+    "height": 841,
+    "bytes": 65889,
+    "sha256": "9a329238739570d2ae2d4b82997090525a0f90d0aef6d035d027b282c2386e24"
+   },
+   "data_notes": "出版信息与封面来自来源页；简介和主题词为实验改写；馆藏数量与状态为虚构测试数据。",
+   "source_text": "书名：追风筝的人；作者：卡勒德·胡赛尼；类别：外国文学；主题词：阿富汗、友谊、救赎、战争、成长；简介：阿米尔与哈桑的友谊因背叛留下长久阴影，成年后的阿米尔在战乱背景下重返故乡寻找弥补机会。小说把个人愧疚、父子关系与阿富汗社会变迁连接起来，主题是勇气与救赎。"
+  },
+  {
+   "book_id": "B044",
+   "isbn": "9787544270878",
+   "title": "解忧杂货店",
+   "authors": [
+    {
+     "name": "东野圭吾",
+     "country": "日本",
+     "author_order": 1
+    }
+   ],
+   "author_names": [
+    "东野圭吾"
+   ],
+   "translators": [
+    "李盈春"
+   ],
+   "publisher": "南海出版公司",
+   "publish_year": 2014,
+   "category": "外国文学",
+   "price_cny": 39.5,
+   "description": "一家废弃杂货店在不同时空之间接收和回复求助信件，几位偶然闯入者由此改变陌生人的命运。故事通过多线人物和回环结构，讨论梦想、家庭、挫折与微小善意的影响。",
+   "topics": [
+    "温情小说",
+    "时间连接",
+    "人生选择",
+    "善意",
+    "信件"
+   ],
+   "sample_inventory": {
+    "total_copies": 6,
+    "available_copies": 2,
+    "status": "ON_SHELF"
+   },
+   "cover": {
+    "local_path": "covers/B044.jpg",
+    "source_url": "https://img2.doubanio.com/view/subject/l/public/s27264181.jpg",
+    "source_page": "https://book.douban.com/subject/25862578/",
+    "source": "豆瓣读书",
+    "width": 500,
+    "height": 699,
+    "bytes": 101201,
+    "sha256": "bc94a3f9e468c4b14efffee3a984d2be6edd8b1fbf83d304ca22ade64ee54627"
+   },
+   "data_notes": "出版信息与封面来自来源页；简介和主题词为实验改写；馆藏数量与状态为虚构测试数据。",
+   "source_text": "书名：解忧杂货店；作者：东野圭吾；类别：外国文学；主题词：温情小说、时间连接、人生选择、善意、信件；简介：一家废弃杂货店在不同时空之间接收和回复求助信件，几位偶然闯入者由此改变陌生人的命运。故事通过多线人物和回环结构，讨论梦想、家庭、挫折与微小善意的影响。"
+  },
+  {
+   "book_id": "B045",
+   "isbn": "9787532742929",
+   "title": "挪威的森林",
+   "authors": [
+    {
+     "name": "村上春树",
+     "country": "日本",
+     "author_order": 1
+    }
+   ],
+   "author_names": [
+    "村上春树"
+   ],
+   "translators": [
+    "林少华"
+   ],
+   "publisher": "上海译文出版社",
+   "publish_year": 2007,
+   "category": "外国文学",
+   "price_cny": 23.0,
+   "description": "渡边在大学时代面对友人离世，与直子、绿子建立不同形式的情感联系。小说以平静回忆书写青年的孤独、精神困境和亲密需求，呈现成长中无法轻易解决的失去。",
+   "topics": [
+    "青春",
+    "孤独",
+    "爱情",
+    "死亡",
+    "成长"
+   ],
+   "sample_inventory": {
+    "total_copies": 2,
+    "available_copies": 0,
+    "status": "ON_SHELF"
+   },
+   "cover": {
+    "local_path": "covers/B045.jpg",
+    "source_url": "https://img3.doubanio.com/view/subject/l/public/s27312538.jpg",
+    "source_page": "https://book.douban.com/subject/2159042/",
+    "source": "豆瓣读书",
+    "width": 337,
+    "height": 500,
+    "bytes": 31894,
+    "sha256": "7e5c2f2ca74bf107f5b5eb59bcefed7ceebfde73ed9cf8a4364576bdd7cc5337"
+   },
+   "data_notes": "出版信息与封面来自来源页；简介和主题词为实验改写；馆藏数量与状态为虚构测试数据。",
+   "source_text": "书名：挪威的森林；作者：村上春树；类别：外国文学；主题词：青春、孤独、爱情、死亡、成长；简介：渡边在大学时代面对友人离世，与直子、绿子建立不同形式的情感联系。小说以平静回忆书写青年的孤独、精神困境和亲密需求，呈现成长中无法轻易解决的失去。"
+  },
+  {
+   "book_id": "B046",
+   "isbn": "9787544722766",
+   "title": "杀死一只知更鸟",
+   "authors": [
+    {
+     "name": "哈珀·李",
+     "country": "美国",
+     "author_order": 1
+    }
+   ],
+   "author_names": [
+    "哈珀·李"
+   ],
+   "translators": [
+    "高红梅"
+   ],
+   "publisher": "译林出版社",
+   "publish_year": 2012,
+   "category": "外国文学",
+   "price_cny": 32.0,
+   "description": "通过斯库特等孩子的视角，讲述律师阿蒂克斯为被诬告的黑人辩护的故事。小镇偏见与父亲的道德坚持形成对照，讨论正义、同理心以及儿童如何认识复杂社会。",
+   "topics": [
+    "种族歧视",
+    "法律正义",
+    "儿童成长",
+    "同理心",
+    "美国南方"
+   ],
+   "sample_inventory": {
+    "total_copies": 3,
+    "available_copies": 2,
+    "status": "ON_SHELF"
+   },
+   "cover": {
+    "local_path": "covers/B046.jpg",
+    "source_url": "https://img3.doubanio.com/view/subject/l/public/s23128183.jpg",
+    "source_page": "https://book.douban.com/subject/6781808/",
+    "source": "豆瓣读书",
+    "width": 800,
+    "height": 1163,
+    "bytes": 83548,
+    "sha256": "c994e84c76a5bcb22401920716d6428eb73a8330f022f270f22951602cf57f45"
+   },
+   "data_notes": "出版信息与封面来自来源页；简介和主题词为实验改写；馆藏数量与状态为虚构测试数据。",
+   "source_text": "书名：杀死一只知更鸟；作者：哈珀·李；类别：外国文学；主题词：种族歧视、法律正义、儿童成长、同理心、美国南方；简介：通过斯库特等孩子的视角，讲述律师阿蒂克斯为被诬告的黑人辩护的故事。小镇偏见与父亲的道德坚持形成对照，讨论正义、同理心以及儿童如何认识复杂社会。"
+  },
+  {
+   "book_id": "B047",
+   "isbn": "9787544258975",
+   "title": "霍乱时期的爱情",
+   "authors": [
+    {
+     "name": "加西亚·马尔克斯",
+     "country": "哥伦比亚",
+     "author_order": 1
+    }
+   ],
+   "author_names": [
+    "加西亚·马尔克斯"
+   ],
+   "translators": [
+    "杨玲"
+   ],
+   "publisher": "南海出版公司",
+   "publish_year": 2012,
+   "category": "外国文学",
+   "price_cny": 39.5,
+   "description": "弗洛伦蒂诺与费尔明娜年轻时的感情被现实阻断，多年后两人再次相遇。小说跨越漫长岁月，比较激情、婚姻、习惯与衰老，呈现爱情并非单一理想形态。",
+   "topics": [
+    "爱情",
+    "时间",
+    "衰老",
+    "婚姻",
+    "拉丁美洲"
+   ],
+   "sample_inventory": {
+    "total_copies": 4,
+    "available_copies": 2,
+    "status": "ON_SHELF"
+   },
+   "cover": {
+    "local_path": "covers/B047.jpg",
+    "source_url": "https://img3.doubanio.com/view/subject/l/public/s11284102.jpg",
+    "source_page": "https://book.douban.com/subject/10594787/",
+    "source": "豆瓣读书",
+    "width": 498,
+    "height": 723,
+    "bytes": 134483,
+    "sha256": "58b141adce85076371ee6ea1efcb16b00fa0eccbc49b4220a05f7da6a2069ef7"
+   },
+   "data_notes": "出版信息与封面来自来源页；简介和主题词为实验改写；馆藏数量与状态为虚构测试数据。",
+   "source_text": "书名：霍乱时期的爱情；作者：加西亚·马尔克斯；类别：外国文学；主题词：爱情、时间、衰老、婚姻、拉丁美洲；简介：弗洛伦蒂诺与费尔明娜年轻时的感情被现实阻断，多年后两人再次相遇。小说跨越漫长岁月，比较激情、婚姻、习惯与衰老，呈现爱情并非单一理想形态。"
+  },
+  {
+   "book_id": "B048",
+   "isbn": "9787301074237",
+   "title": "全球通史（第7版 上册）",
+   "authors": [
+    {
+     "name": "L. S. 斯塔夫里阿诺斯",
+     "country": "美国",
+     "author_order": 1
+    }
+   ],
+   "author_names": [
+    "L. S. 斯塔夫里阿诺斯"
+   ],
+   "translators": [
+    "吴象婴等"
+   ],
+   "publisher": "北京大学出版社",
+   "publish_year": 2005,
+   "category": "历史",
+   "price_cny": 88.0,
+   "description": "以全球史视角梳理从史前人类到近代世界的文明演进，比较不同地区的农业、帝国、宗教和技术交流。上册适合检索人类文明起源、跨区域联系与社会结构变化。",
+   "topics": [
+    "世界史",
+    "文明演进",
+    "全球史观",
+    "史前社会",
+    "技术变革"
+   ],
+   "sample_inventory": {
+    "total_copies": 5,
+    "available_copies": 0,
+    "status": "ON_SHELF"
+   },
+   "cover": {
+    "local_path": "covers/B048.jpg",
+    "source_url": "https://img9.doubanio.com/view/subject/l/public/s9985895.jpg",
+    "source_page": "https://book.douban.com/subject/1225977/",
+    "source": "豆瓣读书",
+    "width": 105,
+    "height": 150,
+    "bytes": 5281,
+    "sha256": "795be636500477269862a5fb0bc0979622af7ed0fa1e6a1818d30cbe9e0ae5d2"
+   },
+   "data_notes": "出版信息与封面来自来源页；简介和主题词为实验改写；馆藏数量与状态为虚构测试数据。",
+   "source_text": "书名：全球通史（第7版 上册）；作者：L. S. 斯塔夫里阿诺斯；类别：历史；主题词：世界史、文明演进、全球史观、史前社会、技术变革；简介：以全球史视角梳理从史前人类到近代世界的文明演进，比较不同地区的农业、帝国、宗教和技术交流。上册适合检索人类文明起源、跨区域联系与社会结构变化。"
+  },
+  {
+   "book_id": "B049",
+   "isbn": "9787101003048",
+   "title": "史记（全十册）",
+   "authors": [
+    {
+     "name": "司马迁",
+     "country": "中国",
+     "author_order": 1
+    }
+   ],
+   "author_names": [
+    "司马迁"
+   ],
+   "translators": [],
+   "publisher": "中华书局",
+   "publish_year": 1982,
+   "category": "历史",
+   "price_cny": 125.0,
+   "description": "以本纪、表、书、世家和列传记录上古至汉代的历史，既叙述政治兴衰，也保存众多人物言行与社会制度材料。作为纪传体史书经典，可用于历史、人物和文献检索演示。",
+   "topics": [
+    "纪传体史书",
+    "中国古代史",
+    "人物传记",
+    "制度",
+    "史学经典"
+   ],
+   "sample_inventory": {
+    "total_copies": 6,
+    "available_copies": 0,
+    "status": "ON_SHELF"
+   },
+   "cover": {
+    "local_path": "covers/B049.jpg",
+    "source_url": "https://img9.doubanio.com/view/subject/l/public/s1953384.jpg",
+    "source_page": "https://book.douban.com/subject/1077847/",
+    "source": "豆瓣读书",
+    "width": 300,
+    "height": 441,
+    "bytes": 24478,
+    "sha256": "a457be32cf957c1e9aabe7629cfbc22cfd37260927b9615a937a91843a91de89"
+   },
+   "data_notes": "出版信息与封面来自来源页；简介和主题词为实验改写；馆藏数量与状态为虚构测试数据。",
+   "source_text": "书名：史记（全十册）；作者：司马迁；类别：历史；主题词：纪传体史书、中国古代史、人物传记、制度、史学经典；简介：以本纪、表、书、世家和列传记录上古至汉代的历史，既叙述政治兴衰，也保存众多人物言行与社会制度材料。作为纪传体史书经典，可用于历史、人物和文献检索演示。"
+  },
+  {
+   "book_id": "B050",
+   "isbn": "9787108040367",
+   "title": "中国历代政治得失",
+   "authors": [
+    {
+     "name": "钱穆",
+     "country": "中国",
+     "author_order": 1
+    }
+   ],
+   "author_names": [
+    "钱穆"
+   ],
+   "translators": [],
+   "publisher": "生活·读书·新知三联书店",
+   "publish_year": 2012,
+   "category": "历史",
+   "price_cny": 24.0,
+   "description": "通过汉、唐、宋、明、清等朝代比较政府组织、选举、赋税和国防制度，分析制度形成的历史条件及利弊。重点不是简单评判帝王，而是理解政治结构如何随时代调整。",
+   "topics": [
+    "中国政治制度",
+    "汉唐宋明清",
+    "中央与地方",
+    "选官制度",
+    "赋税"
+   ],
+   "sample_inventory": {
+    "total_copies": 2,
+    "available_copies": 2,
+    "status": "ON_SHELF"
+   },
+   "cover": {
+    "local_path": "covers/B050.jpg",
+    "source_url": "https://img3.doubanio.com/view/subject/l/public/s11313518.jpg",
+    "source_page": "https://book.douban.com/subject/11229072/",
+    "source": "豆瓣读书",
+    "width": 308,
+    "height": 500,
+    "bytes": 36002,
+    "sha256": "cdc7a0b9852f4be699b0f10a57f81acd42f3192fe6ac417d6b0b76a4fde86af6"
+   },
+   "data_notes": "出版信息与封面来自来源页；简介和主题词为实验改写；馆藏数量与状态为虚构测试数据。",
+   "source_text": "书名：中国历代政治得失；作者：钱穆；类别：历史；主题词：中国政治制度、汉唐宋明清、中央与地方、选官制度、赋税；简介：通过汉、唐、宋、明、清等朝代比较政府组织、选举、赋税和国防制度，分析制度形成的历史条件及利弊。重点不是简单评判帝王，而是理解政治结构如何随时代调整。"
+  },
+  {
+   "book_id": "B051",
+   "isbn": "9787108037909",
+   "title": "叫魂：1768年中国妖术大恐慌",
+   "authors": [
+    {
+     "name": "孔飞力",
+     "country": "美国",
+     "author_order": 1
+    }
+   ],
+   "author_names": [
+    "孔飞力"
+   ],
+   "translators": [
+    "陈兼",
+    "刘昶"
+   ],
+   "publisher": "生活·读书·新知三联书店 上海三联书店",
+   "publish_year": 2012,
+   "category": "历史",
+   "price_cny": null,
+   "description": "从1768年围绕妖术的社会恐慌入手，追踪地方官员、皇帝与民间社会如何回应传闻。研究通过具体事件分析清代官僚体系、信息传递和群众心理，而非停留在奇闻叙述。",
+   "topics": [
+    "清代历史",
+    "社会恐慌",
+    "官僚制度",
+    "谣言",
+    "权力运作"
+   ],
+   "sample_inventory": {
+    "total_copies": 3,
+    "available_copies": 3,
+    "status": "OFF_SHELF"
+   },
+   "cover": {
+    "local_path": "covers/B051.jpg",
+    "source_url": "https://img2.doubanio.com/view/subject/l/public/s9015481.jpg",
+    "source_page": "https://book.douban.com/subject/10471333/",
+    "source": "豆瓣读书",
+    "width": 1080,
+    "height": 1646,
+    "bytes": 77243,
+    "sha256": "4fe74cff0702888cabdf1ef9f8fbc65dbb86d48125aa1d882debedc0b029c0b5"
+   },
+   "data_notes": "出版信息与封面来自来源页；简介和主题词为实验改写；馆藏数量与状态为虚构测试数据。",
+   "source_text": "书名：叫魂：1768年中国妖术大恐慌；作者：孔飞力；类别：历史；主题词：清代历史、社会恐慌、官僚制度、谣言、权力运作；简介：从1768年围绕妖术的社会恐慌入手，追踪地方官员、皇帝与民间社会如何回应传闻。研究通过具体事件分析清代官僚体系、信息传递和群众心理，而非停留在奇闻叙述。"
+  },
+  {
+   "book_id": "B052",
+   "isbn": "9787308161459",
+   "title": "丝绸之路：一部全新的世界史",
+   "authors": [
+    {
+     "name": "彼得·弗兰科潘",
+     "country": "英国",
+     "author_order": 1
+    }
+   ],
+   "author_names": [
+    "彼得·弗兰科潘"
+   ],
+   "translators": [
+    "邵旭东",
+    "孙芳"
+   ],
+   "publisher": "浙江大学出版社",
+   "publish_year": 2016,
+   "category": "历史",
+   "price_cny": 128.0,
+   "description": "把欧亚大陆中部和东西方交通网络置于世界史中心，讲述商品、宗教、疾病和权力如何沿路线传播。作品重新连接欧洲、亚洲与中东历史，适合检索文明交流和全球贸易。",
+   "topics": [
+    "丝绸之路",
+    "东西方交流",
+    "贸易",
+    "宗教传播",
+    "全球史"
+   ],
+   "sample_inventory": {
+    "total_copies": 4,
+    "available_copies": 2,
+    "status": "ON_SHELF"
+   },
+   "cover": {
+    "local_path": "covers/B052.jpg",
+    "source_url": "https://img3.doubanio.com/view/subject/l/public/s29017929.jpg",
+    "source_page": "https://book.douban.com/subject/26853835/",
+    "source": "豆瓣读书",
+    "width": 1080,
+    "height": 1569,
+    "bytes": 729487,
+    "sha256": "2970b189ed1163fb1dcd563808744111238a13146064be79dec1b9aeed4e8eec"
+   },
+   "data_notes": "出版信息与封面来自来源页；简介和主题词为实验改写；馆藏数量与状态为虚构测试数据。",
+   "source_text": "书名：丝绸之路：一部全新的世界史；作者：彼得·弗兰科潘；类别：历史；主题词：丝绸之路、东西方交流、贸易、宗教传播、全球史；简介：把欧亚大陆中部和东西方交通网络置于世界史中心，讲述商品、宗教、疾病和权力如何沿路线传播。作品重新连接欧洲、亚洲与中东历史，适合检索文明交流和全球贸易。"
+  },
+  {
+   "book_id": "B053",
+   "isbn": "9787513923927",
+   "title": "棉花帝国：一部资本主义全球史",
+   "authors": [
+    {
+     "name": "斯文·贝克特",
+     "country": "美国",
+     "author_order": 1
+    }
+   ],
+   "author_names": [
+    "斯文·贝克特"
+   ],
+   "translators": [
+    "徐轶杰",
+    "杨燕"
+   ],
+   "publisher": "民主与建设出版社",
+   "publish_year": 2019,
+   "category": "历史",
+   "price_cny": 118.0,
+   "description": "以棉花产业为线索，连接种植园劳动、殖民扩张、纺织工业和全球金融，说明现代资本主义如何在跨洲网络中形成。作品关注商品背后的劳动、国家权力与不平等。",
+   "topics": [
+    "棉花",
+    "资本主义",
+    "全球贸易",
+    "工业革命",
+    "劳动制度"
+   ],
+   "sample_inventory": {
+    "total_copies": 5,
+    "available_copies": 5,
+    "status": "ON_SHELF"
+   },
+   "cover": {
+    "local_path": "covers/B053.jpg",
+    "source_url": "https://img3.doubanio.com/view/subject/l/public/s32271479.jpg",
+    "source_page": "https://book.douban.com/subject/30411849/",
+    "source": "豆瓣读书",
+    "width": 610,
+    "height": 969,
+    "bytes": 229547,
+    "sha256": "59369e6a8079c21e9b57fec88b7dd267bad2541028db3c6d2a01035baa609d06"
+   },
+   "data_notes": "出版信息与封面来自来源页；简介和主题词为实验改写；馆藏数量与状态为虚构测试数据。",
+   "source_text": "书名：棉花帝国：一部资本主义全球史；作者：斯文·贝克特；类别：历史；主题词：棉花、资本主义、全球贸易、工业革命、劳动制度；简介：以棉花产业为线索，连接种植园劳动、殖民扩张、纺织工业和全球金融，说明现代资本主义如何在跨洲网络中形成。作品关注商品背后的劳动、国家权力与不平等。"
+  },
+  {
+   "book_id": "B054",
+   "isbn": "9787301174814",
+   "title": "江村经济",
+   "authors": [
+    {
+     "name": "费孝通",
+     "country": "中国",
+     "author_order": 1
+    }
+   ],
+   "author_names": [
+    "费孝通"
+   ],
+   "translators": [],
+   "publisher": "北京大学出版社",
+   "publish_year": 2012,
+   "category": "社会学",
+   "price_cny": 28.0,
+   "description": "基于对江苏开弦弓村的田野调查，分析土地、家庭、手工业和市场如何共同维持乡村生活。作品以具体材料呈现现代工业进入农村后产生的经济与社会变化。",
+   "topics": [
+    "田野调查",
+    "乡村经济",
+    "蚕丝业",
+    "家庭结构",
+    "社会变迁"
+   ],
+   "sample_inventory": {
+    "total_copies": 6,
+    "available_copies": 5,
+    "status": "ON_SHELF"
+   },
+   "cover": {
+    "local_path": "covers/B054.jpg",
+    "source_url": "https://img9.doubanio.com/view/subject/l/public/s28789195.jpg",
+    "source_page": "https://book.douban.com/subject/20395460/",
+    "source": "豆瓣读书",
+    "width": 352,
+    "height": 499,
+    "bytes": 17423,
+    "sha256": "f78f0e2386f525e2c16445aedc85b38146dbc2c81e1f9a5ef0eb6582c6896789"
+   },
+   "data_notes": "出版信息与封面来自来源页；简介和主题词为实验改写；馆藏数量与状态为虚构测试数据。",
+   "source_text": "书名：江村经济；作者：费孝通；类别：社会学；主题词：田野调查、乡村经济、蚕丝业、家庭结构、社会变迁；简介：基于对江苏开弦弓村的田野调查，分析土地、家庭、手工业和市场如何共同维持乡村生活。作品以具体材料呈现现代工业进入农村后产生的经济与社会变化。"
+  },
+  {
+   "book_id": "B055",
+   "isbn": "9787301247099",
+   "title": "与社会学同游：人文主义的视角",
+   "authors": [
+    {
+     "name": "彼得·L. 伯格",
+     "country": "美国",
+     "author_order": 1
+    }
+   ],
+   "author_names": [
+    "彼得·L. 伯格"
+   ],
+   "translators": [
+    "何道宽"
+   ],
+   "publisher": "北京大学出版社",
+   "publish_year": 2014,
+   "category": "社会学",
+   "price_cny": 33.0,
+   "description": "以‘人在社会’‘社会在人’和‘社会如戏’等视角介绍社会学，讨论角色、制度与个人自由。写法不追求教科书式面面俱到，而是训练读者从日常经验中发现社会结构。",
+   "topics": [
+    "社会学入门",
+    "人与社会",
+    "角色",
+    "社会建构",
+    "人文主义"
+   ],
+   "sample_inventory": {
+    "total_copies": 2,
+    "available_copies": 1,
+    "status": "ON_SHELF"
+   },
+   "cover": {
+    "local_path": "covers/B055.jpg",
+    "source_url": "https://img3.doubanio.com/view/subject/l/public/s29403272.jpg",
+    "source_page": "https://book.douban.com/subject/25966785/",
+    "source": "豆瓣读书",
+    "width": 850,
+    "height": 1223,
+    "bytes": 128325,
+    "sha256": "a1c71a64d5eb7007feb337b2af319fc6a4296101045ee5f5062171b7ef3372b9"
+   },
+   "data_notes": "出版信息与封面来自来源页；简介和主题词为实验改写；馆藏数量与状态为虚构测试数据。",
+   "source_text": "书名：与社会学同游：人文主义的视角；作者：彼得·L. 伯格；类别：社会学；主题词：社会学入门、人与社会、角色、社会建构、人文主义；简介：以‘人在社会’‘社会在人’和‘社会如戏’等视角介绍社会学，讨论角色、制度与个人自由。写法不追求教科书式面面俱到，而是训练读者从日常经验中发现社会结构。"
+  },
+  {
+   "book_id": "B056",
+   "isbn": "9787100087841",
+   "title": "菊与刀：日本文化诸模式（增订版）",
+   "authors": [
+    {
+     "name": "鲁思·本尼迪克特",
+     "country": "美国",
+     "author_order": 1
+    }
+   ],
+   "author_names": [
+    "鲁思·本尼迪克特"
+   ],
+   "translators": [
+    "吕万和",
+    "熊达云",
+    "王智新"
+   ],
+   "publisher": "商务印书馆",
+   "publish_year": 2012,
+   "category": "社会学",
+   "price_cny": 25.0,
+   "description": "从文化人类学角度分析日本社会中的等级、恩情、义务与道德观念，以‘菊’和‘刀’概括看似矛盾的文化特征。阅读时也应注意其战争背景与跨文化概括的局限。",
+   "topics": [
+    "文化人类学",
+    "日本文化",
+    "耻感文化",
+    "等级制度",
+    "行为模式"
+   ],
+   "sample_inventory": {
+    "total_copies": 3,
+    "available_copies": 0,
+    "status": "ON_SHELF"
+   },
+   "cover": {
+    "local_path": "covers/B056.jpg",
+    "source_url": "https://img3.doubanio.com/view/subject/l/public/s8984443.jpg",
+    "source_page": "https://book.douban.com/subject/10540815/",
+    "source": "豆瓣读书",
+    "width": 344,
+    "height": 500,
+    "bytes": 14551,
+    "sha256": "3ea3b294e3607d279595e7faadb5469b808979a9f071cef6ef76c2462d7b2e8a"
+   },
+   "data_notes": "出版信息与封面来自来源页；简介和主题词为实验改写；馆藏数量与状态为虚构测试数据。",
+   "source_text": "书名：菊与刀：日本文化诸模式（增订版）；作者：鲁思·本尼迪克特；类别：社会学；主题词：文化人类学、日本文化、耻感文化、等级制度、行为模式；简介：从文化人类学角度分析日本社会中的等级、恩情、义务与道德观念，以‘菊’和‘刀’概括看似矛盾的文化特征。阅读时也应注意其战争背景与跨文化概括的局限。"
+  },
+  {
+   "book_id": "B057",
+   "isbn": "9787801093660",
+   "title": "乌合之众：大众心理研究",
+   "authors": [
+    {
+     "name": "古斯塔夫·勒庞",
+     "country": "法国",
+     "author_order": 1
+    }
+   ],
+   "author_names": [
+    "古斯塔夫·勒庞"
+   ],
+   "translators": [
+    "冯克利"
+   ],
+   "publisher": "中央编译出版社",
+   "publish_year": 2005,
+   "category": "社会学",
+   "price_cny": 16.0,
+   "description": "研究个人进入群体后在情绪、判断和行动上的变化，讨论暗示、传染、领袖和群体信念。作为早期社会心理著作具有历史影响，但其部分概括需要结合现代研究批判理解。",
+   "topics": [
+    "群体心理",
+    "群众行为",
+    "暗示",
+    "领袖",
+    "社会心理"
+   ],
+   "sample_inventory": {
+    "total_copies": 4,
+    "available_copies": 2,
+    "status": "ON_SHELF"
+   },
+   "cover": {
+    "local_path": "covers/B057.jpg",
+    "source_url": "https://img3.doubanio.com/view/subject/l/public/s1988393.jpg",
+    "source_page": "https://book.douban.com/subject/1012611/",
+    "source": "豆瓣读书",
+    "width": 450,
+    "height": 640,
+    "bytes": 59291,
+    "sha256": "82affb1b52e1c093814838464f9ecfb583f0065ae6169152c8da76d09ba3843e"
+   },
+   "data_notes": "出版信息与封面来自来源页；简介和主题词为实验改写；馆藏数量与状态为虚构测试数据。",
+   "source_text": "书名：乌合之众：大众心理研究；作者：古斯塔夫·勒庞；类别：社会学；主题词：群体心理、群众行为、暗示、领袖、社会心理；简介：研究个人进入群体后在情绪、判断和行动上的变化，讨论暗示、传染、领袖和群体信念。作为早期社会心理著作具有历史影响，但其部分概括需要结合现代研究批判理解。"
+  },
+  {
+   "book_id": "B058",
+   "isbn": "9787508648286",
+   "title": "娱乐至死",
+   "authors": [
+    {
+     "name": "尼尔·波兹曼",
+     "country": "美国",
+     "author_order": 1
+    }
+   ],
+   "author_names": [
+    "尼尔·波兹曼"
+   ],
+   "translators": [
+    "章艳"
+   ],
+   "publisher": "中信出版社",
+   "publish_year": 2015,
+   "category": "社会学",
+   "price_cny": 38.0,
+   "description": "分析电视媒介如何把新闻、政治、教育和宗教转化为娱乐内容，进而改变公共讨论的理性结构。核心不只是批评娱乐节目，而是说明媒介形式本身会塑造人们理解世界的方式。",
+   "topics": [
+    "媒介批判",
+    "电视",
+    "公共讨论",
+    "信息娱乐化",
+    "传播学"
+   ],
+   "sample_inventory": {
+    "total_copies": 5,
+    "available_copies": 4,
+    "status": "ON_SHELF"
+   },
+   "cover": {
+    "local_path": "covers/B058.jpg",
+    "source_url": "https://img9.doubanio.com/view/subject/l/public/s28048575.jpg",
+    "source_page": "https://book.douban.com/subject/26319730/",
+    "source": "豆瓣读书",
+    "width": 1000,
+    "height": 1420,
+    "bytes": 294929,
+    "sha256": "68169f98f3ce799b9217def8446d3046895a681e264e821e4db08b82962903cd"
+   },
+   "data_notes": "出版信息与封面来自来源页；简介和主题词为实验改写；馆藏数量与状态为虚构测试数据。",
+   "source_text": "书名：娱乐至死；作者：尼尔·波兹曼；类别：社会学；主题词：媒介批判、电视、公共讨论、信息娱乐化、传播学；简介：分析电视媒介如何把新闻、政治、教育和宗教转化为娱乐内容，进而改变公共讨论的理性结构。核心不只是批评娱乐节目，而是说明媒介形式本身会塑造人们理解世界的方式。"
+  },
+  {
+   "book_id": "B059",
+   "isbn": "9787508648279",
+   "title": "童年的消逝",
+   "authors": [
+    {
+     "name": "尼尔·波兹曼",
+     "country": "美国",
+     "author_order": 1
+    }
+   ],
+   "author_names": [
+    "尼尔·波兹曼"
+   ],
+   "translators": [
+    "吴燕莛"
+   ],
+   "publisher": "中信出版社",
+   "publish_year": 2015,
+   "category": "社会学",
+   "price_cny": 38.0,
+   "description": "从印刷术、识字教育与电视传播的变化讨论‘童年’概念的形成和弱化。作品关注儿童与成人之间信息边界的变化，适合检索媒介环境、教育和社会角色相关主题。",
+   "topics": [
+    "童年",
+    "媒介",
+    "印刷文化",
+    "电视文化",
+    "教育"
+   ],
+   "sample_inventory": {
+    "total_copies": 6,
+    "available_copies": 3,
+    "status": "ON_SHELF"
+   },
+   "cover": {
+    "local_path": "covers/B059.jpg",
+    "source_url": "https://img3.doubanio.com/view/subject/l/public/s28048583.jpg",
+    "source_page": "https://book.douban.com/subject/26319794/",
+    "source": "豆瓣读书",
+    "width": 1080,
+    "height": 1533,
+    "bytes": 169088,
+    "sha256": "23e55f1949534429adc04e9ff7346a9ece5dacda472d4fb4c3a91c66ba3631e7"
+   },
+   "data_notes": "出版信息与封面来自来源页；简介和主题词为实验改写；馆藏数量与状态为虚构测试数据。",
+   "source_text": "书名：童年的消逝；作者：尼尔·波兹曼；类别：社会学；主题词：童年、媒介、印刷文化、电视文化、教育；简介：从印刷术、识字教育与电视传播的变化讨论‘童年’概念的形成和弱化。作品关注儿童与成人之间信息边界的变化，适合检索媒介环境、教育和社会角色相关主题。"
+  },
+  {
+   "book_id": "B060",
+   "isbn": "9787552036107",
+   "title": "工作、消费主义和新穷人",
+   "authors": [
+    {
+     "name": "齐格蒙特·鲍曼",
+     "country": "英国",
+     "author_order": 1
+    }
+   ],
+   "author_names": [
+    "齐格蒙特·鲍曼"
+   ],
+   "translators": [
+    "郭楠"
+   ],
+   "publisher": "上海社会科学院出版社",
+   "publish_year": 2021,
+   "category": "社会学",
+   "price_cny": 45.0,
+   "description": "分析社会从生产者组织方式转向消费者组织方式后，工作伦理、身份与贫困含义的变化。鲍曼关注无法有效参与消费的人如何被边缘化，并讨论福利制度与社会排斥。",
+   "topics": [
+    "消费社会",
+    "工作伦理",
+    "贫困",
+    "社会排斥",
+    "现代化"
+   ],
+   "sample_inventory": {
+    "total_copies": 2,
+    "available_copies": 0,
+    "status": "ON_SHELF"
+   },
+   "cover": {
+    "local_path": "covers/B060.jpg",
+    "source_url": "https://img9.doubanio.com/view/subject/l/public/s34008354.jpg",
+    "source_page": "https://book.douban.com/subject/35593780/",
+    "source": "豆瓣读书",
+    "width": 572,
+    "height": 791,
+    "bytes": 63200,
+    "sha256": "27e365af28b96253c0312898adc1c1059b0abd9a67a0c992621f0f82af69d033"
+   },
+   "data_notes": "出版信息与封面来自来源页；简介和主题词为实验改写；馆藏数量与状态为虚构测试数据。",
+   "source_text": "书名：工作、消费主义和新穷人；作者：齐格蒙特·鲍曼；类别：社会学；主题词：消费社会、工作伦理、贫困、社会排斥、现代化；简介：分析社会从生产者组织方式转向消费者组织方式后，工作伦理、身份与贫困含义的变化。鲍曼关注无法有效参与消费的人如何被边缘化，并讨论福利制度与社会排斥。"
+  },
+  {
+   "book_id": "B061",
+   "isbn": "9787100017565",
+   "title": "理想国",
+   "authors": [
+    {
+     "name": "柏拉图",
+     "country": "古希腊",
+     "author_order": 1
+    }
+   ],
+   "author_names": [
+    "柏拉图"
+   ],
+   "translators": [
+    "郭斌和",
+    "张竹明"
+   ],
+   "publisher": "商务印书馆",
+   "publish_year": 1986,
+   "category": "哲学",
+   "price_cny": 28.0,
+   "description": "以苏格拉底对话讨论正义、灵魂、教育与理想城邦，包含洞穴寓言和哲学王等著名思想。作品同时涉及伦理、政治和知识论，适合检索什么是正义及理想社会如何可能。",
+   "topics": [
+    "正义",
+    "城邦",
+    "哲学王",
+    "教育",
+    "洞穴寓言"
+   ],
+   "sample_inventory": {
+    "total_copies": 3,
+    "available_copies": 1,
+    "status": "ON_SHELF"
+   },
+   "cover": {
+    "local_path": "covers/B061.jpg",
+    "source_url": "https://img3.doubanio.com/view/subject/l/public/s34157889.jpg",
+    "source_page": "https://book.douban.com/subject/1004821/",
+    "source": "豆瓣读书",
+    "width": 1080,
+    "height": 1608,
+    "bytes": 46799,
+    "sha256": "a6ec1850ef011d09b2b9ea9d71d5a0bfc6c350909cee0220cef4a2b9f750217b"
+   },
+   "data_notes": "出版信息与封面来自来源页；简介和主题词为实验改写；馆藏数量与状态为虚构测试数据。",
+   "source_text": "书名：理想国；作者：柏拉图；类别：哲学；主题词：正义、城邦、哲学王、教育、洞穴寓言；简介：以苏格拉底对话讨论正义、灵魂、教育与理想城邦，包含洞穴寓言和哲学王等著名思想。作品同时涉及伦理、政治和知识论，适合检索什么是正义及理想社会如何可能。"
+  },
+  {
+   "book_id": "B062",
+   "isbn": "9787301215692",
+   "title": "中国哲学简史",
+   "authors": [
+    {
+     "name": "冯友兰",
+     "country": "中国",
+     "author_order": 1
+    }
+   ],
+   "author_names": [
+    "冯友兰"
+   ],
+   "translators": [
+    "涂又光"
+   ],
+   "publisher": "北京大学出版社",
+   "publish_year": 2013,
+   "category": "哲学",
+   "price_cny": 38.0,
+   "description": "简明梳理中国哲学主要传统，从先秦诸子到宋明理学及近代转变，介绍儒家、道家、墨家等思想的问题意识。适合作为中国哲学入门与概念检索材料。",
+   "topics": [
+    "中国哲学史",
+    "儒家",
+    "道家",
+    "墨家",
+    "宋明理学"
+   ],
+   "sample_inventory": {
+    "total_copies": 4,
+    "available_copies": 2,
+    "status": "ON_SHELF"
+   },
+   "cover": {
+    "local_path": "covers/B062.jpg",
+    "source_url": "https://img3.doubanio.com/view/subject/l/public/s24586939.jpg",
+    "source_page": "https://book.douban.com/subject/20501147/",
+    "source": "豆瓣读书",
+    "width": 500,
+    "height": 751,
+    "bytes": 91093,
+    "sha256": "1f9121e1b33814684eb661953b7fcccd48c997794083a0bd6dfa5dc0a108e2b7"
+   },
+   "data_notes": "出版信息与封面来自来源页；简介和主题词为实验改写；馆藏数量与状态为虚构测试数据。",
+   "source_text": "书名：中国哲学简史；作者：冯友兰；类别：哲学；主题词：中国哲学史、儒家、道家、墨家、宋明理学；简介：简明梳理中国哲学主要传统，从先秦诸子到宋明理学及近代转变，介绍儒家、道家、墨家等思想的问题意识。适合作为中国哲学入门与概念检索材料。"
+  },
+  {
+   "book_id": "B063",
+   "isbn": "9787100004824",
+   "title": "西方哲学史（上卷）",
+   "authors": [
+    {
+     "name": "伯特兰·罗素",
+     "country": "英国",
+     "author_order": 1
+    }
+   ],
+   "author_names": [
+    "伯特兰·罗素"
+   ],
+   "translators": [
+    "何兆武",
+    "李约瑟"
+   ],
+   "publisher": "商务印书馆",
+   "publish_year": 1963,
+   "category": "哲学",
+   "price_cny": 25.0,
+   "description": "罗素把哲学家置于政治、宗教和社会背景中加以评述，上卷主要覆盖古代与中世纪思想。作品兼顾哲学论证与历史联系，语言鲜明，也体现作者自身的分析哲学立场。",
+   "topics": [
+    "西方哲学史",
+    "古希腊哲学",
+    "中世纪哲学",
+    "社会背景",
+    "罗素"
+   ],
+   "sample_inventory": {
+    "total_copies": 5,
+    "available_copies": 3,
+    "status": "ON_SHELF"
+   },
+   "cover": {
+    "local_path": "covers/B063.jpg",
+    "source_url": "https://img3.doubanio.com/view/subject/l/public/s1562997.jpg",
+    "source_page": "https://book.douban.com/subject/1008189/",
+    "source": "豆瓣读书",
+    "width": 600,
+    "height": 880,
+    "bytes": 29645,
+    "sha256": "2c57ec8185d8f61622f7e98ce2e8a3a72adf1f0e94f9bd21264683009ad51e66"
+   },
+   "data_notes": "出版信息与封面来自来源页；简介和主题词为实验改写；馆藏数量与状态为虚构测试数据。",
+   "source_text": "书名：西方哲学史（上卷）；作者：伯特兰·罗素；类别：哲学；主题词：西方哲学史、古希腊哲学、中世纪哲学、社会背景、罗素；简介：罗素把哲学家置于政治、宗教和社会背景中加以评述，上卷主要覆盖古代与中世纪思想。作品兼顾哲学论证与历史联系，语言鲜明，也体现作者自身的分析哲学立场。"
+  },
+  {
+   "book_id": "B064",
+   "isbn": "9787513306331",
+   "title": "哲学的故事",
+   "authors": [
+    {
+     "name": "威尔·杜兰特",
+     "country": "美国",
+     "author_order": 1
+    }
+   ],
+   "author_names": [
+    "威尔·杜兰特"
+   ],
+   "translators": [
+    "蒋剑峰",
+    "张程程"
+   ],
+   "publisher": "新星出版社",
+   "publish_year": 2013,
+   "category": "哲学",
+   "price_cny": 49.0,
+   "description": "通过柏拉图、亚里士多德、斯宾诺莎、康德、尼采等哲学家的生平与时代介绍主要思想。写法重视故事性和可读性，适合初步了解不同哲学体系如何回应知识、伦理与人生问题。",
+   "topics": [
+    "哲学入门",
+    "哲学家传记",
+    "思想史",
+    "人生问题",
+    "经典导读"
+   ],
+   "sample_inventory": {
+    "total_copies": 6,
+    "available_copies": 1,
+    "status": "ON_SHELF"
+   },
+   "cover": {
+    "local_path": "covers/B064.jpg",
+    "source_url": "https://img9.doubanio.com/view/subject/l/public/s24589846.jpg",
+    "source_page": "https://book.douban.com/subject/14439405/",
+    "source": "豆瓣读书",
+    "width": 1080,
+    "height": 1504,
+    "bytes": 332058,
+    "sha256": "e7069bb99a4dc6d72ff2b5f79c35b65d90bede7c3c9b7653a8d128aac7b9411e"
+   },
+   "data_notes": "出版信息与封面来自来源页；简介和主题词为实验改写；馆藏数量与状态为虚构测试数据。",
+   "source_text": "书名：哲学的故事；作者：威尔·杜兰特；类别：哲学；主题词：哲学入门、哲学家传记、思想史、人生问题、经典导读；简介：通过柏拉图、亚里士多德、斯宾诺莎、康德、尼采等哲学家的生平与时代介绍主要思想。写法重视故事性和可读性，适合初步了解不同哲学体系如何回应知识、伦理与人生问题。"
+  },
+  {
+   "book_id": "B065",
+   "isbn": "9787208121003",
+   "title": "人生的智慧",
+   "authors": [
+    {
+     "name": "阿图尔·叔本华",
+     "country": "德国",
+     "author_order": 1
+    }
+   ],
+   "author_names": [
+    "阿图尔·叔本华"
+   ],
+   "translators": [
+    "韦启昌"
+   ],
+   "publisher": "上海人民出版社",
+   "publish_year": 2014,
+   "category": "哲学",
+   "price_cny": null,
+   "description": "围绕健康、品格、财富、名誉和闲暇讨论如何尽可能减少痛苦、获得内在满足。叔本华强调精神生活与独立判断，文字直白，但读者需结合其悲观主义哲学理解相关建议。",
+   "topics": [
+    "幸福",
+    "人生哲学",
+    "孤独",
+    "欲望",
+    "叔本华"
+   ],
+   "sample_inventory": {
+    "total_copies": 2,
+    "available_copies": 2,
+    "status": "ON_SHELF"
+   },
+   "cover": {
+    "local_path": "covers/B065.jpg",
+    "source_url": "https://img3.doubanio.com/view/subject/l/public/s33608819.jpg",
+    "source_page": "https://book.douban.com/subject/25867570/",
+    "source": "豆瓣读书",
+    "width": 350,
+    "height": 500,
+    "bytes": 36594,
+    "sha256": "9a919bc76c91e03e59e41225edf3340bc6c73fff50422bab8bc33c6fe621afad"
+   },
+   "data_notes": "出版信息与封面来自来源页；简介和主题词为实验改写；馆藏数量与状态为虚构测试数据。",
+   "source_text": "书名：人生的智慧；作者：阿图尔·叔本华；类别：哲学；主题词：幸福、人生哲学、孤独、欲望、叔本华；简介：围绕健康、品格、财富、名誉和闲暇讨论如何尽可能减少痛苦、获得内在满足。叔本华强调精神生活与独立判断，文字直白，但读者需结合其悲观主义哲学理解相关建议。"
+  },
+  {
+   "book_id": "B066",
+   "isbn": "9787111495482",
+   "title": "被讨厌的勇气",
+   "authors": [
+    {
+     "name": "岸见一郎",
+     "country": "日本",
+     "author_order": 1
+    },
+    {
+     "name": "古贺史健",
+     "country": "日本",
+     "author_order": 2
+    }
+   ],
+   "author_names": [
+    "岸见一郎",
+    "古贺史健"
+   ],
+   "translators": [
+    "渠海霞"
+   ],
+   "publisher": "机械工业出版社",
+   "publish_year": 2021,
+   "category": "哲学",
+   "price_cny": 55.0,
+   "description": "以青年与哲人的对话介绍阿德勒心理学，讨论自卑、人生目标、人际关系和课题分离。重点是个体不必依赖他人认可来决定价值，可为主动改变与承担责任提供思考框架。",
+   "topics": [
+    "阿德勒心理学",
+    "课题分离",
+    "自卑",
+    "人际关系",
+    "自由"
+   ],
+   "sample_inventory": {
+    "total_copies": 3,
+    "available_copies": 2,
+    "status": "ON_SHELF"
+   },
+   "cover": {
+    "local_path": "covers/B066.jpg",
+    "source_url": "https://img9.doubanio.com/view/subject/l/public/s34348664.jpg",
+    "source_page": "https://book.douban.com/subject/36150914/",
+    "source": "豆瓣读书",
+    "width": 1080,
+    "height": 1560,
+    "bytes": 135934,
+    "sha256": "bbcda941a01055410896453b76c9f220daa68178104383dc28461beb6a0aef5a"
+   },
+   "data_notes": "出版信息与封面来自来源页；简介和主题词为实验改写；馆藏数量与状态为虚构测试数据。",
+   "source_text": "书名：被讨厌的勇气；作者：岸见一郎、古贺史健；类别：哲学；主题词：阿德勒心理学、课题分离、自卑、人际关系、自由；简介：以青年与哲人的对话介绍阿德勒心理学，讨论自卑、人生目标、人际关系和课题分离。重点是个体不必依赖他人认可来决定价值，可为主动改变与承担责任提供思考框架。"
+  },
+  {
+   "book_id": "B067",
+   "isbn": "9787508093499",
+   "title": "活出生命的意义（新版）",
+   "authors": [
+    {
+     "name": "维克多·弗兰克尔",
+     "country": "奥地利",
+     "author_order": 1
+    }
+   ],
+   "author_names": [
+    "维克多·弗兰克尔"
+   ],
+   "translators": [
+    "吕娜"
+   ],
+   "publisher": "华夏出版社",
+   "publish_year": 2018,
+   "category": "哲学",
+   "price_cny": 36.0,
+   "description": "弗兰克尔结合集中营经历和意义疗法，讨论人在极端苦难中如何保持内在自由并寻找责任与目标。后半部分介绍意义治疗的基本观点，适合检索生命意义与心理韧性。",
+   "topics": [
+    "意义疗法",
+    "集中营经历",
+    "生命意义",
+    "苦难",
+    "心理学"
+   ],
+   "sample_inventory": {
+    "total_copies": 4,
+    "available_copies": 2,
+    "status": "ON_SHELF"
+   },
+   "cover": {
+    "local_path": "covers/B067.jpg",
+    "source_url": "https://img3.doubanio.com/view/subject/l/public/s33610563.jpg",
+    "source_page": "https://book.douban.com/subject/30155780/",
+    "source": "豆瓣读书",
+    "width": 1056,
+    "height": 1500,
+    "bytes": 237876,
+    "sha256": "ca8e81a53ddddf2b398385a810d6809b7777bdbfda1cbfa94ad1d09144284b83"
+   },
+   "data_notes": "出版信息与封面来自来源页；简介和主题词为实验改写；馆藏数量与状态为虚构测试数据。",
+   "source_text": "书名：活出生命的意义（新版）；作者：维克多·弗兰克尔；类别：哲学；主题词：意义疗法、集中营经历、生命意义、苦难、心理学；简介：弗兰克尔结合集中营经历和意义疗法，讨论人在极端苦难中如何保持内在自由并寻找责任与目标。后半部分介绍意义治疗的基本观点，适合检索生命意义与心理韧性。"
+  },
+  {
+   "book_id": "B068",
+   "isbn": "9787302331094",
+   "title": "人工智能：一种现代的方法（第3版）",
+   "authors": [
+    {
+     "name": "斯图尔特·罗素",
+     "country": "美国",
+     "author_order": 1
+    },
+    {
+     "name": "彼得·诺维格",
+     "country": "美国",
+     "author_order": 2
+    }
+   ],
+   "author_names": [
+    "斯图尔特·罗素",
+    "彼得·诺维格"
+   ],
+   "translators": [
+    "殷建平",
+    "祝恩",
+    "刘越",
+    "陈跃新"
+   ],
+   "publisher": "清华大学出版社",
+   "publish_year": 2013,
+   "category": "人工智能",
+   "price_cny": 128.0,
+   "description": "以智能体为统一框架，系统覆盖问题搜索、逻辑与知识表示、不确定性推理、机器学习、感知和行动。教材兼顾算法与理论基础，适合建立人工智能领域整体知识结构。",
+   "topics": [
+    "智能体",
+    "搜索",
+    "知识表示",
+    "概率推理",
+    "机器学习"
+   ],
+   "sample_inventory": {
+    "total_copies": 5,
+    "available_copies": 2,
+    "status": "OFF_SHELF"
+   },
+   "cover": {
+    "local_path": "covers/B068.jpg",
+    "source_url": "https://img9.doubanio.com/view/subject/l/public/s29268325.jpg",
+    "source_page": "https://book.douban.com/subject/25796281/",
+    "source": "豆瓣读书",
+    "width": 354,
+    "height": 500,
+    "bytes": 66031,
+    "sha256": "5fad7ffc2a4f363926dc46cb256b297808ba4ce17ef7ffd17e961815874206e9"
+   },
+   "data_notes": "出版信息与封面来自来源页；简介和主题词为实验改写；馆藏数量与状态为虚构测试数据。",
+   "source_text": "书名：人工智能：一种现代的方法（第3版）；作者：斯图尔特·罗素、彼得·诺维格；类别：人工智能；主题词：智能体、搜索、知识表示、概率推理、机器学习；简介：以智能体为统一框架，系统覆盖问题搜索、逻辑与知识表示、不确定性推理、机器学习、感知和行动。教材兼顾算法与理论基础，适合建立人工智能领域整体知识结构。"
+  },
+  {
+   "book_id": "B069",
+   "isbn": "9787115681409",
+   "title": "模式识别与机器学习",
+   "authors": [
+    {
+     "name": "克里斯托弗·M. 毕晓普",
+     "country": "英国",
+     "author_order": 1
+    }
+   ],
+   "author_names": [
+    "克里斯托弗·M. 毕晓普"
+   ],
+   "translators": [
+    "陈翔等"
+   ],
+   "publisher": "人民邮电出版社",
+   "publish_year": 2025,
+   "category": "人工智能",
+   "price_cny": 198.8,
+   "description": "从概率论和决策论出发，讲解线性回归与分类、神经网络、核方法、图模型、混合模型和近似推断。教材强调贝叶斯视角，适合希望深入理解机器学习数学原理的读者。",
+   "topics": [
+    "模式识别",
+    "贝叶斯方法",
+    "概率图模型",
+    "核方法",
+    "混合模型"
+   ],
+   "sample_inventory": {
+    "total_copies": 6,
+    "available_copies": 6,
+    "status": "ON_SHELF"
+   },
+   "cover": {
+    "local_path": "covers/B069.jpg",
+    "source_url": "https://img9.doubanio.com/view/subject/l/public/s35319266.jpg",
+    "source_page": "https://book.douban.com/subject/37868649/",
+    "source": "豆瓣读书",
+    "width": 1080,
+    "height": 1535,
+    "bytes": 371063,
+    "sha256": "c3171d39248f748e6b7e712389d172c8315514ce9eb674c77fcd04b87cf1a7a2"
+   },
+   "data_notes": "出版信息与封面来自来源页；简介和主题词为实验改写；馆藏数量与状态为虚构测试数据。",
+   "source_text": "书名：模式识别与机器学习；作者：克里斯托弗·M. 毕晓普；类别：人工智能；主题词：模式识别、贝叶斯方法、概率图模型、核方法、混合模型；简介：从概率论和决策论出发，讲解线性回归与分类、神经网络、核方法、图模型、混合模型和近似推断。教材强调贝叶斯视角，适合希望深入理解机器学习数学原理的读者。"
+  },
+  {
+   "book_id": "B070",
+   "isbn": "9787115490841",
+   "title": "动手学深度学习",
+   "authors": [
+    {
+     "name": "阿斯顿·张",
+     "country": "美国",
+     "author_order": 1
+    },
+    {
+     "name": "扎卡里·C. 立顿",
+     "country": "美国",
+     "author_order": 2
+    },
+    {
+     "name": "李沐",
+     "country": "中国",
+     "author_order": 3
+    },
+    {
+     "name": "亚历山大·J. 斯莫拉",
+     "country": "美国",
+     "author_order": 4
+    }
+   ],
+   "author_names": [
+    "阿斯顿·张",
+    "扎卡里·C. 立顿",
+    "李沐",
+    "亚历山大·J. 斯莫拉"
+   ],
+   "translators": [],
+   "publisher": "人民邮电出版社",
+   "publish_year": 2019,
+   "category": "人工智能",
+   "price_cny": 85.0,
+   "description": "把数学说明、算法图示和可运行代码结合起来，涵盖深度学习基础、卷积与循环网络、优化和计算性能。适合边读边做实验，理解模型从公式到训练实现的过程。",
+   "topics": [
+    "深度学习实践",
+    "PyTorch",
+    "卷积网络",
+    "循环网络",
+    "优化算法"
+   ],
+   "sample_inventory": {
+    "total_copies": 2,
+    "available_copies": 1,
+    "status": "ON_SHELF"
+   },
+   "cover": {
+    "local_path": "covers/B070.jpg",
+    "source_url": "https://img9.doubanio.com/view/subject/l/public/s32322795.jpg",
+    "source_page": "https://book.douban.com/subject/33450010/",
+    "source": "豆瓣读书",
+    "width": 1080,
+    "height": 1517,
+    "bytes": 412810,
+    "sha256": "518814bafbb7fcf0e00d16817b0e10416cf5443b7d1d8a115a2c38cfd18ab3b0"
+   },
+   "data_notes": "出版信息与封面来自来源页；简介和主题词为实验改写；馆藏数量与状态为虚构测试数据。",
+   "source_text": "书名：动手学深度学习；作者：阿斯顿·张、扎卡里·C. 立顿、李沐、亚历山大·J. 斯莫拉；类别：人工智能；主题词：深度学习实践、PyTorch、卷积网络、循环网络、优化算法；简介：把数学说明、算法图示和可运行代码结合起来，涵盖深度学习基础、卷积与循环网络、优化和计算性能。适合边读边做实验，理解模型从公式到训练实现的过程。"
+  },
+  {
+   "book_id": "B071",
+   "isbn": "9787115485588",
+   "title": "深度学习入门：基于Python的理论与实现",
+   "authors": [
+    {
+     "name": "斋藤康毅",
+     "country": "日本",
+     "author_order": 1
+    }
+   ],
+   "author_names": [
+    "斋藤康毅"
+   ],
+   "translators": [
+    "陆宇杰"
+   ],
+   "publisher": "人民邮电出版社",
+   "publish_year": 2018,
+   "category": "人工智能",
+   "price_cny": 59.0,
+   "description": "不依赖高级框架，从感知机、激活函数和损失函数开始，用 Python 与 NumPy 实现神经网络、反向传播和卷积网络。适合通过小规模代码理解深度学习基本机制。",
+   "topics": [
+    "Python",
+    "神经网络",
+    "反向传播",
+    "卷积网络",
+    "从零实现"
+   ],
+   "sample_inventory": {
+    "total_copies": 3,
+    "available_copies": 3,
+    "status": "ON_SHELF"
+   },
+   "cover": {
+    "local_path": "covers/B071.jpg",
+    "source_url": "https://img9.doubanio.com/view/subject/l/public/s29815955.jpg",
+    "source_page": "https://book.douban.com/subject/30270959/",
+    "source": "豆瓣读书",
+    "width": 1080,
+    "height": 1520,
+    "bytes": 240685,
+    "sha256": "dacd5424356a5afc34e207ef3318077a85aeb29d4e7eb134713ffbae194b2b1b"
+   },
+   "data_notes": "出版信息与封面来自来源页；简介和主题词为实验改写；馆藏数量与状态为虚构测试数据。",
+   "source_text": "书名：深度学习入门：基于Python的理论与实现；作者：斋藤康毅；类别：人工智能；主题词：Python、神经网络、反向传播、卷积网络、从零实现；简介：不依赖高级框架，从感知机、激活函数和损失函数开始，用 Python 与 NumPy 实现神经网络、反向传播和卷积网络。适合通过小规模代码理解深度学习基本机制。"
+  },
+  {
+   "book_id": "B072",
+   "isbn": "9787115317957",
+   "title": "机器学习实战",
+   "authors": [
+    {
+     "name": "彼得·哈灵顿",
+     "country": "美国",
+     "author_order": 1
+    }
+   ],
+   "author_names": [
+    "彼得·哈灵顿"
+   ],
+   "translators": [
+    "李锐",
+    "李鹏",
+    "曲亚东",
+    "王斌"
+   ],
+   "publisher": "人民邮电出版社",
+   "publish_year": 2013,
+   "category": "人工智能",
+   "price_cny": 69.0,
+   "description": "以 Python 示例讲解分类、回归、聚类和关联分析等常见机器学习任务，包括 k 近邻、决策树、逻辑回归、支持向量机和 AdaBoost，侧重算法的实际使用与代码流程。",
+   "topics": [
+    "机器学习代码",
+    "分类",
+    "回归",
+    "聚类",
+    "Python"
+   ],
+   "sample_inventory": {
+    "total_copies": 4,
+    "available_copies": 2,
+    "status": "ON_SHELF"
+   },
+   "cover": {
+    "local_path": "covers/B072.jpg",
+    "source_url": "https://img2.doubanio.com/view/subject/l/public/s26696371.jpg",
+    "source_page": "https://book.douban.com/subject/24703171/",
+    "source": "豆瓣读书",
+    "width": 398,
+    "height": 500,
+    "bytes": 38087,
+    "sha256": "cb18ebc02479e5d8f0eb6a5388cd3fc4bfb99175e1d5ecc532f70e786ee46797"
+   },
+   "data_notes": "出版信息与封面来自来源页；简介和主题词为实验改写；馆藏数量与状态为虚构测试数据。",
+   "source_text": "书名：机器学习实战；作者：彼得·哈灵顿；类别：人工智能；主题词：机器学习代码、分类、回归、聚类、Python；简介：以 Python 示例讲解分类、回归、聚类和关联分析等常见机器学习任务，包括 k 近邻、决策树、逻辑回归、支持向量机和 AdaBoost，侧重算法的实际使用与代码流程。"
+  },
+  {
+   "book_id": "B073",
+   "isbn": "9787121022982",
+   "title": "代码大全（第2版）",
+   "authors": [
+    {
+     "name": "史蒂夫·迈克康奈尔",
+     "country": "美国",
+     "author_order": 1
+    }
+   ],
+   "author_names": [
+    "史蒂夫·迈克康奈尔"
+   ],
+   "translators": [
+    "金戈等"
+   ],
+   "publisher": "电子工业出版社",
+   "publish_year": 2006,
+   "category": "计算机科学",
+   "price_cny": 128.0,
+   "description": "围绕软件构建全过程讨论变量、函数、类、控制结构、设计、调试和测试，提供大量可操作的编码实践。适合用于改进实验项目的可读性、错误处理与维护性。",
+   "topics": [
+    "软件构建",
+    "代码质量",
+    "设计",
+    "测试",
+    "重构"
+   ],
+   "sample_inventory": {
+    "total_copies": 5,
+    "available_copies": 1,
+    "status": "ON_SHELF"
+   },
+   "cover": {
+    "local_path": "covers/B073.jpg",
+    "source_url": "https://img3.doubanio.com/view/subject/l/public/s1495029.jpg",
+    "source_page": "https://book.douban.com/subject/1477390/",
+    "source": "豆瓣读书",
+    "width": 300,
+    "height": 385,
+    "bytes": 21242,
+    "sha256": "04ab35d52f1d1c3ae9163f5b37258fb84462b992a23a429d2c1fe47a8464ab01"
+   },
+   "data_notes": "出版信息与封面来自来源页；简介和主题词为实验改写；馆藏数量与状态为虚构测试数据。",
+   "source_text": "书名：代码大全（第2版）；作者：史蒂夫·迈克康奈尔；类别：计算机科学；主题词：软件构建、代码质量、设计、测试、重构；简介：围绕软件构建全过程讨论变量、函数、类、控制结构、设计、调试和测试，提供大量可操作的编码实践。适合用于改进实验项目的可读性、错误处理与维护性。"
+  },
+  {
+   "book_id": "B074",
+   "isbn": "9787115369093",
+   "title": "重构：改善既有代码的设计",
+   "authors": [
+    {
+     "name": "马丁·福勒",
+     "country": "美国",
+     "author_order": 1
+    }
+   ],
+   "author_names": [
+    "马丁·福勒"
+   ],
+   "translators": [
+    "熊节"
+   ],
+   "publisher": "人民邮电出版社",
+   "publish_year": 2015,
+   "category": "计算机科学",
+   "price_cny": 69.0,
+   "description": "说明如何在不改变外部行为的前提下逐步改善代码结构，列出常见代码坏味道及对应重构手法。强调小步修改和自动化测试，可用于图书馆项目的持续整理。",
+   "topics": [
+    "重构",
+    "代码坏味道",
+    "自动化测试",
+    "可维护性",
+    "面向对象"
+   ],
+   "sample_inventory": {
+    "total_copies": 6,
+    "available_copies": 4,
+    "status": "ON_SHELF"
+   },
+   "cover": {
+    "local_path": "covers/B074.jpg",
+    "source_url": "https://img2.doubanio.com/view/subject/l/public/s28259431.jpg",
+    "source_page": "https://book.douban.com/subject/26575459/",
+    "source": "豆瓣读书",
+    "width": 1080,
+    "height": 1357,
+    "bytes": 155123,
+    "sha256": "ba7c8aa7d0c4de665041061467d1cbaf044c582bb5244c7f08c44546feaa37c8"
+   },
+   "data_notes": "出版信息与封面来自来源页；简介和主题词为实验改写；馆藏数量与状态为虚构测试数据。",
+   "source_text": "书名：重构：改善既有代码的设计；作者：马丁·福勒；类别：计算机科学；主题词：重构、代码坏味道、自动化测试、可维护性、面向对象；简介：说明如何在不改变外部行为的前提下逐步改善代码结构，列出常见代码坏味道及对应重构手法。强调小步修改和自动化测试，可用于图书馆项目的持续整理。"
+  },
+  {
+   "book_id": "B075",
+   "isbn": "9787111075752",
+   "title": "设计模式：可复用面向对象软件的基础",
+   "authors": [
+    {
+     "name": "埃里克·伽玛",
+     "country": "美国",
+     "author_order": 1
+    },
+    {
+     "name": "理查德·赫尔姆",
+     "country": "美国",
+     "author_order": 2
+    },
+    {
+     "name": "拉尔夫·约翰逊",
+     "country": "美国",
+     "author_order": 3
+    },
+    {
+     "name": "约翰·威利斯迪斯",
+     "country": "美国",
+     "author_order": 4
+    }
+   ],
+   "author_names": [
+    "埃里克·伽玛",
+    "理查德·赫尔姆",
+    "拉尔夫·约翰逊",
+    "约翰·威利斯迪斯"
+   ],
+   "translators": [
+    "李英军",
+    "马晓星",
+    "蔡敏",
+    "刘建中"
+   ],
+   "publisher": "机械工业出版社",
+   "publish_year": 2000,
+   "category": "计算机科学",
+   "price_cny": 35.0,
+   "description": "整理二十三种经典面向对象设计模式，分为创建型、结构型和行为型，讨论每种模式的问题、结构与适用场景。适合学习复用设计经验，也需避免脱离需求过度使用。",
+   "topics": [
+    "设计模式",
+    "面向对象",
+    "创建型模式",
+    "结构型模式",
+    "行为型模式"
+   ],
+   "sample_inventory": {
+    "total_copies": 2,
+    "available_copies": 0,
+    "status": "ON_SHELF"
+   },
+   "cover": {
+    "local_path": "covers/B075.jpg",
+    "source_url": "https://img2.doubanio.com/view/subject/l/public/s1074361.jpg",
+    "source_page": "https://book.douban.com/subject/1052241/",
+    "source": "豆瓣读书",
+    "width": 408,
+    "height": 576,
+    "bytes": 44637,
+    "sha256": "cd5f0067ab8acee83c3ddd4d75af8606cec3556f4fb6ef8efab8f120bd4a167d"
+   },
+   "data_notes": "出版信息与封面来自来源页；简介和主题词为实验改写；馆藏数量与状态为虚构测试数据。",
+   "source_text": "书名：设计模式：可复用面向对象软件的基础；作者：埃里克·伽玛、理查德·赫尔姆、拉尔夫·约翰逊、约翰·威利斯迪斯；类别：计算机科学；主题词：设计模式、面向对象、创建型模式、结构型模式、行为型模式；简介：整理二十三种经典面向对象设计模式，分为创建型、结构型和行为型，讨论每种模式的问题、结构与适用场景。适合学习复用设计经验，也需避免脱离需求过度使用。"
+  },
+  {
+   "book_id": "B076",
+   "isbn": "9787111135104",
+   "title": "计算机程序的构造和解释（原书第2版）",
+   "authors": [
+    {
+     "name": "哈罗德·阿贝尔森",
+     "country": "美国",
+     "author_order": 1
+    },
+    {
+     "name": "杰拉尔德·杰伊·萨斯曼",
+     "country": "美国",
+     "author_order": 2
+    },
+    {
+     "name": "朱莉·萨斯曼",
+     "country": "美国",
+     "author_order": 3
+    }
+   ],
+   "author_names": [
+    "哈罗德·阿贝尔森",
+    "杰拉尔德·杰伊·萨斯曼",
+    "朱莉·萨斯曼"
+   ],
+   "translators": [
+    "裘宗燕"
+   ],
+   "publisher": "机械工业出版社",
+   "publish_year": 2004,
+   "category": "计算机科学",
+   "price_cny": 45.0,
+   "description": "以 Scheme 为工具讨论过程抽象、数据抽象、递归、高阶函数、状态与求值器。重点不是某种语言的语法，而是理解程序如何构造复杂系统以及计算过程如何被解释。",
+   "topics": [
+    "程序设计",
+    "抽象",
+    "递归",
+    "高阶函数",
+    "解释器"
+   ],
+   "sample_inventory": {
+    "total_copies": 3,
+    "available_copies": 0,
+    "status": "ON_SHELF"
+   },
+   "cover": {
+    "local_path": "covers/B076.jpg",
+    "source_url": "https://img9.doubanio.com/view/subject/l/public/s1113106.jpg",
+    "source_page": "https://book.douban.com/subject/1148282/",
+    "source": "豆瓣读书",
+    "width": 408,
+    "height": 580,
+    "bytes": 50220,
+    "sha256": "6e64cee3d5f9d9650e1d822c033e18a974352e92e3e3b12564f418bfe7c1a22b"
+   },
+   "data_notes": "出版信息与封面来自来源页；简介和主题词为实验改写；馆藏数量与状态为虚构测试数据。",
+   "source_text": "书名：计算机程序的构造和解释（原书第2版）；作者：哈罗德·阿贝尔森、杰拉尔德·杰伊·萨斯曼、朱莉·萨斯曼；类别：计算机科学；主题词：程序设计、抽象、递归、高阶函数、解释器；简介：以 Scheme 为工具讨论过程抽象、数据抽象、递归、高阶函数、状态与求值器。重点不是某种语言的语法，而是理解程序如何构造复杂系统以及计算过程如何被解释。"
+  },
+  {
+   "book_id": "B077",
+   "isbn": "9787111321330",
+   "title": "深入理解计算机系统（原书第2版）",
+   "authors": [
+    {
+     "name": "兰德尔·E. 布莱恩特",
+     "country": "美国",
+     "author_order": 1
+    },
+    {
+     "name": "大卫·R. 奥哈拉伦",
+     "country": "美国",
+     "author_order": 2
+    }
+   ],
+   "author_names": [
+    "兰德尔·E. 布莱恩特",
+    "大卫·R. 奥哈拉伦"
+   ],
+   "translators": [
+    "龚奕利",
+    "雷迎春"
+   ],
+   "publisher": "机械工业出版社",
+   "publish_year": 2011,
+   "category": "计算机科学",
+   "price_cny": 99.0,
+   "description": "从程序员视角介绍数据表示、机器级程序、处理器、存储器层次、链接、异常、虚拟内存和系统级输入输出，帮助理解高级语言代码在真实计算机上的执行过程。",
+   "topics": [
+    "计算机系统",
+    "汇编",
+    "存储器层次",
+    "链接",
+    "异常控制流"
+   ],
+   "sample_inventory": {
+    "total_copies": 4,
+    "available_copies": 2,
+    "status": "ON_SHELF"
+   },
+   "cover": {
+    "local_path": "covers/B077.jpg",
+    "source_url": "https://img9.doubanio.com/view/subject/l/public/s4510534.jpg",
+    "source_page": "https://book.douban.com/subject/5333562/",
+    "source": "豆瓣读书",
+    "width": 1080,
+    "height": 1528,
+    "bytes": 241126,
+    "sha256": "f91b91a3451b569418e606519daa90f0c0caaa427b5859c9e7f306707400d035"
+   },
+   "data_notes": "出版信息与封面来自来源页；简介和主题词为实验改写；馆藏数量与状态为虚构测试数据。",
+   "source_text": "书名：深入理解计算机系统（原书第2版）；作者：兰德尔·E. 布莱恩特、大卫·R. 奥哈拉伦；类别：计算机科学；主题词：计算机系统、汇编、存储器层次、链接、异常控制流；简介：从程序员视角介绍数据表示、机器级程序、处理器、存储器层次、链接、异常、虚拟内存和系统级输入输出，帮助理解高级语言代码在真实计算机上的执行过程。"
+  },
+  {
+   "book_id": "B078",
+   "isbn": "9787115508232",
+   "title": "操作系统导论",
+   "authors": [
+    {
+     "name": "雷姆兹·H. 阿尔帕西-杜索",
+     "country": "美国",
+     "author_order": 1
+    },
+    {
+     "name": "安德烈亚·C. 阿尔帕西-杜索",
+     "country": "美国",
+     "author_order": 2
+    }
+   ],
+   "author_names": [
+    "雷姆兹·H. 阿尔帕西-杜索",
+    "安德烈亚·C. 阿尔帕西-杜索"
+   ],
+   "translators": [
+    "王海鹏"
+   ],
+   "publisher": "人民邮电出版社",
+   "publish_year": 2019,
+   "category": "计算机科学",
+   "price_cny": 119.0,
+   "description": "围绕虚拟化、并发和持久化介绍操作系统，覆盖进程、调度、地址空间、线程、锁与文件系统。结构清晰，适合理解数据库运行所依赖的底层系统机制。",
+   "topics": [
+    "操作系统",
+    "虚拟化",
+    "并发",
+    "持久化",
+    "文件系统"
+   ],
+   "sample_inventory": {
+    "total_copies": 5,
+    "available_copies": 0,
+    "status": "ON_SHELF"
+   },
+   "cover": {
+    "local_path": "covers/B078.jpg",
+    "source_url": "https://img9.doubanio.com/view/subject/l/public/s32332106.jpg",
+    "source_page": "https://book.douban.com/subject/33463930/",
+    "source": "豆瓣读书",
+    "width": 1072,
+    "height": 1526,
+    "bytes": 418872,
+    "sha256": "4a9b361b3c92f35d061c5d4973659913a957128d758149709f48da99898a872d"
+   },
+   "data_notes": "出版信息与封面来自来源页；简介和主题词为实验改写；馆藏数量与状态为虚构测试数据。",
+   "source_text": "书名：操作系统导论；作者：雷姆兹·H. 阿尔帕西-杜索、安德烈亚·C. 阿尔帕西-杜索；类别：计算机科学；主题词：操作系统、虚拟化、并发、持久化、文件系统；简介：围绕虚拟化、并发和持久化介绍操作系统，覆盖进程、调度、地址空间、线程、锁与文件系统。结构清晰，适合理解数据库运行所依赖的底层系统机制。"
+  },
+  {
+   "book_id": "B079",
+   "isbn": "9787111453789",
+   "title": "计算机网络（第6版）",
+   "authors": [
+    {
+     "name": "詹姆斯·F. 库罗斯",
+     "country": "美国",
+     "author_order": 1
+    },
+    {
+     "name": "基思·W. 罗斯",
+     "country": "美国",
+     "author_order": 2
+    }
+   ],
+   "author_names": [
+    "詹姆斯·F. 库罗斯",
+    "基思·W. 罗斯"
+   ],
+   "translators": [
+    "陈鸣"
+   ],
+   "publisher": "机械工业出版社",
+   "publish_year": 2014,
+   "category": "计算机科学",
+   "price_cny": 79.0,
+   "description": "采用自顶向下方式，从应用层和 Web、HTTP 开始，依次介绍传输、网络、链路与无线网络安全等内容。适合理解本实验 Web 应用和客户端服务器通信基础。",
+   "topics": [
+    "计算机网络",
+    "自顶向下",
+    "TCP/IP",
+    "HTTP",
+    "传输层"
+   ],
+   "sample_inventory": {
+    "total_copies": 6,
+    "available_copies": 2,
+    "status": "ON_SHELF"
+   },
+   "cover": {
+    "local_path": "covers/B079.jpg",
+    "source_url": "https://img3.doubanio.com/view/subject/l/public/s27997920.jpg",
+    "source_page": "https://book.douban.com/subject/26176870/",
+    "source": "豆瓣读书",
+    "width": 312,
+    "height": 500,
+    "bytes": 56131,
+    "sha256": "d856b7c90d571d1ce8d6e2644ffd724d4bebec0c11d16f79f10a671367a7556d"
+   },
+   "data_notes": "出版信息与封面来自来源页；简介和主题词为实验改写；馆藏数量与状态为虚构测试数据。",
+   "source_text": "书名：计算机网络（第6版）；作者：詹姆斯·F. 库罗斯、基思·W. 罗斯；类别：计算机科学；主题词：计算机网络、自顶向下、TCP/IP、HTTP、传输层；简介：采用自顶向下方式，从应用层和 Web、HTTP 开始，依次介绍传输、网络、链路与无线网络安全等内容。适合理解本实验 Web 应用和客户端服务器通信基础。"
+  },
+  {
+   "book_id": "B080",
+   "isbn": "9787111375296",
+   "title": "数据库系统概念（原书第6版）",
+   "authors": [
+    {
+     "name": "亚伯拉罕·西尔伯沙茨",
+     "country": "美国",
+     "author_order": 1
+    },
+    {
+     "name": "亨利·F. 科思",
+     "country": "美国",
+     "author_order": 2
+    },
+    {
+     "name": "S. 苏达尔尚",
+     "country": "印度",
+     "author_order": 3
+    }
+   ],
+   "author_names": [
+    "亚伯拉罕·西尔伯沙茨",
+    "亨利·F. 科思",
+    "S. 苏达尔尚"
+   ],
+   "translators": [
+    "杨冬青等"
+   ],
+   "publisher": "机械工业出版社",
+   "publish_year": 2012,
+   "category": "计算机科学",
+   "price_cny": 99.0,
+   "description": "系统介绍关系模型、SQL、数据库设计、存储与索引、查询处理、事务和并发控制。内容与图书馆实验的表结构、约束、事务一致性和查询优化直接相关。",
+   "topics": [
+    "关系数据库",
+    "SQL",
+    "事务",
+    "索引",
+    "并发控制"
+   ],
+   "sample_inventory": {
+    "total_copies": 2,
+    "available_copies": 2,
+    "status": "ON_SHELF"
+   },
+   "cover": {
+    "local_path": "covers/B080.jpg",
+    "source_url": "https://img3.doubanio.com/view/subject/l/public/s8958042.jpg",
+    "source_page": "https://book.douban.com/subject/10548379/",
+    "source": "豆瓣读书",
+    "width": 729,
+    "height": 1028,
+    "bytes": 169902,
+    "sha256": "8a6be605c5b76742f408fb9b2a3eaea878bdac11e7eac9a85085230236fd1e33"
+   },
+   "data_notes": "出版信息与封面来自来源页；简介和主题词为实验改写；馆藏数量与状态为虚构测试数据。",
+   "source_text": "书名：数据库系统概念（原书第6版）；作者：亚伯拉罕·西尔伯沙茨、亨利·F. 科思、S. 苏达尔尚；类别：计算机科学；主题词：关系数据库、SQL、事务、索引、并发控制；简介：系统介绍关系模型、SQL、数据库设计、存储与索引、查询处理、事务和并发控制。内容与图书馆实验的表结构、约束、事务一致性和查询优化直接相关。"
+  },
+  {
+   "book_id": "B081",
+   "isbn": "9787535732309",
+   "title": "时间简史",
+   "authors": [
+    {
+     "name": "史蒂芬·霍金",
+     "country": "未知",
+     "author_order": 1
+    }
+   ],
+   "author_names": [
+    "史蒂芬·霍金"
+   ],
+   "translators": [
+    "许明贤",
+    "吴忠超"
+   ],
+   "publisher": "湖南科学技术出版社",
+   "publish_year": 2007,
+   "category": "科普",
+   "price_cny": 45.0,
+   "description": "从大爆炸讲到黑洞蒸发，用几乎没有公式的语言解释宇宙的开端、时间的箭头与量子引力的难题，是普通人进入现代宇宙学的第一本书。",
+   "topics": [
+    "宇宙学",
+    "黑洞",
+    "时间箭头",
+    "量子引力",
+    "科普经典"
+   ],
+   "sample_inventory": {
+    "total_copies": 5,
+    "available_copies": 3,
+    "status": "ON_SHELF"
+   },
+   "cover": {
+    "local_path": "covers/B081.jpg",
+    "source_url": "https://img2.doubanio.com/view/subject/l/public/s1914861.jpg",
+    "source_page": "https://book.douban.com/subject/1034282/",
+    "source": "豆瓣读书",
+    "width": 120,
+    "height": 165,
+    "bytes": 8326,
+    "sha256": "1a781df213a90d9203ebb1973a99421ceec5914658eb769dd69ecd428a312ca4"
+   },
+   "data_notes": "出版信息与封面来自来源页；简介和主题词为实验改写；馆藏数量与状态为虚构测试数据。",
+   "source_text": "书名：时间简史；作者：史蒂芬·霍金；类别：科普；主题词：宇宙学、黑洞、时间箭头、量子引力、科普经典；简介：从大爆炸讲到黑洞蒸发，用几乎没有公式的语言解释宇宙的开端、时间的箭头与量子引力的难题，是普通人进入现代宇宙学的第一本书。"
+  },
+  {
+   "book_id": "B082",
+   "isbn": "9787806797549",
+   "title": "万物简史",
+   "authors": [
+    {
+     "name": "比尔·布莱森",
+     "country": "未知",
+     "author_order": 1
+    }
+   ],
+   "author_names": [
+    "比尔·布莱森"
+   ],
+   "translators": [
+    "严维明",
+    "陈邕"
+   ],
+   "publisher": "接力出版社",
+   "publish_year": 2005,
+   "category": "科普",
+   "price_cny": 36.8,
+   "description": "从宇宙诞生一路写到人类出现，穿插地质学家、化学家与生物学家的奇闻轶事，把庞杂的科学史讲成一场妙趣横生的旅行。",
+   "topics": [
+    "科学史",
+    "演化",
+    "地球",
+    "科学发现",
+    "博物学"
+   ],
+   "sample_inventory": {
+    "total_copies": 4,
+    "available_copies": 4,
+    "status": "ON_SHELF"
+   },
+   "cover": {
+    "local_path": "covers/B082.jpg",
+    "source_url": "https://img3.doubanio.com/view/subject/l/public/s1171582.jpg",
+    "source_page": "https://book.douban.com/subject/1225983/",
+    "source": "豆瓣读书",
+    "width": 408,
+    "height": 576,
+    "bytes": 20478,
+    "sha256": "0163409cf33d2f9a1626506f8541d48a4099f19ecdd813fe4c11fcae5b9e1a23"
+   },
+   "data_notes": "出版信息与封面来自来源页；简介和主题词为实验改写；馆藏数量与状态为虚构测试数据。",
+   "source_text": "书名：万物简史；作者：比尔·布莱森；类别：科普；主题词：科学史、演化、地球、科学发现、博物学；简介：从宇宙诞生一路写到人类出现，穿插地质学家、化学家与生物学家的奇闻轶事，把庞杂的科学史讲成一场妙趣横生的旅行。"
+  },
+  {
+   "book_id": "B083",
+   "isbn": "9787030107596",
+   "title": "从一到无穷大",
+   "authors": [
+    {
+     "name": "G. 伽莫夫",
+     "country": "未知",
+     "author_order": 1
+    },
+    {
+     "name": "[美国] 乔治·伽莫夫",
+     "country": "未知",
+     "author_order": 2
+    }
+   ],
+   "author_names": [
+    "G. 伽莫夫",
+    "[美国] 乔治·伽莫夫"
+   ],
+   "translators": [
+    "暴永宁 译",
+    "吴伯泽 校"
+   ],
+   "publisher": "科学出版社",
+   "publish_year": 2002,
+   "category": "科普",
+   "price_cny": 29.0,
+   "description": "从数论、四维时空讲到基因与宇宙膨胀，用生动比喻把数学和物理的基本概念连成一条线，是几代人启蒙科学兴趣的经典。",
+   "topics": [
+    "数学",
+    "相对论",
+    "四维时空",
+    "遗传",
+    "科学启蒙"
+   ],
+   "sample_inventory": {
+    "total_copies": 3,
+    "available_copies": 0,
+    "status": "ON_SHELF"
+   },
+   "cover": {
+    "local_path": "covers/B083.jpg",
+    "source_url": "https://img3.doubanio.com/view/subject/l/public/s2516920.jpg",
+    "source_page": "https://book.douban.com/subject/1102715/",
+    "source": "豆瓣读书",
+    "width": 200,
+    "height": 288,
+    "bytes": 12730,
+    "sha256": "c7f8a9910eda15556b7f0f73ccdab1b87b107cfe529ba3b64dfd1c79ad4ff5b2"
+   },
+   "data_notes": "出版信息与封面来自来源页；简介和主题词为实验改写；馆藏数量与状态为虚构测试数据。",
+   "source_text": "书名：从一到无穷大；作者：G. 伽莫夫、[美国] 乔治·伽莫夫；类别：科普；主题词：数学、相对论、四维时空、遗传、科学启蒙；简介：从数论、四维时空讲到基因与宇宙膨胀，用生动比喻把数学和物理的基本概念连成一条线，是几代人启蒙科学兴趣的经典。"
+  },
+  {
+   "book_id": "B084",
+   "isbn": "9787532742189",
+   "title": "寂静的春天",
+   "authors": [
+    {
+     "name": "蕾切尔·卡森",
+     "country": "未知",
+     "author_order": 1
+    }
+   ],
+   "author_names": [
+    "蕾切尔·卡森"
+   ],
+   "translators": [
+    "吕瑞兰",
+    "李长生"
+   ],
+   "publisher": "上海译文出版社",
+   "publish_year": 2007,
+   "category": "科普",
+   "price_cny": 28.0,
+   "description": "指出滥用杀虫剂如何沿食物链累积、让春天失去鸟鸣，第一次把化学污染推入公共视野，被视为现代环境保护运动的起点。",
+   "topics": [
+    "环境保护",
+    "农药污染",
+    "生态",
+    "食物链",
+    "自然写作"
+   ],
+   "sample_inventory": {
+    "total_copies": 2,
+    "available_copies": 2,
+    "status": "ON_SHELF"
+   },
+   "cover": {
+    "local_path": "covers/B084.jpg",
+    "source_url": "https://img3.doubanio.com/view/subject/l/public/s2812610.jpg",
+    "source_page": "https://book.douban.com/subject/2350407/",
+    "source": "豆瓣读书",
+    "width": 543,
+    "height": 789,
+    "bytes": 41276,
+    "sha256": "b2349327143abe97b7897625315b007af9c08526f42f12885e7a6c5c50a57844"
+   },
+   "data_notes": "出版信息与封面来自来源页；简介和主题词为实验改写；馆藏数量与状态为虚构测试数据。",
+   "source_text": "书名：寂静的春天；作者：蕾切尔·卡森；类别：科普；主题词：环境保护、农药污染、生态、食物链、自然写作；简介：指出滥用杀虫剂如何沿食物链累积、让春天失去鸟鸣，第一次把化学污染推入公共视野，被视为现代环境保护运动的起点。"
+  },
+  {
+   "book_id": "B085",
+   "isbn": "9787201103372",
+   "title": "昆虫记",
+   "authors": [
+    {
+     "name": "让-亨利·法布尔",
+     "country": "未知",
+     "author_order": 1
+    }
+   ],
+   "author_names": [
+    "让-亨利·法布尔"
+   ],
+   "translators": [
+    "戚译引"
+   ],
+   "publisher": "天津人民出版社",
+   "publish_year": 2016,
+   "category": "科普",
+   "price_cny": 49.0,
+   "description": "作者在自家荒石园里长年观察螳螂、蝉与金步甲，以文学笔调记录昆虫的捕食、筑巢与求偶，把田野笔记写成传世之作。",
+   "topics": [
+    "昆虫",
+    "博物观察",
+    "自然笔记",
+    "生态行为",
+    "科学文学"
+   ],
+   "sample_inventory": {
+    "total_copies": 3,
+    "available_copies": 0,
+    "status": "OFF_SHELF"
+   },
+   "cover": {
+    "local_path": "covers/B085.jpg",
+    "source_url": "https://img3.doubanio.com/view/subject/l/public/s28808607.jpg",
+    "source_page": "https://book.douban.com/subject/26816283/",
+    "source": "豆瓣读书",
+    "width": 393,
+    "height": 500,
+    "bytes": 33184,
+    "sha256": "6be11c619334fd2a4d39615a29fcfb081b886cbdd40c696df129ce73c1e18ba7"
+   },
+   "data_notes": "出版信息与封面来自来源页；简介和主题词为实验改写；馆藏数量与状态为虚构测试数据。",
+   "source_text": "书名：昆虫记；作者：让-亨利·法布尔；类别：科普；主题词：昆虫、博物观察、自然笔记、生态行为、科学文学；简介：作者在自家荒石园里长年观察螳螂、蝉与金步甲，以文学笔调记录昆虫的捕食、筑巢与求偶，把田野笔记写成传世之作。"
+  },
+  {
+   "book_id": "B086",
+   "isbn": "9787508638119",
+   "title": "众病之王",
+   "authors": [
+    {
+     "name": "悉达多·穆克吉",
+     "country": "未知",
+     "author_order": 1
+    }
+   ],
+   "author_names": [
+    "悉达多·穆克吉"
+   ],
+   "translators": [
+    "李虎"
+   ],
+   "publisher": "中信出版社",
+   "publish_year": 2013,
+   "category": "科普",
+   "price_cny": 42.0,
+   "description": "以医生与患者的双重叙事追溯癌症的千年历史，从古代手术到靶向药物，讲述人类如何在一次次失败中逼近这种疾病的本质。",
+   "topics": [
+    "癌症",
+    "医学史",
+    "临床研究",
+    "靶向治疗",
+    "公共卫生"
+   ],
+   "sample_inventory": {
+    "total_copies": 2,
+    "available_copies": 2,
+    "status": "ON_SHELF"
+   },
+   "cover": {
+    "local_path": "covers/B086.jpg",
+    "source_url": "https://img3.doubanio.com/view/subject/l/public/s24598159.jpg",
+    "source_page": "https://book.douban.com/subject/20507206/",
+    "source": "豆瓣读书",
+    "width": 1080,
+    "height": 1542,
+    "bytes": 133822,
+    "sha256": "3d7f30c7a8c66f22e61fac5554eb4b452a16e142aac7648264b5131247342bd0"
+   },
+   "data_notes": "出版信息与封面来自来源页；简介和主题词为实验改写；馆藏数量与状态为虚构测试数据。",
+   "source_text": "书名：众病之王；作者：悉达多·穆克吉；类别：科普；主题词：癌症、医学史、临床研究、靶向治疗、公共卫生；简介：以医生与患者的双重叙事追溯癌症的千年历史，从古代手术到靶向药物，讲述人类如何在一次次失败中逼近这种疾病的本质。"
+  },
+  {
+   "book_id": "B087",
+   "isbn": "9787020104345",
+   "title": "悲惨世界",
+   "authors": [
+    {
+     "name": "雨果",
+     "country": "未知",
+     "author_order": 1
+    }
+   ],
+   "author_names": [
+    "雨果"
+   ],
+   "translators": [
+    "李丹",
+    "方于"
+   ],
+   "publisher": "人民文学出版社",
+   "publish_year": 2015,
+   "category": "外国文学",
+   "price_cny": 110.0,
+   "description": "苦役犯冉阿让在主教感化下重新做人，却始终被警探沙威追捕；小说借街垒起义与底层群像，追问法律、救赎与社会的不公。",
+   "topics": [
+    "法国文学",
+    "救赎",
+    "社会底层",
+    "革命",
+    "人性"
+   ],
+   "sample_inventory": {
+    "total_copies": 3,
+    "available_copies": 1,
+    "status": "ON_SHELF"
+   },
+   "cover": {
+    "local_path": "covers/B087.jpg",
+    "source_url": "https://img3.doubanio.com/view/subject/l/public/s29841680.jpg",
+    "source_page": "https://book.douban.com/subject/25897657/",
+    "source": "豆瓣读书",
+    "width": 245,
+    "height": 346,
+    "bytes": 10003,
+    "sha256": "6fed507f5210c21893375af4a9a8df1ef7b9c784cdeaf27b88ec368042ab4fb2"
+   },
+   "data_notes": "出版信息与封面来自来源页；简介和主题词为实验改写；馆藏数量与状态为虚构测试数据。",
+   "source_text": "书名：悲惨世界；作者：雨果；类别：外国文学；主题词：法国文学、救赎、社会底层、革命、人性；简介：苦役犯冉阿让在主教感化下重新做人，却始终被警探沙威追捕；小说借街垒起义与底层群像，追问法律、救赎与社会的不公。"
+  },
+  {
+   "book_id": "B088",
+   "isbn": "9787544701754",
+   "title": "麦田里的守望者",
+   "authors": [
+    {
+     "name": "J. D. 塞林格",
+     "country": "未知",
+     "author_order": 1
+    }
+   ],
+   "author_names": [
+    "J. D. 塞林格"
+   ],
+   "translators": [
+    "孙仲旭"
+   ],
+   "publisher": "译林出版社",
+   "publish_year": 2007,
+   "category": "外国文学",
+   "price_cny": 28.0,
+   "description": "被学校开除的少年霍尔顿在纽约游荡三天，用愤世嫉俗又脆弱的口吻嘲讽成人世界的虚伪，只想守住孩子们的纯真。",
+   "topics": [
+    "成长小说",
+    "青春期",
+    "反叛",
+    "美国文学",
+    "孤独"
+   ],
+   "sample_inventory": {
+    "total_copies": 4,
+    "available_copies": 0,
+    "status": "ON_SHELF"
+   },
+   "cover": {
+    "local_path": "covers/B088.jpg",
+    "source_url": "https://img3.doubanio.com/view/subject/l/public/s2380159.jpg",
+    "source_page": "https://book.douban.com/subject/2053249/",
+    "source": "豆瓣读书",
+    "width": 200,
+    "height": 300,
+    "bytes": 5890,
+    "sha256": "20cda70f2d71e293a1757900826eaaa08cb9cc35a396c9a96def4780c145c6c9"
+   },
+   "data_notes": "出版信息与封面来自来源页；简介和主题词为实验改写；馆藏数量与状态为虚构测试数据。",
+   "source_text": "书名：麦田里的守望者；作者：J. D. 塞林格；类别：外国文学；主题词：成长小说、青春期、反叛、美国文学、孤独；简介：被学校开除的少年霍尔顿在纽约游荡三天，用愤世嫉俗又脆弱的口吻嘲讽成人世界的虚伪，只想守住孩子们的纯真。"
+  },
+  {
+   "book_id": "B089",
+   "isbn": "9787544711302",
+   "title": "傲慢与偏见",
+   "authors": [
+    {
+     "name": "简·奥斯丁",
+     "country": "未知",
+     "author_order": 1
+    }
+   ],
+   "author_names": [
+    "简·奥斯丁"
+   ],
+   "translators": [
+    "孙致礼"
+   ],
+   "publisher": "译林出版社",
+   "publish_year": 2010,
+   "category": "外国文学",
+   "price_cny": 18.5,
+   "description": "乡绅之女伊丽莎白因第一印象对达西抱有偏见，在几次交锋与误会后重新认识彼此；小说以婚姻市场为切口讽刺阶层与势利。",
+   "topics": [
+    "英国文学",
+    "婚姻",
+    "阶层",
+    "偏见",
+    "女性视角"
+   ],
+   "sample_inventory": {
+    "total_copies": 4,
+    "available_copies": 0,
+    "status": "OFF_SHELF"
+   },
+   "cover": {
+    "local_path": "covers/B089.jpg",
+    "source_url": "https://img3.doubanio.com/view/subject/l/public/s4571103.jpg",
+    "source_page": "https://book.douban.com/subject/4881639/",
+    "source": "豆瓣读书",
+    "width": 280,
+    "height": 418,
+    "bytes": 25339,
+    "sha256": "b9d1cc1c3f26975d36c4d2d6ad4c852dcffb507174559f5dba20f8e43f98ce74"
+   },
+   "data_notes": "出版信息与封面来自来源页；简介和主题词为实验改写；馆藏数量与状态为虚构测试数据。",
+   "source_text": "书名：傲慢与偏见；作者：简·奥斯丁；类别：外国文学；主题词：英国文学、婚姻、阶层、偏见、女性视角；简介：乡绅之女伊丽莎白因第一印象对达西抱有偏见，在几次交锋与误会后重新认识彼此；小说以婚姻市场为切口讽刺阶层与势利。"
+  },
+  {
+   "book_id": "B090",
+   "isbn": "9787537823425",
+   "title": "边城",
+   "authors": [
+    {
+     "name": "沈从文",
+     "country": "未知",
+     "author_order": 1
+    }
+   ],
+   "author_names": [
+    "沈从文"
+   ],
+   "translators": [],
+   "publisher": "北岳文艺出版社",
+   "publish_year": 2002,
+   "category": "中国文学",
+   "price_cny": 12.0,
+   "description": "湘西茶峒的渡船少女翠翠与两兄弟之间朦胧的爱情，被端午、山歌与河水包裹，写出一种温柔而无可奈何的乡土命运。",
+   "topics": [
+    "湘西",
+    "乡土",
+    "爱情",
+    "民俗",
+    "现代文学"
+   ],
+   "sample_inventory": {
+    "total_copies": 3,
+    "available_copies": 2,
+    "status": "ON_SHELF"
+   },
+   "cover": {
+    "local_path": "covers/B090.jpg",
+    "source_url": "https://img3.doubanio.com/view/subject/l/public/s1595557.jpg",
+    "source_page": "https://book.douban.com/subject/1057244/",
+    "source": "豆瓣读书",
+    "width": 303,
+    "height": 438,
+    "bytes": 33978,
+    "sha256": "ad99684bb3a1604cc2bcc19a8a73becb402ca758432ffa5663dbae172f9dda68"
+   },
+   "data_notes": "出版信息与封面来自来源页；简介和主题词为实验改写；馆藏数量与状态为虚构测试数据。",
+   "source_text": "书名：边城；作者：沈从文；类别：中国文学；主题词：湘西、乡土、爱情、民俗、现代文学；简介：湘西茶峒的渡船少女翠翠与两兄弟之间朦胧的爱情，被端午、山歌与河水包裹，写出一种温柔而无可奈何的乡土命运。"
+  },
+  {
+   "book_id": "B091",
+   "isbn": "9787201097206",
+   "title": "呐喊",
+   "authors": [
+    {
+     "name": "鲁迅",
+     "country": "未知",
+     "author_order": 1
+    }
+   ],
+   "author_names": [
+    "鲁迅"
+   ],
+   "translators": [],
+   "publisher": "天津人民出版社",
+   "publish_year": 2016,
+   "category": "中国文学",
+   "price_cny": 32.0,
+   "description": "收录狂人日记、孔乙己、阿Q正传等十余篇小说，以冷峻的白描剖开旧礼教下的人心，是现代白话小说的开端。",
+   "topics": [
+    "鲁迅",
+    "白话小说",
+    "国民性",
+    "旧礼教",
+    "五四新文化"
+   ],
+   "sample_inventory": {
+    "total_copies": 5,
+    "available_copies": 3,
+    "status": "ON_SHELF"
+   },
+   "cover": {
+    "local_path": "covers/B091.jpg",
+    "source_url": "https://img2.doubanio.com/view/subject/l/public/s28385441.jpg",
+    "source_page": "https://book.douban.com/subject/26710670/",
+    "source": "豆瓣读书",
+    "width": 1080,
+    "height": 1517,
+    "bytes": 75354,
+    "sha256": "a71860f59a12512220986ae4dc87737cd3a775e44c4f7f4e06968f9e00f53500"
+   },
+   "data_notes": "出版信息与封面来自来源页；简介和主题词为实验改写；馆藏数量与状态为虚构测试数据。",
+   "source_text": "书名：呐喊；作者：鲁迅；类别：中国文学；主题词：鲁迅、白话小说、国民性、旧礼教、五四新文化；简介：收录狂人日记、孔乙己、阿Q正传等十余篇小说，以冷峻的白描剖开旧礼教下的人心，是现代白话小说的开端。"
+  },
+  {
+   "book_id": "B092",
+   "isbn": "9787532552795",
+   "title": "中国通史",
+   "authors": [
+    {
+     "name": "吕思勉",
+     "country": "未知",
+     "author_order": 1
+    }
+   ],
+   "author_names": [
+    "吕思勉"
+   ],
+   "translators": [],
+   "publisher": "上海古籍出版社",
+   "publish_year": 2009,
+   "category": "历史",
+   "price_cny": 35.0,
+   "description": "上半部按社会经济、政治制度与学术宗教分门别类讲透中国历代结构，下半部依时间顺序梳理朝代更替，体例严整。",
+   "topics": [
+    "中国史",
+    "典章制度",
+    "社会经济",
+    "通史",
+    "史学方法"
+   ],
+   "sample_inventory": {
+    "total_copies": 3,
+    "available_copies": 1,
+    "status": "ON_SHELF"
+   },
+   "cover": {
+    "local_path": "covers/B092.jpg",
+    "source_url": "https://img3.doubanio.com/view/subject/l/public/s4107129.jpg",
+    "source_page": "https://book.douban.com/subject/3707886/",
+    "source": "豆瓣读书",
+    "width": 600,
+    "height": 874,
+    "bytes": 58107,
+    "sha256": "e9dc383840d877018d1ec2a7d41491faa71f10417be00ac4b28820567ff4744f"
+   },
+   "data_notes": "出版信息与封面来自来源页；简介和主题词为实验改写；馆藏数量与状态为虚构测试数据。",
+   "source_text": "书名：中国通史；作者：吕思勉；类别：历史；主题词：中国史、典章制度、社会经济、通史、史学方法；简介：上半部按社会经济、政治制度与学术宗教分门别类讲透中国历代结构，下半部依时间顺序梳理朝代更替，体例严整。"
+  },
+  {
+   "book_id": "B093",
+   "isbn": "9787802115743",
+   "title": "沉思录",
+   "authors": [
+    {
+     "name": "马可·奥勒留",
+     "country": "未知",
+     "author_order": 1
+    }
+   ],
+   "author_names": [
+    "马可·奥勒留"
+   ],
+   "translators": [
+    "何怀宏"
+   ],
+   "publisher": "中央编译出版社",
+   "publish_year": 2008,
+   "category": "哲学",
+   "price_cny": 20.0,
+   "description": "罗马皇帝写给自己的札记，反复提醒自己克制欲望、接受命运、专注当下，是斯多葛学派最贴近日常的实践文本。",
+   "topics": [
+    "斯多葛学派",
+    "自我修养",
+    "命运",
+    "节制",
+    "罗马哲学"
+   ],
+   "sample_inventory": {
+    "total_copies": 3,
+    "available_copies": 3,
+    "status": "ON_SHELF"
+   },
+   "cover": {
+    "local_path": "covers/B093.jpg",
+    "source_url": "https://img2.doubanio.com/view/subject/l/public/s2825021.jpg",
+    "source_page": "https://book.douban.com/subject/2359003/",
+    "source": "豆瓣读书",
+    "width": 666,
+    "height": 1030,
+    "bytes": 131361,
+    "sha256": "6549a72f358631827f76d98e53595a5b4b02a96bdbe6b8c63961763a6a7ac86b"
+   },
+   "data_notes": "出版信息与封面来自来源页；简介和主题词为实验改写；馆藏数量与状态为虚构测试数据。",
+   "source_text": "书名：沉思录；作者：马可·奥勒留；类别：哲学；主题词：斯多葛学派、自我修养、命运、节制、罗马哲学；简介：罗马皇帝写给自己的札记，反复提醒自己克制欲望、接受命运、专注当下，是斯多葛学派最贴近日常的实践文本。"
+  },
+  {
+   "book_id": "B094",
+   "isbn": "9787040406641",
+   "title": "数据库系统概论（第5版）",
+   "authors": [
+    {
+     "name": "王珊",
+     "country": "未知",
+     "author_order": 1
+    },
+    {
+     "name": "萨师煊",
+     "country": "未知",
+     "author_order": 2
+    }
+   ],
+   "author_names": [
+    "王珊",
+    "萨师煊"
+   ],
+   "translators": [],
+   "publisher": "高等教育出版社",
+   "publish_year": 2014,
+   "category": "计算机科学",
+   "price_cny": 39.6,
+   "description": "国内数据库课程的标准教材，依次讲解关系模型、SQL、规范化设计、事务与并发控制，以及数据库恢复与安全性。",
+   "topics": [
+    "关系数据库",
+    "SQL",
+    "规范化",
+    "事务",
+    "并发控制"
+   ],
+   "sample_inventory": {
+    "total_copies": 6,
+    "available_copies": 4,
+    "status": "ON_SHELF"
+   },
+   "cover": {
+    "local_path": "covers/B094.jpg",
+    "source_url": "https://img3.doubanio.com/view/subject/l/public/s27999628.jpg",
+    "source_page": "https://book.douban.com/subject/26317662/",
+    "source": "豆瓣读书",
+    "width": 1080,
+    "height": 1377,
+    "bytes": 204880,
+    "sha256": "86cd112a82d17d85e88dc0b060140f81427df0a4d8224de8be7db8865de07599"
+   },
+   "data_notes": "出版信息与封面来自来源页；简介和主题词为实验改写；馆藏数量与状态为虚构测试数据。",
+   "source_text": "书名：数据库系统概论（第5版）；作者：王珊、萨师煊；类别：计算机科学；主题词：关系数据库、SQL、规范化、事务、并发控制；简介：国内数据库课程的标准教材，依次讲解关系模型、SQL、规范化设计、事务与并发控制，以及数据库恢复与安全性。"
+  },
+  {
+   "book_id": "B095",
+   "isbn": "9787508634159",
+   "title": "自私的基因",
+   "authors": [
+    {
+     "name": "理查德·道金斯",
+     "country": "未知",
+     "author_order": 1
+    }
+   ],
+   "author_names": [
+    "理查德·道金斯"
+   ],
+   "translators": [
+    "卢允中",
+    "张岱云",
+    "陈复加",
+    "罗小舟"
+   ],
+   "publisher": "中信出版社",
+   "publish_year": 2012,
+   "category": "科普",
+   "price_cny": 68.0,
+   "description": "把自然选择的主角从个体换成基因，用博弈论解释利他行为、亲缘照顾与性别策略，并提出模因这一文化复制单位。",
+   "topics": [
+    "演化论",
+    "基因",
+    "利他行为",
+    "博弈论",
+    "模因"
+   ],
+   "sample_inventory": {
+    "total_copies": 4,
+    "available_copies": 2,
+    "status": "ON_SHELF"
+   },
+   "cover": {
+    "local_path": "covers/B095.jpg",
+    "source_url": "https://img2.doubanio.com/view/subject/l/public/s11214645.jpg",
+    "source_page": "https://book.douban.com/subject/11445548/",
+    "source": "豆瓣读书",
+    "width": 369,
+    "height": 500,
+    "bytes": 29296,
+    "sha256": "6dff2fdd18def57e08d9c1355cf9ebdec045fc2ffa45afe6a8c7c6e81976af2c"
+   },
+   "data_notes": "出版信息与封面来自来源页；简介和主题词为实验改写；馆藏数量与状态为虚构测试数据。",
+   "source_text": "书名：自私的基因；作者：理查德·道金斯；类别：科普；主题词：演化论、基因、利他行为、博弈论、模因；简介：把自然选择的主角从个体换成基因，用博弈论解释利他行为、亲缘照顾与性别策略，并提出模因这一文化复制单位。"
+  },
+  {
+   "book_id": "B096",
+   "isbn": "9787538276374",
+   "title": "上帝掷骰子吗",
+   "authors": [
+    {
+     "name": "曹天元",
+     "country": "未知",
+     "author_order": 1
+    }
+   ],
+   "author_names": [
+    "曹天元"
+   ],
+   "translators": [],
+   "publisher": "辽宁教育出版社",
+   "publish_year": 2006,
+   "category": "科普",
+   "price_cny": 32.0,
+   "description": "以史话笔法串起量子力学的百年争论：从黑体辐射到波粒二象，从哥本哈根诠释到多世界解释，复现物理学家之间的思想交锋。",
+   "topics": [
+    "量子力学",
+    "波粒二象性",
+    "哥本哈根学派",
+    "物理学史",
+    "科学争论"
+   ],
+   "sample_inventory": {
+    "total_copies": 3,
+    "available_copies": 3,
+    "status": "ON_SHELF"
+   },
+   "cover": {
+    "local_path": "covers/B096.jpg",
+    "source_url": "https://img2.doubanio.com/view/subject/l/public/s1486674.jpg",
+    "source_page": "https://book.douban.com/subject/1467022/",
+    "source": "豆瓣读书",
+    "width": 200,
+    "height": 266,
+    "bytes": 10649,
+    "sha256": "98730708e853358de1133db956c15cc82fbd0937e130fe07b068a085a7285411"
+   },
+   "data_notes": "出版信息与封面来自来源页；简介和主题词为实验改写；馆藏数量与状态为虚构测试数据。",
+   "source_text": "书名：上帝掷骰子吗；作者：曹天元；类别：科普；主题词：量子力学、波粒二象性、哥本哈根学派、物理学史、科学争论；简介：以史话笔法串起量子力学的百年争论：从黑体辐射到波粒二象，从哥本哈根诠释到多世界解释，复现物理学家之间的思想交锋。"
+  },
+  {
+   "book_id": "B097",
+   "isbn": "9787115282828",
+   "title": "数学之美",
+   "authors": [
+    {
+     "name": "吴军",
+     "country": "未知",
+     "author_order": 1
+    }
+   ],
+   "author_names": [
+    "吴军"
+   ],
+   "translators": [],
+   "publisher": "人民邮电出版社",
+   "publish_year": 2012,
+   "category": "科普",
+   "price_cny": 45.0,
+   "description": "用信息论、隐马尔可夫模型和网页排名等实例说明，搜索引擎与自然语言处理背后往往是简洁漂亮的数学思想。",
+   "topics": [
+    "信息论",
+    "搜索算法",
+    "自然语言处理",
+    "概率模型",
+    "应用数学"
+   ],
+   "sample_inventory": {
+    "total_copies": 5,
+    "available_copies": 2,
+    "status": "ON_SHELF"
+   },
+   "cover": {
+    "local_path": "covers/B097.jpg",
+    "source_url": "https://img2.doubanio.com/view/subject/l/public/s9114855.jpg",
+    "source_page": "https://book.douban.com/subject/10750155/",
+    "source": "豆瓣读书",
+    "width": 1003,
+    "height": 1393,
+    "bytes": 371778,
+    "sha256": "ff5865ea5ca610c60396ae066f4549d4ba7214d55419b805692c41f7f8c8528e"
+   },
+   "data_notes": "出版信息与封面来自来源页；简介和主题词为实验改写；馆藏数量与状态为虚构测试数据。",
+   "source_text": "书名：数学之美；作者：吴军；类别：科普；主题词：信息论、搜索算法、自然语言处理、概率模型、应用数学；简介：用信息论、隐马尔可夫模型和网页排名等实例说明，搜索引擎与自然语言处理背后往往是简洁漂亮的数学思想。"
+  },
+  {
+   "book_id": "B098",
+   "isbn": "9787801656087",
+   "title": "明朝那些事儿（1-9）",
+   "authors": [
+    {
+     "name": "当年明月",
+     "country": "未知",
+     "author_order": 1
+    }
+   ],
+   "author_names": [
+    "当年明月"
+   ],
+   "translators": [],
+   "publisher": "中国海关出版社",
+   "publish_year": 2009,
+   "category": "历史",
+   "price_cny": 358.2,
+   "description": "从洪武开国写到崇祯自缢，把奏章、党争与边患讲成有性格的人物故事，让明代政治不再只是年号与制度的排列。",
+   "topics": [
+    "明代",
+    "政治斗争",
+    "历史普及",
+    "人物群像",
+    "通俗史学"
+   ],
+   "sample_inventory": {
+    "total_copies": 2,
+    "available_copies": 1,
+    "status": "ON_SHELF"
+   },
+   "cover": {
+    "local_path": "covers/B098.jpg",
+    "source_url": "https://img2.doubanio.com/view/subject/l/public/s3745215.jpg",
+    "source_page": "https://book.douban.com/subject/3674537/",
+    "source": "豆瓣读书",
+    "width": 349,
+    "height": 512,
+    "bytes": 16616,
+    "sha256": "7b2edf683b5a4abeb07c8aacec99600e783d1c71b3af91d6775eee85b24fa184"
+   },
+   "data_notes": "出版信息与封面来自来源页；简介和主题词为实验改写；馆藏数量与状态为虚构测试数据。",
+   "source_text": "书名：明朝那些事儿（1-9）；作者：当年明月；类别：历史；主题词：明代、政治斗争、历史普及、人物群像、通俗史学；简介：从洪武开国写到崇祯自缢，把奏章、党争与边患讲成有性格的人物故事，让明代政治不再只是年号与制度的排列。"
+  },
+  {
+   "book_id": "B099",
+   "isbn": "9787303212842",
+   "title": "社会学的想象力",
+   "authors": [
+    {
+     "name": "查尔斯·赖特·米尔斯",
+     "country": "未知",
+     "author_order": 1
+    }
+   ],
+   "author_names": [
+    "查尔斯·赖特·米尔斯"
+   ],
+   "translators": [
+    "李康"
+   ],
+   "publisher": "北京师范大学出版社",
+   "publish_year": 2017,
+   "category": "社会学",
+   "price_cny": 48.0,
+   "description": "主张把个人困扰放进公共议题与历史结构中去理解，提出区分个人处境与制度性问题的视角，是社会学入门的经典宣言。",
+   "topics": [
+    "社会学理论",
+    "公共议题",
+    "社会结构",
+    "个人困境",
+    "方法论"
+   ],
+   "sample_inventory": {
+    "total_copies": 3,
+    "available_copies": 3,
+    "status": "ON_SHELF"
+   },
+   "cover": {
+    "local_path": "covers/B099.jpg",
+    "source_url": "https://img2.doubanio.com/view/subject/l/public/s29406954.jpg",
+    "source_page": "https://book.douban.com/subject/26874446/",
+    "source": "豆瓣读书",
+    "width": 1080,
+    "height": 1693,
+    "bytes": 68731,
+    "sha256": "1fc474c17589839265cdc436ffbd8a80774c20b5dd77853a60927accef386c54"
+   },
+   "data_notes": "出版信息与封面来自来源页；简介和主题词为实验改写；馆藏数量与状态为虚构测试数据。",
+   "source_text": "书名：社会学的想象力；作者：查尔斯·赖特·米尔斯；类别：社会学；主题词：社会学理论、公共议题、社会结构、个人困境、方法论；简介：主张把个人困扰放进公共议题与历史结构中去理解，提出区分个人处境与制度性问题的视角，是社会学入门的经典宣言。"
+  },
+  {
+   "book_id": "B100",
+   "isbn": "9787101070248",
+   "title": "论语译注",
+   "authors": [
+    {
+     "name": "孔子",
+     "country": "未知",
+     "author_order": 1
+    }
+   ],
+   "author_names": [
+    "孔子"
+   ],
+   "translators": [
+    "杨伯峻"
+   ],
+   "publisher": "中华书局",
+   "publish_year": 2009,
+   "category": "哲学",
+   "price_cny": 22.0,
+   "description": "逐章注释并译成现代汉语，围绕仁、礼、孝与为学之道记录孔子与弟子的问答，是理解儒家伦理最常用的读本。",
+   "topics": [
+    "儒家",
+    "论语",
+    "仁",
+    "礼",
+    "修身"
+   ],
+   "sample_inventory": {
+    "total_copies": 4,
+    "available_copies": 2,
+    "status": "ON_SHELF"
+   },
+   "cover": {
+    "local_path": "covers/B100.jpg",
+    "source_url": "https://img2.doubanio.com/view/subject/l/public/s4052084.jpg",
+    "source_page": "https://book.douban.com/subject/4098263/",
+    "source": "豆瓣读书",
+    "width": 347,
+    "height": 498,
+    "bytes": 19745,
+    "sha256": "4a45a3f5bda073980cf77e9dbb9960145289607c6d4f7770e47341cc09c149ae"
+   },
+   "data_notes": "出版信息与封面来自来源页；简介和主题词为实验改写；馆藏数量与状态为虚构测试数据。",
+   "source_text": "书名：论语译注；作者：孔子；类别：哲学；主题词：儒家、论语、仁、礼、修身；简介：逐章注释并译成现代汉语，围绕仁、礼、孝与为学之道记录孔子与弟子的问答，是理解儒家伦理最常用的读本。"
+  }
+ ]
+}

@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}作者 · {{ app_name }}{% endblock %}
+
+{% block content %}
+<h1 class="h4 mb-3">作者</h1>
+
+<form class="row g-2 mb-4" method="get" action="/authors">
+  <div class="col-8 col-lg-4">
+    <input class="form-control" name="kw" value="{{ kw }}" placeholder="按作者名筛选">
+  </div>
+  <div class="col-auto"><button class="btn btn-primary">筛选</button></div>
+  <div class="col-auto"><a class="btn btn-outline-secondary" href="/authors">重置</a></div>
+</form>
+
+<div class="card shadow-sm">
+  <div class="card-body p-0">
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <thead class="table-light">
+          <tr><th style="width:70px;">#</th><th>作者</th><th>国别</th><th class="text-end">馆藏作品数</th></tr>
+        </thead>
+        <tbody>
+          {% for a in authors %}
+          <tr>
+            <td class="text-body-secondary">{{ a.author_id }}</td>
+            <td>{{ a.name }}</td>
+            <td class="text-body-secondary">{{ a.country or '—' }}</td>
+            <td class="text-end">{{ a.book_count }}</td>
+          </tr>
+          {% else %}
+          <tr><td colspan="4" class="text-center text-body-secondary py-4">没有匹配的作者</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

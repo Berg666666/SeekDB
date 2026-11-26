@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+{% block title %}首页 · {{ app_name }}{% endblock %}
+
+{% block content %}
+<div class="p-4 p-lg-5 mb-4 rounded-3 bg-brand text-white shadow-sm">
+  <h1 class="h3 fw-semibold mb-2">你好，{{ current_user.display_name }}</h1>
+  <p class="mb-3 opacity-75">
+    可以用一句话描述你想看的书，系统会按语义而不是关键词帮你找。
+  </p>
+  <form class="row g-2" action="/search" method="get">
+    <div class="col-12 col-lg-9">
+      <input class="form-control form-control-lg" name="q"
+             placeholder="例如：想看点人类文明被外星文明入侵后如何抗争的科幻小说">
+    </div>
+    <div class="col-12 col-lg-3 d-grid">
+      <button class="btn btn-light btn-lg">智能找书</button>
+    </div>
+  </form>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-7">
+    <div class="card shadow-sm h-100">
+      <div class="card-header bg-white fw-semibold">我的当前借阅</div>
+      <div class="card-body p-0">
+        {% if active_borrows %}
+        <div class="table-responsive">
+          <table class="table table-sm align-middle mb-0">
+            <thead class="table-light">
+              <tr><th>书名</th><th>应还日期</th><th>状态</th></tr>
+            </thead>
+            <tbody>
+              {% for b in active_borrows %}
+              <tr>
+                <td><a href="/books/{{ b.book_id }}"
+                       class="text-decoration-none">{{ b.book_title }}</a></td>
+                <td>{{ b.due_date|date }}</td>
+                <td>
+                  {% if b.overdue_days > 0 %}
+                  <span class="badge text-bg-danger">逾期 {{ b.overdue_days }} 天</span>
+                  {% else %}
+                  <span class="badge text-bg-success">正常</span>
+                  {% endif %}
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        {% else %}
+        <p class="text-body-secondary p-3 mb-0">当前没有在借图书。</p>
+        {% endif %}
+      </div>
+      <div class="card-footer bg-white text-end">
+        <a class="btn btn-sm btn-outline-primary" href="/my">查看全部借阅记录</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-5">
+    <div class="card shadow-sm h-100">
+      <div class="card-header bg-white fw-semibold">我的借阅概况</div>
+      <div class="card-body">
+        {% if profile %}
+        <dl class="row mb-0 small">
+          <dt class="col-5 text-body-secondary">读者证号</dt>
+          <dd class="col-7">{{ profile.reader_no }}</dd>
+          <dt class="col-5 text-body-secondary">在借 / 上限</dt>
+          <dd class="col-7">{{ profile.active_borrow }} / {{ profile.max_borrow }}</dd>
+          <dt class="col-5 text-body-secondary">证件有效期</dt>
+          <dd class="col-7">{{ profile.expire_date|date }}</dd>
+          <dt class="col-5 text-body-secondary">未缴罚款</dt>
+          <dd class="col-7 {{ 'text-danger fw-semibold' if profile.unpaid_fine }}">
+            {{ profile.unpaid_fine|money }}
+          </dd>
+        </dl>
+        {% else %}
+        <p class="text-body-secondary mb-0">该账号尚未绑定读者档案。</p>
+        {% endif %}
+      </div>
+      <div class="card-footer bg-white text-end">
+        <a class="btn btn-sm btn-outline-secondary" href="/books">去借书</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="card shadow-sm mt-4">
+  <div class="card-header bg-white fw-semibold">热门图书 Top {{ hot_books|length }}</div>
+  <div class="card-body">
+    <div class="row g-3">
+      {% for b in hot_books %}
+      <div class="col-6 col-md-4 col-lg-2">
+        <a href="/books/{{ b.book_id }}" class="text-decoration-none text-body">
+          <div class="card book-card h-100 shadow-sm">
+            <div class="card-body p-2">
+              <div class="small fw-semibold text-truncate" title="{{ b.title }}">{{ b.title }}</div>
+              <div class="text-muted-small text-truncate">{{ b.category }}</div>
+              <div class="text-muted-small">借阅 {{ b.borrow_count }} 次</div>
+            </div>
+          </div>
+        </a>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}

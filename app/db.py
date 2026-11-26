@@ -1,0 +1,182 @@
+"""数据库访问层：连接池 + 事务上下文 + 只读查询辅助。
+
+三条约定：
+1. 所有 SQL 一律参数化（pymysql 用 %s 占位），禁止字符串拼接；
+2. 写操作必须走 transaction()，异常自动回滚，绝不依赖调用方记得 commit；
+3. 连接归还前统一 rollback，避免上一位使用者的未提交事务污染下一位。
+"""
+
+import queue
+import threading
+from contextlib import contextmanager
+
+import pymysql
+from pymysql.cursors import DictCursor
+
+from .config import settings
+
+
+def _conf():
+    return dict(
+        host=settings.db_host,
+        port=settings.db_port,
+        user=settings.db_user,
+        password=settings.db_password,
+        database=settings.db_name,
+        charset="utf8mb4",
+        cursorclass=DictCursor,
+        autocommit=False,
+        connect_timeout=settings.db_connect_timeout,
+        read_timeout=60,
+        write_timeout=60,
+    )
+
+
+class _Pool:
+    """极简连接池。seekdb 建连有握手开销，页面一次请求常含 3~5 条查询，复用连接更稳。"""
+
+    def __init__(self, size, conf):
+        self._size = max(1, size)
+        self._conf = conf
+        self._idle = queue.LifoQueue()
+        self._count = 0          # 当前已创建的连接数
+        self._lock = threading.Lock()
+
+    def _open(self):
+        return pymysql.connect(**self._conf)
+
+    def acquire(self):
+        while True:
+            try:
+                conn = self._idle.get_nowait()
+            except queue.Empty:
+                with self._lock:
+                    if self._count < self._size:
+                        self._count += 1
+                        return self._open()
+                conn = self._idle.get(timeout=10)
+            try:
+                conn.ping(reconnect=True)
+                return conn
+            except Exception:
+                self._discard(conn)
+
+    def _discard(self, conn):
+        with self._lock:
+            self._count -= 1
+        try:
+            conn.close()
+        except Exception:
+            pass
+
+    def release(self, conn):
+        try:
+            conn.rollback()
+        except Exception:
+            self._discard(conn)
+            return
+        self._idle.put(conn)
+
+    def close_all(self):
+        while True:
+            try:
+                conn = self._idle.get_nowait()
+            except queue.Empty:
+                break
+            with self._lock:
+                self._count -= 1
+            try:
+                conn.close()
+            except Exception:
+                pass
+
+
+_pool = None
+_pool_lock = threading.Lock()
+
+
+def _get_pool():
+    global _pool
+    if _pool is None:
+        with _pool_lock:
+            if _pool is None:
+                _pool = _Pool(settings.db_pool_size, _conf())
+    return _pool
+
+
+def init_pool():
+    """启动时预热一个连接，数据库不可达可以立刻发现。"""
+    return ping()
+
+
+def close_pool():
+    global _pool
+    if _pool is not None:
+        _pool.close_all()
+        _pool = None
+
+
+def ping():
+    try:
+        query_one("SELECT 1 AS ok")
+        return True
+    except Exception:
+        return False
+
+
+@contextmanager
+def transaction():
+    """写操作统一入口：正常提交，异常回滚并向上抛。"""
+    conn = _get_pool().acquire()
+    cur = conn.cursor()
+    try:
+        yield cur
+        conn.commit()
+    except Exception:
+        try:
+            conn.rollback()
+        except Exception:
+            pass
+        raise
+    finally:
+        cur.close()
+        _get_pool().release(conn)
+
+
+@contextmanager
+def cursor():
+    """只读查询统一入口。"""
+    conn = _get_pool().acquire()
+    cur = conn.cursor()
+    try:
+        yield cur
+    finally:
+        cur.close()
+        _get_pool().release(conn)
+
+
+def query_all(sql, params=None):
+    with cursor() as cur:
+        cur.execute(sql, params)
+        return cur.fetchall()
+
+
+def query_one(sql, params=None):
+    with cursor() as cur:
+        cur.execute(sql, params)
+        return cur.fetchone()
+
+
+def query_value(sql, params=None, default=None):
+    row = query_one(sql, params)
+    if not row:
+        return default
+    value = next(iter(row.values()))
+    return default if value is None else value
+
+
+def execute(sql, params=None):
+    """单条写语句（自带事务），返回影响行数。"""
+    with transaction() as cur:
+        cur.execute(sql, params)
+        return cur.rowcount

@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}读者管理 · {{ app_name }}{% endblock %}
+
+{% block content %}
+<h1 class="h4 mb-3">读者管理</h1>
+<div class="card shadow-sm">
+  <div class="card-header bg-white d-flex justify-content-between">
+    <span class="fw-semibold">读者列表</span>
+    <span class="text-muted-small">{{ rows|length }} 位（数据来自 v_reader_stat）</span>
+  </div>
+  <div class="card-body p-0">
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <thead class="table-light">
+          <tr>
+            <th>读者证号</th><th>姓名</th><th>状态</th><th>有效期</th>
+            <th class="text-end">在借</th><th class="text-end">上限</th>
+            <th class="text-end">累计借阅</th><th class="text-end">逾期</th>
+            <th class="text-end">未缴罚款</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for r in rows %}
+          <tr>
+            <td><code>{{ r.reader_no }}</code></td>
+            <td>{{ r.reader_name }}</td>
+            <td>
+              {% if r.reader_status == 'NORMAL' %}
+              <span class="badge text-bg-success">正常</span>
+              {% else %}
+              <span class="badge text-bg-warning">冻结</span>
+              {% endif %}
+            </td>
+            <td class="small">{{ r.expire_date|date }}</td>
+            <td class="text-end">{{ r.active_borrow }}</td>
+            <td class="text-end text-body-secondary">{{ r.max_borrow }}</td>
+            <td class="text-end">{{ r.total_borrow }}</td>
+            <td class="text-end {{ 'text-danger fw-semibold' if r.overdue_borrow }}">
+              {{ r.overdue_borrow }}
+            </td>
+            <td class="text-end {{ 'text-danger fw-semibold' if r.unpaid_fine }}">
+              {{ r.unpaid_fine|money }}
+            </td>
+          </tr>
+          {% else %}
+          <tr><td colspan="9" class="text-center text-body-secondary py-4">暂无读者</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

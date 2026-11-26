@@ -1,0 +1,147 @@
+{% extends "base.html" %}
+{% block title %}统计报表 · {{ app_name }}{% endblock %}
+
+{% block content %}
+<h1 class="h4 mb-3">统计报表</h1>
+
+<div class="row g-3">
+  <div class="col-6 col-lg-3">
+    <div class="card stat-card shadow-sm"><div class="card-body">
+      <div class="stat-value">{{ stats.title_total }}</div>
+      <div class="stat-label">图书品种（在架 {{ stats.title_on_shelf }}）</div>
+    </div></div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="card stat-card shadow-sm"><div class="card-body">
+      <div class="stat-value">{{ stats.copy_total }}</div>
+      <div class="stat-label">馆藏册数（可借 {{ stats.copy_available }}）</div>
+    </div></div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="card stat-card shadow-sm"><div class="card-body">
+      <div class="stat-value">{{ stats.borrow_total }}</div>
+      <div class="stat-label">累计借阅（在借 {{ stats.borrow_active }}）</div>
+    </div></div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="card stat-card shadow-sm"><div class="card-body">
+      <div class="stat-value text-danger">{{ stats.unpaid_fine|money }}</div>
+      <div class="stat-label">未缴罚款合计</div>
+    </div></div>
+  </div>
+</div>
+
+<div class="row g-3 mt-1">
+  <div class="col-lg-6">
+    <div class="card shadow-sm h-100">
+      <div class="card-header bg-white fw-semibold">分类统计（总册数已按图书维度预聚合，不被借阅明细放大）</div>
+      <div class="card-body p-0">
+        <div class="table-responsive">
+          <table class="table table-sm align-middle mb-0">
+            <thead class="table-light">
+              <tr><th>类别</th><th class="text-end">品种</th><th class="text-end">总册</th>
+                  <th class="text-end">可借</th><th class="text-end">借阅</th><th class="text-end">周转</th></tr>
+            </thead>
+            <tbody>
+              {% for c in categories %}
+              <tr>
+                <td>{{ c.category }}</td>
+                <td class="text-end">{{ c.title_count }}</td>
+                <td class="text-end">{{ c.copy_count }}</td>
+                <td class="text-end">{{ c.available_count }}</td>
+                <td class="text-end">{{ c.borrow_count }}</td>
+                <td class="text-end text-body-secondary">
+                  {{ '%.2f'|format(c.borrow_count / c.copy_count) if c.copy_count else '—' }}
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-6">
+    <div class="card shadow-sm h-100">
+      <div class="card-header bg-white fw-semibold">借阅活跃读者 Top {{ readers|length }}</div>
+      <div class="card-body p-0">
+        <div class="table-responsive">
+          <table class="table table-sm align-middle mb-0">
+            <thead class="table-light">
+              <tr><th>读者</th><th class="text-end">累计</th><th class="text-end">在借</th>
+                  <th class="text-end">逾期</th><th class="text-end">未缴罚款</th></tr>
+            </thead>
+            <tbody>
+              {% for r in readers %}
+              <tr>
+                <td class="small">{{ r.reader_name }}
+                  <span class="text-muted-small">{{ r.reader_no }}</span>
+                </td>
+                <td class="text-end">{{ r.total_borrow }}</td>
+                <td class="text-end">{{ r.active_borrow }}/{{ r.max_borrow }}</td>
+                <td class="text-end {{ 'text-danger' if r.overdue_borrow }}">{{ r.overdue_borrow }}</td>
+                <td class="text-end {{ 'text-danger' if r.unpaid_fine }}">{{ r.unpaid_fine|money }}</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-6">
+    <div class="card shadow-sm h-100">
+      <div class="card-header bg-white fw-semibold">热门图书 Top {{ top_books|length }}</div>
+      <div class="card-body p-0">
+        <div class="table-responsive">
+          <table class="table table-sm align-middle mb-0">
+            <thead class="table-light">
+              <tr><th style="width:48px;">#</th><th>书名</th><th>类别</th><th class="text-end">借阅</th></tr>
+            </thead>
+            <tbody>
+              {% for b in top_books %}
+              <tr>
+                <td class="text-body-secondary">{{ loop.index }}</td>
+                <td><a href="/books/{{ b.book_id }}" class="text-decoration-none">{{ b.title }}</a></td>
+                <td class="small text-body-secondary">{{ b.category }}</td>
+                <td class="text-end">{{ b.borrow_count }}</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-6">
+    <div class="card shadow-sm h-100">
+      <div class="card-header bg-white fw-semibold">逾期清单（v_overdue，按 CURDATE() 实时计算）</div>
+      <div class="card-body p-0">
+        <div class="table-responsive" style="max-height:420px; overflow-y:auto;">
+          <table class="table table-sm align-middle mb-0">
+            <thead class="table-light">
+              <tr><th>读者</th><th>书名</th><th>应还</th><th class="text-end">逾期</th><th class="text-end">预计罚款</th></tr>
+            </thead>
+            <tbody>
+              {% for o in overdue %}
+              <tr>
+                <td class="small">{{ o.reader_name }}</td>
+                <td class="small">{{ o.book_title }}</td>
+                <td class="small">{{ o.due_date|date }}</td>
+                <td class="text-end"><span class="badge text-bg-danger">{{ o.overdue_days }} 天</span></td>
+                <td class="text-end small">{{ o.estimated_fine|money }}</td>
+              </tr>
+              {% else %}
+              <tr><td colspan="5" class="text-center text-body-secondary py-4">无逾期记录</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

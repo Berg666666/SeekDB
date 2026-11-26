@@ -1,0 +1,1444 @@
+[
+ {
+  "input_isbn": "9787536692930",
+  "isbn13_valid": true,
+  "status_code": 200,
+  "source_page": "https://book.douban.com/subject/36892731/",
+  "title": "三体",
+  "cover_url": "https://img3.doubanio.com/view/subject/l/public/s34863232.jpg",
+  "fields": {
+   "出版社": "重庆出版社",
+   "出版时间": "2021-1 ISBN: 9787536692930 页数: 300 装帧: 精装 定价: 23.00元 原作名: 刘慈欣"
+  },
+  "page_isbn": "9787536692930",
+  "isbn_match": true
+ },
+ {
+  "input_isbn": "9787536693968",
+  "isbn13_valid": true,
+  "status_code": 200,
+  "source_page": "https://book.douban.com/subject/36874301/",
+  "title": "三体2",
+  "cover_url": "https://img9.doubanio.com/view/subject/l/public/s34850045.jpg",
+  "fields": {
+   "出版社": "重庆出版社",
+   "出品方": "科幻世界",
+   "出版时间": "2011-6 ISBN: 9787536693968 页数: 470 装帧: 平装 定价: 32.00元 丛书: 科幻世界·中国科幻基石丛书"
+  },
+  "page_isbn": "9787536693968",
+  "isbn_match": true
+ },
+ {
+  "input_isbn": "9787229030933",
+  "isbn13_valid": true,
+  "status_code": 200,
+  "source_page": "https://book.douban.com/subject/36874305/",
+  "title": "三体3",
+  "cover_url": "https://img3.doubanio.com/view/subject/l/public/s34850049.jpg",
+  "fields": {
+   "出版社": "重庆出版社",
+   "出品方": "科幻世界",
+   "出版时间": "2011-6 ISBN: 9787229030933 页数: 513 装帧: 平装 定价: 38.00元 丛书: 科幻世界·中国科幻基石丛书"
+  },
+  "page_isbn": "9787229030933",
+  "isbn_match": true
+ },
+ {
+  "input_isbn": "9787536493759",
+  "isbn13_valid": true,
+  "status_code": 200,
+  "source_page": "https://book.douban.com/subject/30443982/",
+  "title": "流浪地球",
+  "cover_url": "https://img3.doubanio.com/view/subject/l/public/s29989149.jpg",
+  "fields": {
+   "出版社": "四川科学技术出版社",
+   "出品方": "科幻世界",
+   "出版时间": "2019-2 ISBN: 9787536493759 页数: 352 装帧: 平装 定价: 68.00元 丛书: 科幻世界·中国科幻基石丛书"
+  },
+  "page_isbn": "9787536493759",
+  "isbn_match": true
+ },
+ {
+  "input_isbn": "9787506365437",
+  "isbn13_valid": true,
+  "status_code": 200,
+  "source_page": "https://book.douban.com/subject/4913064/",
+  "title": "活着",
+  "cover_url": "https://img9.doubanio.com/view/subject/l/public/s29869926.jpg",
+  "fields": {
+   "出版社": "作家出版社",
+   "出版时间": "2012-8 ISBN: 9787506365437 页数: 191 装帧: 平装 定价: 28.00元 丛书: 余华作品（2012版）"
+  },
+  "page_isbn": "9787506365437",
+  "isbn_match": true
+ },
+ {
+  "input_isbn": "9787020090006",
+  "isbn13_valid": true,
+  "status_code": 200,
+  "source_page": "https://book.douban.com/subject/11524204/",
+  "title": "围城",
+  "cover_url": "https://img3.doubanio.com/view/subject/l/public/s11276847.jpg",
+  "fields": {
+   "出版社": "人民文学出版社",
+   "出版时间": "1991-2 ISBN: 9787020090006 页数: 362 装帧: 精装 定价: 39.00元"
+  },
+  "page_isbn": "9787020090006",
+  "isbn_match": true
+ },
+ {
+  "input_isbn": "9787530216781",
+  "isbn13_valid": true,
+  "status_code": 200,
+  "source_page": "https://book.douban.com/subject/27186298/",
+  "title": "平凡的世界",
+  "cover_url": "https://img3.doubanio.com/view/subject/l/public/s29980023.jpg",
+  "fields": {
+   "出版社": "北京十月文艺出版社",
+   "出品方": "十月文化",
+   "出版时间": "2017-5 ISBN: 9787530216781 页数: 1264 装帧: 平装 定价: 108.00元"
+  },
+  "page_isbn": "9787530216781",
+  "isbn_match": true
+ },
+ {
+  "input_isbn": "9787020002207",
+  "isbn13_valid": true,
+  "status_code": 200,
+  "source_page": "https://book.douban.com/subject/37668119/",
+  "title": "红楼梦（下）",
+  "cover_url": "https://img3.doubanio.com/view/subject/l/public/s35281077.jpg",
+  "fields": {
+   "出版社": "人民文学出版社",
+   "出版时间": "1982 ISBN: 9787020002207 页数: 771 装帧: 平装"
+  },
+  "page_isbn": "9787020002207",
+  "isbn_match": true
+ },
+ {
+  "input_isbn": "9787544253994",
+  "isbn13_valid": true,
+  "status_code": 200,
+  "source_page": "https://book.douban.com/subject/6082808/",
+  "title": "百年孤独",
+  "cover_url": "https://img3.doubanio.com/view/subject/l/public/s27237850.jpg",
+  "fields": {
+   "出版社": "南海出版公司",
+   "出品方": "新经典文化",
+   "出版时间": "2011-6 ISBN: 9787544253994 页数: 360 装帧: 精装 定价: 39.50元 原作名: Cien años de soledad 丛书: 新经典文库：加西亚·马尔克斯作品"
+  },
+  "page_isbn": "9787544253994",
+  "isbn_match": true
+ },
+ {
+  "input_isbn": "9787508647357",
+  "isbn13_valid": true,
+  "status_code": 200,
+  "source_page": "https://book.douban.com/subject/25985021/",
+  "title": "人类简史",
+  "cover_url": "https://img3.doubanio.com/view/subject/l/public/s27814883.jpg",
+  "fields": {
+   "出版社": "中信出版社",
+   "出品方": "见识城邦",
+   "出版时间": "2014-11 ISBN: 9787508647357 页数: 440 装帧: 平装 定价: 68.00元 原作名: Sapiens: A brief history of humankind 丛书: “中信史学大师畅销经典”系列"
+  },
+  "page_isbn": "9787508647357",
+  "isbn_match": true
+ },
+ {
+  "input_isbn": "9787508672069",
+  "isbn13_valid": true,
+  "status_code": 200,
+  "source_page": "https://book.douban.com/subject/37294999/",
+  "title": "未来简史",
+  "cover_url": "https://img3.doubanio.com/view/subject/l/public/s35115442.jpg",
+  "fields": {
+   "出版社": "中信出版社 / 中信出版集团",
+   "出版时间": "2025-3 ISBN: 9787508672069 页数: 416 装帧: 平装 原作名: Homo Deus: A Brief History of Tomorrow"
+  },
+  "page_isbn": "9787508672069",
+  "isbn_match": true
+ },
+ {
+  "input_isbn": "9787532772322",
+  "isbn13_valid": true,
+  "status_code": 200,
+  "source_page": "https://book.douban.com/subject/26743265/",
+  "title": "枪炮、病菌与钢铁",
+  "cover_url": "https://img3.doubanio.com/view/subject/l/public/s28919530.jpg",
+  "fields": {
+   "出版社": "上海译文出版社",
+   "出版时间": "2016-7 ISBN: 9787532772322 页数: 493 装帧: 平装 定价: 55.00元 原作名: Guns, Germs and Steel: The Fates of Human Societies"
+  },
+  "page_isbn": "9787532772322",
+  "isbn_match": true
+ },
+ {
+  "input_isbn": "9787108009821",
+  "isbn13_valid": true,
+  "status_code": 200,
+  "source_page": "https://book.douban.com/subject/1041482/",
+  "title": "万历十五年",
+  "cover_url": "https://img9.doubanio.com/view/subject/l/public/s1800355.jpg",
+  "fields": {
+   "出版社": "生活·读书·新知三联书店",
+   "出版时间": "1997-5 ISBN: 9787108009821 页数: 320 装帧: 平装 定价: 18.00元 丛书: 黄仁宇作品系列"
+  },
+  "page_isbn": "9787108009821",
+  "isbn_match": true
+ },
+ {
+  "input_isbn": "9787208161603",
+  "isbn13_valid": true,
+  "status_code": 200,
+  "source_page": "https://book.douban.com/subject/34892989/",
+  "title": "乡土中国",
+  "cover_url": "https://img2.doubanio.com/view/subject/l/public/s33523171.jpg",
+  "fields": {
+   "出版社": "上海人民出版社",
+   "出版时间": "2019-11 ISBN: 9787208161603 页数: 173 装帧: 平装"
+  },
+  "page_isbn": "9787208161603",
+  "isbn_match": true
+ },
+ {
+  "input_isbn": "9787506394864",
+  "isbn13_valid": true,
+  "status_code": 200,
+  "source_page": "https://book.douban.com/subject/27172839/",
+  "title": "苏菲的世界",
+  "cover_url": "https://img9.doubanio.com/view/subject/l/public/s29580784.jpg",
+  "fields": {
+   "出版社": "作家出版社",
+   "出版时间": "2017-8 ISBN: 9787506394864 页数: 528 装帧: 平装 定价: 38.00元 原作名: Sophie's world 丛书: 苏菲的世界系列"
+  },
+  "page_isbn": "9787506394864",
+  "isbn_match": true
+ },
+ {
+  "input_isbn": "9787532761760",
+  "isbn13_valid": true,
+  "status_code": 200,
+  "source_page": "https://book.douban.com/subject/24257486/",
+  "title": "局外人",
+  "cover_url": "https://img3.doubanio.com/view/subject/l/public/s27003183.jpg",
+  "fields": {
+   "出版社": "上海译文出版社",
+   "出版时间": "2013-8 ISBN: 9787532761760 页数: 160 装帧: 精装 定价: 32元 原作名: L’Étranger 丛书: 加缪作品"
+  },
+  "page_isbn": "9787532761760",
+  "isbn_match": true
+ },
+ {
+  "input_isbn": "9787532749003",
+  "isbn13_valid": true,
+  "status_code": 200,
+  "source_page": "https://book.douban.com/subject/4123116/",
+  "title": "月亮和六便士",
+  "cover_url": "https://img9.doubanio.com/view/subject/l/public/s6088624.jpg",
+  "fields": {
+   "出版社": "上海译文出版社",
+   "出版时间": "2009-10 ISBN: 9787532749003 页数: 347 装帧: 精装 定价: 32.00元 原作名: The Moon and Sixpence 丛书: 译文经典（精装本）"
+  },
+  "page_isbn": "9787532749003",
+  "isbn_match": true
+ },
+ {
+  "input_isbn": "9787544258609",
+  "isbn13_valid": true,
+  "status_code": 200,
+  "source_page": "https://book.douban.com/subject/10554308/",
+  "title": "白夜行",
+  "cover_url": "https://img3.doubanio.com/view/subject/l/public/s24514468.jpg",
+  "fields": {
+   "出版社": "南海出版公司",
+   "出品方": "新经典文化",
+   "出版时间": "2013-1 ISBN: 9787544258609 页数: 538 装帧: 精装 定价: 39.50元 原作名: 白夜行 丛书: 新经典文库·东野圭吾作品"
+  },
+  "page_isbn": "9787544258609",
+  "isbn_match": true
+ },
+ {
+  "input_isbn": "9787544267618",
+  "isbn13_valid": true,
+  "status_code": 200,
+  "source_page": "https://book.douban.com/subject/25924253/",
+  "title": "嫌疑人X的献身",
+  "cover_url": "https://img2.doubanio.com/view/subject/l/public/s27676061.jpg",
+  "fields": {
+   "出版社": "南海出版公司",
+   "出品方": "新经典文化",
+   "出版时间": "2014-6 ISBN: 9787544267618 页数: 251 装帧: 精装 定价: 35.00元 原作名: 容疑者Xの献身 丛书: 新经典文库·东野圭吾作品"
+  },
+  "page_isbn": "9787544267618",
+  "isbn_match": true
+ },
+ {
+  "input_isbn": "9787302423287",
+  "isbn13_valid": true,
+  "status_code": 200,
+  "source_page": "https://book.douban.com/subject/26708119/",
+  "title": "机器学习",
+  "cover_url": "https://img3.doubanio.com/view/subject/l/public/s28735609.jpg",
+  "fields": {
+   "出版社": "清华大学出版社",
+   "出版时间": "2016-1 ISBN: 9787302423287 页数: 425 装帧: 平装 定价: 88.00元 丛书: 清华社人工智能系列"
+  },
+  "page_isbn": "9787302423287",
+  "isbn_match": true
+ },
+ {
+  "input_isbn": "9787115461476",
+  "isbn13_valid": true,
+  "status_code": 200,
+  "source_page": "https://book.douban.com/subject/27087503/",
+  "title": "深度学习",
+  "cover_url": "https://img3.doubanio.com/view/subject/l/public/s29518349.jpg",
+  "fields": {
+   "出版社": "人民邮电出版社",
+   "出品方": "异步图书",
+   "出版时间": "2017-7 ISBN: 9787115461476 页数: 500 装帧: 平装 定价: 168 原作名: Deep Learning: Adaptive Computation and Machine Learning series 丛书: 异步图书深度学习系列"
+  },
+  "page_isbn": "9787115461476",
+  "isbn_match": true
+ },
+ {
+  "input_isbn": "9787302517276",
+  "isbn13_valid": true,
+  "status_code": 200,
+  "source_page": "https://book.douban.com/subject/33437381/",
+  "title": "统计学习方法 (第2版)",
+  "cover_url": "https://img3.doubanio.com/view/subject/l/public/s33778163.jpg",
+  "fields": {
+   "出版社": "清华大学出版社",
+   "出版时间": "2019-5 ISBN: 9787302517276 页数: 464 装帧: 平装 定价: 98.00元"
+  },
+  "page_isbn": "9787302517276",
+  "isbn_match": true
+ },
+ {
+  "input_isbn": "9787115428028",
+  "isbn13_valid": true,
+  "status_code": 200,
+  "source_page": "https://book.douban.com/subject/26829016/",
+  "title": "Python编程",
+  "cover_url": "https://img9.doubanio.com/view/subject/l/public/s28891775.jpg",
+  "fields": {
+   "出版社": "人民邮电出版社",
+   "出品方": "图灵教育",
+   "出版时间": "2016-7 ISBN: 9787115428028 页数: 459 装帧: 平装 定价: 89.00元 原作名: Python Crash Course 丛书: 图灵程序设计丛书·Python系列"
+  },
+  "page_isbn": "9787115428028",
+  "isbn_match": true
+ },
+ {
+  "input_isbn": "9787111407010",
+  "isbn13_valid": true,
+  "status_code": 200,
+  "source_page": "https://book.douban.com/subject/20432061/",
+  "title": "算法导论（原书第3版）",
+  "cover_url": "https://img9.doubanio.com/view/subject/l/public/s25648004.jpg",
+  "fields": {
+   "出版社": "机械工业出版社",
+   "出品方": "华章科技",
+   "出版时间": "2012-12 ISBN: 9787111407010 页数: 780 装帧: 平装 定价: 128.00元 原作名: Introduction to Algorithms, Third Edition 丛书: 计算机科学丛书"
+  },
+  "page_isbn": "9787111407010",
+  "isbn_match": true
+ },
+ {
+  "input_isbn": "9787539983295",
+  "isbn13_valid": true,
+  "status_code": 200,
+  "source_page": "https://book.douban.com/subject/26389900/",
+  "title": "银河帝国1：基地",
+  "cover_url": "https://img3.doubanio.com/view/subject/l/public/s34391220.jpg",
+  "fields": {
+   "出版社": "江苏凤凰文艺出版社",
+   "出品方": "读客文化",
+   "出版时间": "2015-10 ISBN: 9787539983295 页数: 288 装帧: 平装 定价: 45.00元 原作名: Foundation 丛书: 读客外国小说文库：艾萨克·阿西莫夫作品"
+  },
+  "page_isbn": "9787539983295",
+  "isbn_match": true
+ },
+ {
+  "input_isbn": "9787539967363",
+  "isbn13_valid": true,
+  "status_code": 200,
+  "source_page": "https://book.douban.com/subject/26836970/",
+  "title": "沙丘",
+  "cover_url": "https://img9.doubanio.com/view/subject/l/public/s29245314.jpg",
+  "fields": {
+   "出版社": "江苏凤凰文艺出版社",
+   "出品方": "读客文化",
+   "出版时间": "2017-1 ISBN: 9787539967363 页数: 618 装帧: 平装 定价: 68.00元 原作名: Dune 丛书: 读客外国小说文库：《沙丘》系列"
+  },
+  "page_isbn": "9787539967363",
+  "isbn_match": true
+ },
+ {
+  "input_isbn": "9787544738767",
+  "isbn13_valid": true,
+  "status_code": 200,
+  "source_page": "https://book.douban.com/subject/24715686/",
+  "title": "仿生人会梦见电子羊吗？",
+  "cover_url": "https://img9.doubanio.com/view/subject/l/public/s26858994.jpg",
+  "fields": {
+   "出版社": "译林出版社",
+   "出版时间": "2013-9 ISBN: 9787544738767 页数: 200 装帧: 平装 定价: 28.00 原作名: Do Androids Dream of Electric Sheep? 丛书: 菲利普·迪克作品：译林版"
+  },
+  "page_isbn": "9787544738767",
+  "isbn_match": true
+ },
+ {
+  "input_isbn": "9787539951331",
+  "isbn13_valid": true,
+  "status_code": 200,
+  "source_page": "https://book.douban.com/subject/24107596/",
+  "title": "神经漫游者",
+  "cover_url": "https://img2.doubanio.com/view/subject/l/public/s26817921.jpg",
+  "fields": {
+   "出版社": "江苏凤凰文艺出版社",
+   "出品方": "读客文化",
+   "出版时间": "2013-6 ISBN: 9787539951331 页数: 325 装帧: 平装 定价: 32.00元 原作名: Neuromancer 丛书: 读客全球顶级畅销文库：威廉·吉布森作品"
+  },
+  "page_isbn": "9787539951331",
+  "isbn_match": true
+ },
+ {
+  "input_isbn": "9787533944940",
+  "isbn13_valid": true,
+  "status_code": 200,
+  "source_page": "https://book.douban.com/subject/26767247/",
+  "title": "安德的游戏",
+  "cover_url": "https://img3.doubanio.com/view/subject/l/public/s28733028.jpg",
+  "fields": {
+   "出版社": "浙江文艺出版社",
+   "出品方": "果麦文化",
+   "出版时间": "2016-6 ISBN: 9787533944940 页数: 264 装帧: 平装 定价: 39.00元 原作名: Ender’s Game 丛书: 安德的游戏三部曲"
+  },
+  "page_isbn": "9787533944940",
+  "isbn_match": true
+ },
+ {
+  "input_isbn": "9787544757225",
+  "isbn13_valid": true,
+  "status_code": 200,
+  "source_page": "https://book.douban.com/subject/26586492/",
+  "title": "火星救援",
+  "cover_url": "https://img3.doubanio.com/view/subject/l/public/s28284337.jpg",
+  "fields": {
+   "出版社": "译林出版社",
+   "出版时间": "2015-10 ISBN: 9787544757225 页数: 428 装帧: 平装 定价: 38.00 原作名: The Martian 丛书: 译林幻系列"
+  },
+  "page_isbn": "9787544757225",
+  "isbn_match": true
+ },
+ {
+  "input_isbn": "9787506365680",
+  "isbn13_valid": true,
+  "status_code": 200,
+  "source_page": "https://book.douban.com/subject/4760224/",
+  "title": "许三观卖血记",
+  "cover_url": "https://img3.doubanio.com/view/subject/l/public/s24575140.jpg",
+  "fields": {
+   "出版社": "作家出版社",
+   "出版时间": "2012-9 ISBN: 9787506365680 页数: 264 装帧: 平装 定价: 24.00元 丛书: 余华作品（2012版）"
+  },
+  "page_isbn": "9787506365680",
+  "isbn_match": true
+ },
+ {
+  "input_isbn": "9787020096879",
+  "isbn13_valid": true,
+  "status_code": 200,
+  "source_page": "https://book.douban.com/subject/25899941/",
+  "title": "白鹿原",
+  "cover_url": "https://img9.doubanio.com/view/subject/l/public/s27296884.jpg",
+  "fields": {
+   "出版社": "人民文学出版社",
+   "出版时间": "1997-12 ISBN: 9787020096879 页数: 632 装帧: 平装 定价: CNY 36.00 丛书: 茅盾文学奖获奖作品全集"
+  },
+  "page_isbn": "9787020096879",
+  "isbn_match": true
+ },
+ {
+  "input_isbn": "9787530212837",
+  "isbn13_valid": true,
+  "status_code": 200,
+  "source_page": "https://book.douban.com/subject/26660831/",
+  "title": "穆斯林的葬礼",
+  "cover_url": "https://img3.doubanio.com/view/subject/l/public/s28361689.jpg",
+  "fields": {
+   "出版社": "北京十月文艺出版社",
+   "出品方": "十月文化",
+   "出版时间": "2015-9 ISBN: 9787530212837 页数: 607 装帧: 精装 定价: 49.80元"
+  },
+  "page_isbn": "9787530212837",
+  "isbn_match": true
+ },
+ {
+  "input_isbn": "9787108063106",
+  "isbn13_valid": true,
+  "status_code": 200,
+  "source_page": "https://book.douban.com/subject/30216767/",
+  "title": "我们仨",
+  "cover_url": "https://img3.doubanio.com/view/subject/l/public/s33773567.jpg",
+  "fields": {
+   "出版社": "生活·读书·新知三联书店",
+   "出版时间": "2018-6 ISBN: 9787108063106 页数: 165 装帧: 平装 定价: CNY 28.00"
+  },
+  "page_isbn": "9787108063106",
+  "isbn_match": true
+ },
+ {
+  "input_isbn": "9787530216590",
+  "isbn13_valid": true,
+  "status_code": 200,
+  "source_page": "https://book.douban.com/subject/27013716/",
+  "title": "沉默的大多数",
+  "cover_url": "https://img3.doubanio.com/view/subject/l/public/s29419068.jpg",
+  "fields": {
+   "出版社": "北京十月文艺出版社",
+   "出品方": "新经典文化",
+   "出版时间": "2017-4 ISBN: 9787530216590 页数: 216 装帧: 精装 定价: 35.00元 丛书: 新经典：王小波作品"
+  },
+  "page_isbn": "9787530216590",
+  "isbn_match": true
+ },
+ {
+  "input_isbn": "9787535447340",
+  "isbn13_valid": true,
+  "status_code": 200,
+  "source_page": "https://book.douban.com/subject/19940743/",
+  "title": "文化苦旅",
+  "cover_url": "https://img3.doubanio.com/view/subject/l/public/s27226968.jpg",
+  "fields": {
+   "出版社": "长江文艺出版社",
+   "出版时间": "2014-4 ISBN: 9787535447340 页数: 287 装帧: 平装 定价: 38.00元"
+  },
+  "page_isbn": "9787535447340",
+  "isbn_match": true
+ },
+ {
+  "input_isbn": "9787530214787",
+  "isbn13_valid": true,
+  "status_code": 200,
+  "source_page": "https://book.douban.com/subject/26997048/",
+  "title": "撒哈拉的故事",
+  "cover_url": "https://img3.doubanio.com/view/subject/l/public/s29401350.jpg",
+  "fields": {
+   "出版社": "北京十月文艺出版社",
+   "出品方": "青马文化",
+   "出版时间": "2017-3 ISBN: 9787530214787 页数: 298 装帧: 平装 定价: 35.00元 丛书: 三毛典藏全集(共14册)"
+  },
+  "page_isbn": "9787530214787",
+  "isbn_match": true
+ },
+ {
+  "input_isbn": "9787530211168",
+  "isbn13_valid": true,
+  "status_code": 200,
+  "source_page": "https://book.douban.com/subject/10757940/",
+  "title": "倾城之恋",
+  "cover_url": "https://img3.doubanio.com/view/subject/l/public/s10205753.jpg",
+  "fields": {
+   "出版社": "北京十月文艺出版社",
+   "出品方": "青马文化",
+   "出版时间": "2012-6 ISBN: 9787530211168 页数: 326 装帧: 平装 定价: 29.80元 丛书: 张爱玲全集（2012-2015版）"
+  },
+  "page_isbn": "9787530211168",
+  "isbn_match": true
+ },
+ {
+  "input_isbn": "9787532747993",
+  "isbn13_valid": true,
+  "status_code": 200,
+  "source_page": "https://book.douban.com/subject/3815131/",
+  "title": "一九八四",
+  "cover_url": "https://img2.doubanio.com/view/subject/l/public/s3864641.jpg",
+  "fields": {
+   "出版社": "上海译文出版社",
+   "出版时间": "2009-7 ISBN: 9787532747993 页数: 358 装帧: 精装 定价: 29.00元 原作名: Nineteen Eighty-Four 丛书: 译文经典（精装本）"
+  },
+  "page_isbn": "9787532747993",
+  "isbn_match": true
+ },
+ {
+  "input_isbn": "9787532751457",
+  "isbn13_valid": true,
+  "status_code": 200,
+  "source_page": "https://book.douban.com/subject/4908879/",
+  "title": "动物农场",
+  "cover_url": "https://img9.doubanio.com/view/subject/l/public/s4468486.jpg",
+  "fields": {
+   "出版社": "上海译文出版社",
+   "出版时间": "2010-9 ISBN: 9787532751457 页数: 143 装帧: 精装 定价: 22.00元 原作名: Animal Farm 丛书: 译文经典（精装本）"
+  },
+  "page_isbn": "9787532751457",
+  "isbn_match": true
+ },
+ {
+  "input_isbn": "9787020042494",
+  "isbn13_valid": true,
+  "status_code": 200,
+  "source_page": "https://book.douban.com/subject/1084336/",
+  "title": "小王子",
+  "cover_url": "https://img3.doubanio.com/view/subject/l/public/s1237549.jpg",
+  "fields": {
+   "出版社": "人民文学出版社",
+   "出版时间": "2003-8 ISBN: 9787020042494 页数: 97 装帧: 平装 定价: 22.00元 原作名: Le Petit Prince"
+  },
+  "page_isbn": "9787020042494",
+  "isbn_match": true
+ },
+ {
+  "input_isbn": "9787532740093",
+  "isbn13_valid": true,
+  "status_code": 200,
+  "source_page": "https://book.douban.com/subject/1880992/",
+  "title": "老人与海",
+  "cover_url": "https://img3.doubanio.com/view/subject/l/public/s2102557.jpg",
+  "fields": {
+   "出版社": "上海译文出版社",
+   "出版时间": "2006-8 ISBN: 9787532740093 页数: 98 装帧: 平装 定价: 10.00元 原作名: The Old Man And The Sea 丛书: 译文名著文库"
+  },
+  "page_isbn": "9787532740093",
+  "isbn_match": true
+ },
+ {
+  "input_isbn": "9787208061644",
+  "isbn13_valid": true,
+  "status_code": 200,
+  "source_page": "https://book.douban.com/subject/1770782/",
+  "title": "追风筝的人",
+  "cover_url": "https://img3.doubanio.com/view/subject/l/public/s1727290.jpg",
+  "fields": {
+   "出版社": "上海人民出版社",
+   "出品方": "世纪文景",
+   "出版时间": "2006-5 ISBN: 9787208061644 页数: 362 装帧: 平装 定价: 29.00元 原作名: The Kite Runner 丛书: 卡勒德·胡赛尼作品"
+  },
+  "page_isbn": "9787208061644",
+  "isbn_match": true
+ },
+ {
+  "input_isbn": "9787544270878",
+  "isbn13_valid": true,
+  "status_code": 200,
+  "source_page": "https://book.douban.com/subject/25862578/",
+  "title": "解忧杂货店",
+  "cover_url": "https://img2.doubanio.com/view/subject/l/public/s27264181.jpg",
+  "fields": {
+   "出版社": "南海出版公司",
+   "出版时间": "2014-5 ISBN: 9787544270878 页数: 291 装帧: 精装 定价: 39.50元 原作名: ナミヤ雑貨店の奇蹟 丛书: 新经典文库·东野圭吾作品"
+  },
+  "page_isbn": "9787544270878",
+  "isbn_match": true
+ },
+ {
+  "input_isbn": "9787532742929",
+  "isbn13_valid": true,
+  "status_code": 200,
+  "source_page": "https://book.douban.com/subject/2159042/",
+  "title": "挪威的森林",
+  "cover_url": "https://img3.doubanio.com/view/subject/l/public/s27312538.jpg",
+  "fields": {
+   "出版社": "上海译文出版社",
+   "出版时间": "2007-7 ISBN: 9787532742929 页数: 384 装帧: 平装 定价: 23.00元 原作名: ノルウェイの森 丛书: 村上春树文集"
+  },
+  "page_isbn": "9787532742929",
+  "isbn_match": true
+ },
+ {
+  "input_isbn": "9787544722766",
+  "isbn13_valid": true,
+  "status_code": 200,
+  "source_page": "https://book.douban.com/subject/6781808/",
+  "title": "杀死一只知更鸟",
+  "cover_url": "https://img3.doubanio.com/view/subject/l/public/s23128183.jpg",
+  "fields": {
+   "出版社": "译林出版社",
+   "出版时间": "2012-9 ISBN: 9787544722766 页数: 346 装帧: 精装 定价: 32.00元 原作名: To Kill a Mocking Bird 丛书: 译林纪念版"
+  },
+  "page_isbn": "9787544722766",
+  "isbn_match": true
+ },
+ {
+  "input_isbn": "9787544258975",
+  "isbn13_valid": true,
+  "status_code": 200,
+  "source_page": "https://book.douban.com/subject/10594787/",
+  "title": "霍乱时期的爱情",
+  "cover_url": "https://img3.doubanio.com/view/subject/l/public/s11284102.jpg",
+  "fields": {
+   "出版社": "南海出版公司",
+   "出品方": "新经典文化",
+   "出版时间": "2012-9 ISBN: 9787544258975 页数: 401 装帧: 精装 定价: 39.50元 原作名: El amor en los tiempos del cólera 丛书: 新经典文库：加西亚·马尔克斯作品"
+  },
+  "page_isbn": "9787544258975",
+  "isbn_match": true
+ },
+ {
+  "input_isbn": "9787301074237",
+  "isbn13_valid": true,
+  "status_code": 200,
+  "source_page": "https://book.douban.com/subject/1225977/",
+  "title": "全球通史（第7版 上册）",
+  "cover_url": "https://img9.doubanio.com/view/subject/l/public/s9985895.jpg",
+  "fields": {
+   "出版社": "北京大学出版社",
+   "出版时间": "2005-1 ISBN: 9787301074237 页数: 801 装帧: 平装 定价: 88.00元 原作名: A Global History: From Prehistory to the 21st Century, 7th edition"
+  },
+  "page_isbn": "9787301074237",
+  "isbn_match": true
+ },
+ {
+  "input_isbn": "9787101003048",
+  "isbn13_valid": true,
+  "status_code": 200,
+  "source_page": "https://book.douban.com/subject/1077847/",
+  "title": "史记（全十册）",
+  "cover_url": "https://img9.doubanio.com/view/subject/l/public/s1953384.jpg",
+  "fields": {
+   "出版社": "中华书局",
+   "出版时间": "1982-11 ISBN: 9787101003048 页数: 3356 装帧: 平装 定价: 125.00 丛书: 点校本二十四史"
+  },
+  "page_isbn": "9787101003048",
+  "isbn_match": true
+ },
+ {
+  "input_isbn": "9787108040367",
+  "isbn13_valid": true,
+  "status_code": 200,
+  "source_page": "https://book.douban.com/subject/11229072/",
+  "title": "中国历代政治得失",
+  "cover_url": "https://img3.doubanio.com/view/subject/l/public/s11313518.jpg",
+  "fields": {
+   "出版社": "生活·读书·新知三联书店",
+   "出版时间": "2012-7 ISBN: 9787108040367 页数: 181 装帧: 平装 定价: 24.00元 丛书: 钱穆作品系列（三联2012版）"
+  },
+  "page_isbn": "9787108040367",
+  "isbn_match": true
+ },
+ {
+  "input_isbn": "9787108037909",
+  "isbn13_valid": true,
+  "status_code": 200,
+  "source_page": "https://book.douban.com/subject/10471333/",
+  "title": "叫魂",
+  "cover_url": "https://img2.doubanio.com/view/subject/l/public/s9015481.jpg",
+  "fields": {
+   "出版社": "生活·读书·新知三联书店 上海三联书店",
+   "出版时间": "2012-5",
+   "ISBN": "9787108037909",
+   "页数": "368",
+   "装帧": "平装",
+   "定价": "38.00元",
+   "原作名": "Soulstealers: The Chinese Sorcery Scare of 1768",
+   "丛书": "孔飞力著作集"
+  },
+  "page_isbn": "9787108037909",
+  "isbn_match": true
+ },
+ {
+  "input_isbn": "9787308161459",
+  "isbn13_valid": true,
+  "status_code": 200,
+  "source_page": "https://book.douban.com/subject/26853835/",
+  "title": "丝绸之路",
+  "cover_url": "https://img3.doubanio.com/view/subject/l/public/s29017929.jpg",
+  "fields": {
+   "出版社": "浙江大学出版社",
+   "出品方": "读客文化",
+   "出版时间": "2016-11 ISBN: 9787308161459 页数: 600 装帧: 精裝（有2017年9月8印本） 定价: 128.00元 原作名: The Silk Roads: A New History of the World 丛书: 读客·这本史书真好看文库"
+  },
+  "page_isbn": "9787308161459",
+  "isbn_match": true
+ },
+ {
+  "input_isbn": "9787513923927",
+  "isbn13_valid": true,
+  "status_code": 200,
+  "source_page": "https://book.douban.com/subject/30411849/",
+  "title": "棉花帝国",
+  "cover_url": "https://img3.doubanio.com/view/subject/l/public/s32271479.jpg",
+  "fields": {
+   "出版社": "民主与建设出版社",
+   "出品方": "后浪 / 汗青堂",
+   "出版时间": "2019-3 ISBN: 9787513923927 页数: 512 装帧: 精装 定价: 118.00元 原作名: Empire of Cotton: A Global History"
+  },
+  "page_isbn": "9787513923927",
+  "isbn_match": true
+ },
+ {
+  "input_isbn": "9787301174814",
+  "isbn13_valid": true,
+  "status_code": 200,
+  "source_page": "https://book.douban.com/subject/20395460/",
+  "title": "江村经济",
+  "cover_url": "https://img9.doubanio.com/view/subject/l/public/s28789195.jpg",
+  "fields": {
+   "出版社": "北京大学出版社",
+   "出版时间": "2012-11 ISBN: 9787301174814 页数: 265 装帧: 精装 定价: 28.00元 原作名: Peasant Life in China 丛书: 未名社科·大学经典"
+  },
+  "page_isbn": "9787301174814",
+  "isbn_match": true
+ },
+ {
+  "input_isbn": "9787301247099",
+  "isbn13_valid": true,
+  "status_code": 200,
+  "source_page": "https://book.douban.com/subject/25966785/",
+  "title": "与社会学同游",
+  "cover_url": "https://img3.doubanio.com/view/subject/l/public/s29403272.jpg",
+  "fields": {
+   "出版社": "北京大学出版社",
+   "出版时间": "2014-10 ISBN: 9787301247099 页数: 272 装帧: 软精装 定价: 33 原作名: Invitation to Sociology: A Humanistic Perspective 丛书: 未名社科·大学经典"
+  },
+  "page_isbn": "9787301247099",
+  "isbn_match": true
+ },
+ {
+  "input_isbn": "9787100087841",
+  "isbn13_valid": true,
+  "status_code": 200,
+  "source_page": "https://book.douban.com/subject/10540815/",
+  "title": "菊与刀",
+  "cover_url": "https://img3.doubanio.com/view/subject/l/public/s8984443.jpg",
+  "fields": {
+   "出版社": "商务印书馆",
+   "出版时间": "2012-1 ISBN: 9787100087841 页数: 308 装帧: 平装 定价: 25.00元 丛书: 汉译世界学术名著丛书·政治法律社会"
+  },
+  "page_isbn": "9787100087841",
+  "isbn_match": true
+ },
+ {
+  "input_isbn": "9787801093660",
+  "isbn13_valid": true,
+  "status_code": 200,
+  "source_page": "https://book.douban.com/subject/1012611/",
+  "title": "乌合之众",
+  "cover_url": "https://img3.doubanio.com/view/subject/l/public/s1988393.jpg",
+  "fields": {
+   "出版社": "中央编译出版社",
+   "出版时间": "2005-1 ISBN: 9787801093660 页数: 183 装帧: 平装 定价: 16.00元 原作名: The Crowd: A Study of the Popular Mind"
+  },
+  "page_isbn": "9787801093660",
+  "isbn_match": true
+ },
+ {
+  "input_isbn": "9787508648286",
+  "isbn13_valid": true,
+  "status_code": 200,
+  "source_page": "https://book.douban.com/subject/26319730/",
+  "title": "娱乐至死",
+  "cover_url": "https://img9.doubanio.com/view/subject/l/public/s28048575.jpg",
+  "fields": {
+   "出版社": "中信出版社",
+   "出品方": "三辉图书",
+   "出版时间": "2015-5 ISBN: 9787508648286 页数: 224 装帧: 精装 定价: 38.00元 原作名: Amusing Ourselves to Death: Public Discourse in the Age of Show Business 丛书: 三辉图书 尼尔·波兹曼作品"
+  },
+  "page_isbn": "9787508648286",
+  "isbn_match": true
+ },
+ {
+  "input_isbn": "9787508648279",
+  "isbn13_valid": true,
+  "status_code": 200,
+  "source_page": "https://book.douban.com/subject/26319794/",
+  "title": "童年的消逝",
+  "cover_url": "https://img3.doubanio.com/view/subject/l/public/s28048583.jpg",
+  "fields": {
+   "出版社": "中信出版社",
+   "出品方": "三辉图书",
+   "出版时间": "2015-5 ISBN: 9787508648279 页数: 232 装帧: 精装 定价: 38.00元 原作名: The Disappearance of Childhood 丛书: 三辉图书 尼尔·波兹曼作品"
+  },
+  "page_isbn": "9787508648279",
+  "isbn_match": true
+ },
+ {
+  "input_isbn": "9787552036107",
+  "isbn13_valid": true,
+  "status_code": 200,
+  "source_page": "https://book.douban.com/subject/35593780/",
+  "title": "工作、消费主义和新穷人",
+  "cover_url": "https://img9.doubanio.com/view/subject/l/public/s34008354.jpg",
+  "fields": {
+   "出版社": "上海社会科学院出版社",
+   "出品方": "燧石",
+   "出版时间": "2021-9 ISBN: 9787552036107 页数: 180 装帧: 平装 定价: 45.00元 原作名: Work, Consumerism and the New Poor 丛书: 燧石文库（Flint library）"
+  },
+  "page_isbn": "9787552036107",
+  "isbn_match": true
+ },
+ {
+  "input_isbn": "9787100017565",
+  "isbn13_valid": true,
+  "status_code": 200,
+  "source_page": "https://book.douban.com/subject/1004821/",
+  "title": "理想国",
+  "cover_url": "https://img3.doubanio.com/view/subject/l/public/s34157889.jpg",
+  "fields": {
+   "出版社": "商务印书馆",
+   "出版时间": "1986-8 ISBN: 9787100017565 页数: 458 装帧: 平装 定价: 28.00元 原作名: Πολιτεία 丛书: 汉译世界学术名著丛书·哲学"
+  },
+  "page_isbn": "9787100017565",
+  "isbn_match": true
+ },
+ {
+  "input_isbn": "9787301215692",
+  "isbn13_valid": true,
+  "status_code": 200,
+  "source_page": "https://book.douban.com/subject/20501147/",
+  "title": "中国哲学简史",
+  "cover_url": "https://img3.doubanio.com/view/subject/l/public/s24586939.jpg",
+  "fields": {
+   "出版社": "北京大学出版社",
+   "出品方": "启笛",
+   "出版时间": "2013-1 ISBN: 9787301215692 页数: 340 装帧: 精装 定价: 38.00元 原作名: A Short History of Chinese Philosophy"
+  },
+  "page_isbn": "9787301215692",
+  "isbn_match": true
+ },
+ {
+  "input_isbn": "9787100004824",
+  "isbn13_valid": true,
+  "status_code": 200,
+  "source_page": "https://book.douban.com/subject/1008189/",
+  "title": "西方哲学史（上卷）",
+  "cover_url": "https://img3.doubanio.com/view/subject/l/public/s1562997.jpg",
+  "fields": {
+   "出版社": "商务印书馆",
+   "出版时间": "1963-9 ISBN: 9787100004824 页数: 590 装帧: 平装 定价: 25.00 原作名: A History of Western Philosophy 丛书: 汉译世界学术名著丛书·哲学"
+  },
+  "page_isbn": "9787100004824",
+  "isbn_match": true
+ },
+ {
+  "input_isbn": "9787513306331",
+  "isbn13_valid": true,
+  "status_code": 200,
+  "source_page": "https://book.douban.com/subject/14439405/",
+  "title": "哲学的故事",
+  "cover_url": "https://img9.doubanio.com/view/subject/l/public/s24589846.jpg",
+  "fields": {
+   "出版社": "新星出版社",
+   "出品方": "新经典文化",
+   "出版时间": "2013-3 ISBN: 9787513306331 页数: 432 装帧: 平装 定价: 49.00元 原作名: The Story of Philosophy 丛书: 新经典·威尔·杜兰特作品"
+  },
+  "page_isbn": "9787513306331",
+  "isbn_match": true
+ },
+ {
+  "input_isbn": "9787208121003",
+  "isbn13_valid": true,
+  "status_code": 200,
+  "source_page": "https://book.douban.com/subject/25867570/",
+  "title": "人生的智慧",
+  "cover_url": "https://img3.doubanio.com/view/subject/l/public/s33608819.jpg",
+  "fields": {
+   "出版社": "上海人民出版社",
+   "出版时间": "2014-4 ISBN: 9787208121003 页数: 266 装帧: 精装 定价: CNY 40.00 丛书: 叔本华系列"
+  },
+  "page_isbn": "9787208121003",
+  "isbn_match": true
+ },
+ {
+  "input_isbn": "9787111495482",
+  "isbn13_valid": true,
+  "status_code": 200,
+  "source_page": "https://book.douban.com/subject/36150914/",
+  "title": "被讨厌的勇气",
+  "cover_url": "https://img9.doubanio.com/view/subject/l/public/s34348664.jpg",
+  "fields": {
+   "出版社": "机械工业出版社",
+   "出版时间": "2021-1 ISBN: 9787111495482 页数: 194 装帧: 平装 定价: 55.00元 原作名: 嫌われる勇気－自己啓発の源流「アドラー」の教え"
+  },
+  "page_isbn": "9787111495482",
+  "isbn_match": true
+ },
+ {
+  "input_isbn": "9787508093499",
+  "isbn13_valid": true,
+  "status_code": 200,
+  "source_page": "https://book.douban.com/subject/30155780/",
+  "title": "活出生命的意义（新版）",
+  "cover_url": "https://img3.doubanio.com/view/subject/l/public/s33610563.jpg",
+  "fields": {
+   "出版社": "华夏出版社",
+   "出版时间": "2018-1 ISBN: 9787508093499 页数: 204 装帧: 平装 定价: 36.00 原作名: Man's Search for Meaning"
+  },
+  "page_isbn": "9787508093499",
+  "isbn_match": true
+ },
+ {
+  "input_isbn": "9787302331094",
+  "isbn13_valid": true,
+  "status_code": 200,
+  "source_page": "https://book.douban.com/subject/25796281/",
+  "title": "人工智能",
+  "cover_url": "https://img9.doubanio.com/view/subject/l/public/s29268325.jpg",
+  "fields": {
+   "出版社": "清华大学出版社",
+   "出版时间": "2013-11 ISBN: 9787302331094 页数: 918 装帧: 平装 定价: 128.00元 原作名: Artificial Intelligence A Mooern Approach Third Edition 丛书: 世界著名计算机教材精选"
+  },
+  "page_isbn": "9787302331094",
+  "isbn_match": true
+ },
+ {
+  "input_isbn": "9787115681409",
+  "isbn13_valid": true,
+  "status_code": 200,
+  "source_page": "https://book.douban.com/subject/37868649/",
+  "title": "模式识别与机器学习",
+  "cover_url": "https://img9.doubanio.com/view/subject/l/public/s35319266.jpg",
+  "fields": {
+   "出版社": "人民邮电出版社",
+   "出品方": "异步图书",
+   "出版时间": "2025-11 ISBN: 9787115681409 页数: 595 装帧: 平装 定价: 198.8元 原作名: Pattern Recognition and Machine Learning 丛书: 异步图书深度学习系列"
+  },
+  "page_isbn": "9787115681409",
+  "isbn_match": true
+ },
+ {
+  "input_isbn": "9787115490841",
+  "isbn13_valid": true,
+  "status_code": 200,
+  "source_page": "https://book.douban.com/subject/33450010/",
+  "title": "动手学深度学习",
+  "cover_url": "https://img9.doubanio.com/view/subject/l/public/s32322795.jpg",
+  "fields": {
+   "出版社": "人民邮电出版社",
+   "出品方": "异步图书",
+   "出版时间": "2019-6 ISBN: 9787115490841 页数: 440 装帧: 平装 定价: 85.00元 原作名: Dive into Deep Learning 丛书: 异步图书深度学习系列"
+  },
+  "page_isbn": "9787115490841",
+  "isbn_match": true
+ },
+ {
+  "input_isbn": "9787115485588",
+  "isbn13_valid": true,
+  "status_code": 200,
+  "source_page": "https://book.douban.com/subject/30270959/",
+  "title": "深度学习入门",
+  "cover_url": "https://img9.doubanio.com/view/subject/l/public/s29815955.jpg",
+  "fields": {
+   "出版社": "人民邮电出版社",
+   "出品方": "图灵教育",
+   "出版时间": "2018-7 ISBN: 9787115485588 页数: 285 装帧: 平装 定价: 59.00元 原作名: ゼロから作るDeep Learning：Pythonで学ぶディープラーニングの理論と実装 丛书: 图灵程序设计丛书"
+  },
+  "page_isbn": "9787115485588",
+  "isbn_match": true
+ },
+ {
+  "input_isbn": "9787115317957",
+  "isbn13_valid": true,
+  "status_code": 200,
+  "source_page": "https://book.douban.com/subject/24703171/",
+  "title": "机器学习实战",
+  "cover_url": "https://img2.doubanio.com/view/subject/l/public/s26696371.jpg",
+  "fields": {
+   "出版社": "人民邮电出版社",
+   "出版时间": "2013-6 ISBN: 9787115317957 页数: 332 定价: 69.00元 原作名: Machine Learning in Action 丛书: 图灵程序设计丛书"
+  },
+  "page_isbn": "9787115317957",
+  "isbn_match": true
+ },
+ {
+  "input_isbn": "9787121022982",
+  "isbn13_valid": true,
+  "status_code": 200,
+  "source_page": "https://book.douban.com/subject/1477390/",
+  "title": "代码大全（第2版）",
+  "cover_url": "https://img3.doubanio.com/view/subject/l/public/s1495029.jpg",
+  "fields": {
+   "出版社": "电子工业出版社",
+   "出品方": "博文视点",
+   "出版时间": "2006-3 ISBN: 9787121022982 页数: 944 装帧: 平装 定价: 128.00元 原作名: Code Complete 丛书: 博文视点·传世经典书丛"
+  },
+  "page_isbn": "9787121022982",
+  "isbn_match": true
+ },
+ {
+  "input_isbn": "9787115369093",
+  "isbn13_valid": true,
+  "status_code": 200,
+  "source_page": "https://book.douban.com/subject/26575459/",
+  "title": "重构",
+  "cover_url": "https://img2.doubanio.com/view/subject/l/public/s28259431.jpg",
+  "fields": {
+   "出版社": "人民邮电出版社",
+   "出版时间": "2015-8 ISBN: 9787115369093 页数: 452 装帧: 平装 定价: 69.00 原作名: Refactoring: Improving the Design of Existing Code 丛书: 异步图书-程序员必读经典系列"
+  },
+  "page_isbn": "9787115369093",
+  "isbn_match": true
+ },
+ {
+  "input_isbn": "9787111075752",
+  "isbn13_valid": true,
+  "status_code": 200,
+  "source_page": "https://book.douban.com/subject/1052241/",
+  "title": "设计模式",
+  "cover_url": "https://img2.doubanio.com/view/subject/l/public/s1074361.jpg",
+  "fields": {
+   "出版社": "机械工业出版社",
+   "出品方": "华章科技",
+   "出版时间": "2000-9 ISBN: 9787111075752 页数: 254 装帧: 平装 定价: 35.00元 原作名: Design Patterns: Elements of Reusable Object-Oriented Software 丛书: 计算机科学丛书"
+  },
+  "page_isbn": "9787111075752",
+  "isbn_match": true
+ },
+ {
+  "input_isbn": "9787111135104",
+  "isbn13_valid": true,
+  "status_code": 200,
+  "source_page": "https://book.douban.com/subject/1148282/",
+  "title": "计算机程序的构造和解释(原书第2版)",
+  "cover_url": "https://img9.doubanio.com/view/subject/l/public/s1113106.jpg",
+  "fields": {
+   "出版社": "机械工业出版社",
+   "出品方": "华章科技",
+   "出版时间": "2004-2 ISBN: 9787111135104 页数: 473 装帧: 平装 定价: 45.00元 原作名: Structure and Interpretation of Computer Programs 丛书: 计算机科学丛书"
+  },
+  "page_isbn": "9787111135104",
+  "isbn_match": true
+ },
+ {
+  "input_isbn": "9787111321330",
+  "isbn13_valid": true,
+  "status_code": 200,
+  "source_page": "https://book.douban.com/subject/5333562/",
+  "title": "深入理解计算机系统（原书第2版）",
+  "cover_url": "https://img9.doubanio.com/view/subject/l/public/s4510534.jpg",
+  "fields": {
+   "出版社": "机械工业出版社",
+   "出品方": "华章科技",
+   "出版时间": "2011-1 ISBN: 9787111321330 页数: 702 装帧: 平装 定价: 99.00元 原作名: Computer Systems: A Programmer's Perspective 丛书: 计算机科学丛书"
+  },
+  "page_isbn": "9787111321330",
+  "isbn_match": true
+ },
+ {
+  "input_isbn": "9787115508232",
+  "isbn13_valid": true,
+  "status_code": 200,
+  "source_page": "https://book.douban.com/subject/33463930/",
+  "title": "操作系统导论",
+  "cover_url": "https://img9.doubanio.com/view/subject/l/public/s32332106.jpg",
+  "fields": {
+   "出版社": "人民邮电出版社",
+   "出品方": "异步图书",
+   "出版时间": "2019-6 ISBN: 9787115508232 页数: 480 装帧: 平装 定价: 119.00元 原作名: Operating Systems: Three Easy Pieces 丛书: 国外著名高等院校信息科学与技术优秀教材"
+  },
+  "page_isbn": "9787115508232",
+  "isbn_match": true
+ },
+ {
+  "input_isbn": "9787111453789",
+  "isbn13_valid": true,
+  "status_code": 200,
+  "source_page": "https://book.douban.com/subject/26176870/",
+  "title": "计算机网络（第6版）",
+  "cover_url": "https://img3.doubanio.com/view/subject/l/public/s27997920.jpg",
+  "fields": {
+   "出版社": "机械工业出版社",
+   "出版时间": "2014-10 ISBN: 9787111453789 页数: 548 装帧: 平装 定价: 79.00元 原作名: Computer Networking：A Top-Down Approach，Sixth Edition 丛书: 计算机科学丛书"
+  },
+  "page_isbn": "9787111453789",
+  "isbn_match": true
+ },
+ {
+  "input_isbn": "9787111375296",
+  "isbn13_valid": true,
+  "status_code": 200,
+  "source_page": "https://book.douban.com/subject/10548379/",
+  "title": "数据库系统概念",
+  "cover_url": "https://img3.doubanio.com/view/subject/l/public/s8958042.jpg",
+  "fields": {
+   "出版社": "机械工业出版社",
+   "出版时间": "2012-3 ISBN: 9787111375296 页数: 805 装帧: 平装 定价: 99.00元 原作名: Database System Concepts 丛书: 计算机科学丛书"
+  },
+  "page_isbn": "9787111375296",
+  "isbn_match": true
+ },
+ {
+  "input_isbn": "9787535732309",
+  "isbn13_valid": true,
+  "status_code": 200,
+  "source_page": "https://book.douban.com/subject/1034282/",
+  "title": "时间简史",
+  "cover_url": "https://img2.doubanio.com/view/subject/l/public/s1914861.jpg",
+  "fields": {
+   "出版社": "湖南科学技术出版社",
+   "出版时间": "2007 定价: 45.0元"
+  },
+  "page_isbn": "9787535732309",
+  "isbn_match": true
+ },
+ {
+  "input_isbn": "9787806797549",
+  "isbn13_valid": true,
+  "status_code": 200,
+  "source_page": "https://book.douban.com/subject/1225983/",
+  "title": "万物简史",
+  "cover_url": "https://img3.doubanio.com/view/subject/l/public/s1171582.jpg",
+  "fields": {
+   "出版社": "接力出版社",
+   "出版时间": "2005 定价: 36.8元"
+  },
+  "page_isbn": "9787806797549",
+  "isbn_match": true
+ },
+ {
+  "input_isbn": "9787030107596",
+  "isbn13_valid": true,
+  "status_code": 200,
+  "source_page": "https://book.douban.com/subject/1102715/",
+  "title": "从一到无穷大",
+  "cover_url": "https://img3.doubanio.com/view/subject/l/public/s2516920.jpg",
+  "fields": {
+   "出版社": "科学出版社",
+   "出版时间": "2002 定价: 29.0元"
+  },
+  "page_isbn": "9787030107596",
+  "isbn_match": true
+ },
+ {
+  "input_isbn": "9787532742189",
+  "isbn13_valid": true,
+  "status_code": 200,
+  "source_page": "https://book.douban.com/subject/2350407/",
+  "title": "寂静的春天",
+  "cover_url": "https://img3.doubanio.com/view/subject/l/public/s2812610.jpg",
+  "fields": {
+   "出版社": "上海译文出版社",
+   "出版时间": "2007 定价: 28.0元"
+  },
+  "page_isbn": "9787532742189",
+  "isbn_match": true
+ },
+ {
+  "input_isbn": "9787201103372",
+  "isbn13_valid": true,
+  "status_code": 200,
+  "source_page": "https://book.douban.com/subject/26816283/",
+  "title": "昆虫记",
+  "cover_url": "https://img3.doubanio.com/view/subject/l/public/s28808607.jpg",
+  "fields": {
+   "出版社": "天津人民出版社",
+   "出版时间": "2016 定价: 49.0元"
+  },
+  "page_isbn": "9787201103372",
+  "isbn_match": true
+ },
+ {
+  "input_isbn": "9787508638119",
+  "isbn13_valid": true,
+  "status_code": 200,
+  "source_page": "https://book.douban.com/subject/20507206/",
+  "title": "众病之王",
+  "cover_url": "https://img3.doubanio.com/view/subject/l/public/s24598159.jpg",
+  "fields": {
+   "出版社": "中信出版社",
+   "出版时间": "2013 定价: 42.0元"
+  },
+  "page_isbn": "9787508638119",
+  "isbn_match": true
+ },
+ {
+  "input_isbn": "9787020104345",
+  "isbn13_valid": true,
+  "status_code": 200,
+  "source_page": "https://book.douban.com/subject/25897657/",
+  "title": "悲惨世界",
+  "cover_url": "https://img3.doubanio.com/view/subject/l/public/s29841680.jpg",
+  "fields": {
+   "出版社": "人民文学出版社",
+   "出版时间": "2015 定价: 110.0元"
+  },
+  "page_isbn": "9787020104345",
+  "isbn_match": true
+ },
+ {
+  "input_isbn": "9787544701754",
+  "isbn13_valid": true,
+  "status_code": 200,
+  "source_page": "https://book.douban.com/subject/2053249/",
+  "title": "麦田里的守望者",
+  "cover_url": "https://img3.doubanio.com/view/subject/l/public/s2380159.jpg",
+  "fields": {
+   "出版社": "译林出版社",
+   "出版时间": "2007 定价: 28.0元"
+  },
+  "page_isbn": "9787544701754",
+  "isbn_match": true
+ },
+ {
+  "input_isbn": "9787544711302",
+  "isbn13_valid": true,
+  "status_code": 200,
+  "source_page": "https://book.douban.com/subject/4881639/",
+  "title": "傲慢与偏见",
+  "cover_url": "https://img3.doubanio.com/view/subject/l/public/s4571103.jpg",
+  "fields": {
+   "出版社": "译林出版社",
+   "出版时间": "2010 定价: 18.5元"
+  },
+  "page_isbn": "9787544711302",
+  "isbn_match": true
+ },
+ {
+  "input_isbn": "9787537823425",
+  "isbn13_valid": true,
+  "status_code": 200,
+  "source_page": "https://book.douban.com/subject/1057244/",
+  "title": "边城",
+  "cover_url": "https://img3.doubanio.com/view/subject/l/public/s1595557.jpg",
+  "fields": {
+   "出版社": "北岳文艺出版社",
+   "出版时间": "2002 定价: 12.0元"
+  },
+  "page_isbn": "9787537823425",
+  "isbn_match": true
+ },
+ {
+  "input_isbn": "9787201097206",
+  "isbn13_valid": true,
+  "status_code": 200,
+  "source_page": "https://book.douban.com/subject/26710670/",
+  "title": "呐喊",
+  "cover_url": "https://img2.doubanio.com/view/subject/l/public/s28385441.jpg",
+  "fields": {
+   "出版社": "天津人民出版社",
+   "出版时间": "2016 定价: 32.0元"
+  },
+  "page_isbn": "9787201097206",
+  "isbn_match": true
+ },
+ {
+  "input_isbn": "9787532552795",
+  "isbn13_valid": true,
+  "status_code": 200,
+  "source_page": "https://book.douban.com/subject/3707886/",
+  "title": "中国通史",
+  "cover_url": "https://img3.doubanio.com/view/subject/l/public/s4107129.jpg",
+  "fields": {
+   "出版社": "上海古籍出版社",
+   "出版时间": "2009 定价: 35.0元"
+  },
+  "page_isbn": "9787532552795",
+  "isbn_match": true
+ },
+ {
+  "input_isbn": "9787802115743",
+  "isbn13_valid": true,
+  "status_code": 200,
+  "source_page": "https://book.douban.com/subject/2359003/",
+  "title": "沉思录",
+  "cover_url": "https://img2.doubanio.com/view/subject/l/public/s2825021.jpg",
+  "fields": {
+   "出版社": "中央编译出版社",
+   "出版时间": "2008 定价: 20.0元"
+  },
+  "page_isbn": "9787802115743",
+  "isbn_match": true
+ },
+ {
+  "input_isbn": "9787040406641",
+  "isbn13_valid": true,
+  "status_code": 200,
+  "source_page": "https://book.douban.com/subject/26317662/",
+  "title": "数据库系统概论（第5版）",
+  "cover_url": "https://img3.doubanio.com/view/subject/l/public/s27999628.jpg",
+  "fields": {
+   "出版社": "高等教育出版社",
+   "出版时间": "2014 定价: 39.6元"
+  },
+  "page_isbn": "9787040406641",
+  "isbn_match": true
+ },
+ {
+  "input_isbn": "9787508634159",
+  "isbn13_valid": true,
+  "status_code": 200,
+  "source_page": "https://book.douban.com/subject/11445548/",
+  "title": "自私的基因",
+  "cover_url": "https://img2.doubanio.com/view/subject/l/public/s11214645.jpg",
+  "fields": {
+   "出版社": "中信出版社",
+   "出版时间": "2012 定价: 68.0元"
+  },
+  "page_isbn": "9787508634159",
+  "isbn_match": true
+ },
+ {
+  "input_isbn": "9787538276374",
+  "isbn13_valid": true,
+  "status_code": 200,
+  "source_page": "https://book.douban.com/subject/1467022/",
+  "title": "上帝掷骰子吗",
+  "cover_url": "https://img2.doubanio.com/view/subject/l/public/s1486674.jpg",
+  "fields": {
+   "出版社": "辽宁教育出版社",
+   "出版时间": "2006 定价: 32.0元"
+  },
+  "page_isbn": "9787538276374",
+  "isbn_match": true
+ },
+ {
+  "input_isbn": "9787115282828",
+  "isbn13_valid": true,
+  "status_code": 200,
+  "source_page": "https://book.douban.com/subject/10750155/",
+  "title": "数学之美",
+  "cover_url": "https://img2.doubanio.com/view/subject/l/public/s9114855.jpg",
+  "fields": {
+   "出版社": "人民邮电出版社",
+   "出版时间": "2012 定价: 45.0元"
+  },
+  "page_isbn": "9787115282828",
+  "isbn_match": true
+ },
+ {
+  "input_isbn": "9787801656087",
+  "isbn13_valid": true,
+  "status_code": 200,
+  "source_page": "https://book.douban.com/subject/3674537/",
+  "title": "明朝那些事儿（1-9）",
+  "cover_url": "https://img2.doubanio.com/view/subject/l/public/s3745215.jpg",
+  "fields": {
+   "出版社": "中国海关出版社",
+   "出版时间": "2009 定价: 358.2元"
+  },
+  "page_isbn": "9787801656087",
+  "isbn_match": true
+ },
+ {
+  "input_isbn": "9787303212842",
+  "isbn13_valid": true,
+  "status_code": 200,
+  "source_page": "https://book.douban.com/subject/26874446/",
+  "title": "社会学的想象力",
+  "cover_url": "https://img2.doubanio.com/view/subject/l/public/s29406954.jpg",
+  "fields": {
+   "出版社": "北京师范大学出版社",
+   "出版时间": "2017 定价: 48.0元"
+  },
+  "page_isbn": "9787303212842",
+  "isbn_match": true
+ },
+ {
+  "input_isbn": "9787101070248",
+  "isbn13_valid": true,
+  "status_code": 200,
+  "source_page": "https://book.douban.com/subject/4098263/",
+  "title": "论语译注",
+  "cover_url": "https://img2.doubanio.com/view/subject/l/public/s4052084.jpg",
+  "fields": {
+   "出版社": "中华书局",
+   "出版时间": "2009 定价: 22.0元"
+  },
+  "page_isbn": "9787101070248",
+  "isbn_match": true
+ }
+]

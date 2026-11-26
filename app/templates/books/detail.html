@@ -1,0 +1,131 @@
+{% extends "base.html" %}
+{% block title %}{{ book.title }} · {{ app_name }}{% endblock %}
+
+{% block content %}
+<nav aria-label="breadcrumb">
+  <ol class="breadcrumb small">
+    <li class="breadcrumb-item"><a href="/books">图书检索</a></li>
+    <li class="breadcrumb-item active" aria-current="page">{{ book.title }}</li>
+  </ol>
+</nav>
+
+<div class="card shadow-sm mb-4">
+  <div class="card-body p-4">
+    <div class="row g-4">
+      <div class="col-md-3 text-center">
+        {% if book.cover_path %}
+        <img class="cover-detail" src="{{ book.cover_path|cover_url }}" alt="{{ book.title }} 封面">
+        {% else %}
+        <div class="cover-placeholder" style="max-width:220px;margin:0 auto;">暂无封面</div>
+        {% endif %}
+      </div>
+
+      <div class="col-md-9">
+        <div class="d-flex flex-wrap align-items-start justify-content-between gap-2">
+          <div>
+            <h1 class="h4 fw-semibold mb-2">{{ book.title }}</h1>
+            <div class="mb-2">
+              <span class="badge text-bg-primary">{{ book.category }}</span>
+              {% if book.status == 'ON_SHELF' %}
+              <span class="badge text-bg-success">在架</span>
+              {% else %}
+              <span class="badge text-bg-warning">已下架</span>
+              {% endif %}
+              {% if book.has_embedding %}
+              <span class="badge text-bg-info">已建语义向量</span>
+              {% else %}
+              <span class="badge text-bg-light text-body-secondary">未建向量</span>
+              {% endif %}
+            </div>
+          </div>
+          <div class="text-end">
+            <div class="display-6 fw-semibold {{ 'text-success' if book.available_copies > 0 else 'text-secondary' }}">
+              {{ book.available_copies }}<span class="fs-6 text-body-secondary">/{{ book.total_copies }}</span>
+            </div>
+            <div class="text-muted-small">可借 / 馆藏</div>
+          </div>
+        </div>
+
+        <dl class="row mt-3 mb-0 small">
+          <dt class="col-sm-2 text-body-secondary">作者</dt>
+          <dd class="col-sm-10">
+            {% for a in book.author_list %}
+            <a href="/authors?kw={{ a.name|urlencode }}" class="text-decoration-none">{{ a.name }}</a>
+            {% if a.country %}<span class="text-muted-small">（{{ a.country }}）</span>{% endif %}
+            {% if not loop.last %}、{% endif %}
+            {% else %}佚名{% endfor %}
+          </dd>
+          <dt class="col-sm-2 text-body-secondary">出版社</dt>
+          <dd class="col-sm-10">{{ book.publisher }}（{{ book.publish_year }}）</dd>
+          <dt class="col-sm-2 text-body-secondary">ISBN</dt>
+          <dd class="col-sm-10"><code>{{ book.isbn }}</code></dd>
+          <dt class="col-sm-2 text-body-secondary">定价</dt>
+          <dd class="col-sm-10">
+            {{ book.price|money }}
+            {% if book.price is none %}
+            <span class="text-muted-small">（素材库缺定价，遗失赔偿按 {{ '%.0f'|format(45) }} 元兜底）</span>
+            {% endif %}
+          </dd>
+          <dt class="col-sm-2 text-body-secondary">累计借阅</dt>
+          <dd class="col-sm-10">{{ book.borrow_total }} 次</dd>
+        </dl>
+
+        <div class="mt-3 d-flex flex-wrap gap-2">
+          {% if user and not user.is_admin and book.status == 'ON_SHELF' %}
+          <form method="post" action="/books/{{ book.book_id }}/borrow">
+            <button class="btn btn-primary" {{ 'disabled' if book.available_copies <= 0 }}>
+              {{ '立即借阅' if book.available_copies > 0 else '暂无可借复本' }}
+            </button>
+          </form>
+          {% elif user and user.is_admin %}
+          <span class="text-body-secondary small align-self-center">
+            管理员账号不参与借阅，可在「借阅管理」中查看与操作借还。
+          </span>
+          {% elif not user %}
+          <a class="btn btn-primary" href="/login?next=/books/{{ book.book_id }}">登录后借阅</a>
+          {% endif %}
+          <a class="btn btn-outline-secondary" href="/search?q={{ book.title|urlencode }}">
+            找相似的书
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <hr class="my-4">
+    <h2 class="h6 fw-semibold">内容简介</h2>
+    <p class="text-body-secondary mb-0" style="white-space: pre-wrap;">{{ book.description }}</p>
+  </div>
+</div>
+
+{% if similar %}
+<div class="card shadow-sm">
+  <div class="card-header bg-white d-flex justify-content-between align-items-center">
+    <span class="fw-semibold">语义相似图书</span>
+    <span class="text-muted-small">
+      由 book_embedding 的 HNSW 余弦索引计算（相似度 ≥ 0.55）
+    </span>
+  </div>
+  <div class="card-body">
+    <div class="row g-3">
+      {% for s in similar %}
+      <div class="col-6 col-md-4 col-lg-2">
+        <a href="/books/{{ s.book_id }}" class="text-decoration-none text-body">
+          <div class="card book-card h-100 shadow-sm">
+            <div class="card-body p-2">
+              <div class="small fw-semibold text-truncate" title="{{ s.title }}">{{ s.title }}</div>
+              <div class="text-muted-small text-truncate">{{ s.authors or '佚名' }}</div>
+              <div class="text-muted-small">{{ s.category }}</div>
+              <div class="mt-1">
+                <div class="score-bar" style="--score: {{ (s.score * 100)|round|int }}%"></div>
+                <div class="text-muted-small mt-1">相似度 {{ '%.3f'|format(s.score) }}</div>
+              </div>
+            </div>
+          </div>
+        </a>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endif %}
+{% endblock %}

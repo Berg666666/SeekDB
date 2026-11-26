@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}关于系统 · {{ app_name }}{% endblock %}
+
+{% block content %}
+<h1 class="h4 mb-3">关于本系统</h1>
+<div class="row g-3">
+  <div class="col-lg-6">
+    <div class="card shadow-sm h-100">
+      <div class="card-header bg-white fw-semibold">技术栈</div>
+      <div class="card-body small">
+        <ul class="mb-0 ps-3">
+          <li>数据库：SeekDB 1.4.0（MySQL 协议兼容），同时承载关系数据与 512 维向量</li>
+          <li>应用：FastAPI + Jinja2 服务端渲染，PyMySQL 直连、手写 SQL</li>
+          <li>语义模型：bge-small-zh-v1.5（MNN 运行时，无需 PyTorch）</li>
+          <li>鉴权：bcrypt 口令哈希 + 签名会话 Cookie + 服务端角色校验</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-6">
+    <div class="card shadow-sm h-100">
+      <div class="card-header bg-white fw-semibold">当前数据规模</div>
+      <div class="card-body">
+        <dl class="row mb-0 small">
+          <dt class="col-6 text-body-secondary">图书品种</dt><dd class="col-6">{{ stats.title_total }}</dd>
+          <dt class="col-6 text-body-secondary">馆藏册数</dt><dd class="col-6">{{ stats.copy_total }}</dd>
+          <dt class="col-6 text-body-secondary">读者数</dt><dd class="col-6">{{ stats.reader_total }}</dd>
+          <dt class="col-6 text-body-secondary">借阅记录</dt><dd class="col-6">{{ stats.borrow_total }}</dd>
+          <dt class="col-6 text-body-secondary">语义向量</dt><dd class="col-6">{{ stats.embedding_count }}</dd>
+        </dl>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

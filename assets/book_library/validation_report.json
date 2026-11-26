@@ -1,0 +1,35 @@
+{
+  "status": "PASS",
+  "book_count": 100,
+  "category_count": 9,
+  "cover_count": 100,
+  "category_counts": {
+    "科幻小说": 10,
+    "中国文学": 14,
+    "外国文学": 17,
+    "历史": 12,
+    "社会学": 9,
+    "哲学": 10,
+    "人工智能": 8,
+    "计算机科学": 11,
+    "科普": 9
+  },
+  "unique_author_count": 112,
+  "checks": {
+    "declared_count_matches": true,
+    "declared_category_count_matches": true,
+    "category_set_and_counts_match": true,
+    "book_ids_are_contiguous": true,
+    "cover_file_count_matches": true,
+    "unique_book_ids": true,
+    "unique_isbns": true,
+    "all_isbn13_checksums_valid": true,
+    "all_descriptions_present": true,
+    "all_have_at_least_3_topics": true,
+    "all_have_source_text": true,
+    "inventory_constraints_valid": true,
+    "cover_hashes_unique": true,
+    "all_covers_exist_decode_and_match_hash": true
+  },
+  "errors": []
+}

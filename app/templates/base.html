@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{{ app_name }}{% endblock %}</title>
+  <link rel="stylesheet" href="/static/vendor/bootstrap.min.css">
+  <link rel="stylesheet" href="/static/css/app.css">
+</head>
+<body class="d-flex flex-column min-vh-100 bg-body-tertiary">
+
+{% if current_user %}
+<nav class="navbar navbar-expand-lg navbar-dark bg-brand">
+  <div class="container">
+    <a class="navbar-brand fw-semibold" href="/">
+      <span class="brand-mark">书</span>{{ app_name }}
+    </a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse"
+            data-bs-target="#mainNav" aria-label="切换导航">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="mainNav">
+      <ul class="navbar-nav me-auto">
+        {% set path = request.url.path %}
+        <li class="nav-item">
+          <a class="nav-link {{ 'active' if path.startswith('/books') }}" href="/books">图书检索</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link {{ 'active' if path == '/search' }}" href="/search">智能找书</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link {{ 'active' if path == '/authors' }}" href="/authors">作者</a>
+        </li>
+        {% if not current_user.is_admin %}
+        <li class="nav-item">
+          <a class="nav-link {{ 'active' if path == '/my' }}" href="/my">我的借阅</a>
+        </li>
+        {% endif %}
+        {% if current_user.is_admin %}
+        <li class="nav-item dropdown">
+          <a class="nav-link dropdown-toggle {{ 'active' if path.startswith('/admin') }}"
+             href="#" role="button" data-bs-toggle="dropdown">后台管理</a>
+          <ul class="dropdown-menu">
+            <li><a class="dropdown-item" href="/admin">统计看板</a></li>
+            <li><a class="dropdown-item" href="/admin/borrows">借阅管理</a></li>
+            <li><a class="dropdown-item" href="/admin/readers">读者管理</a></li>
+            <li><a class="dropdown-item" href="/admin/stats">统计报表</a></li>
+            <li><a class="dropdown-item" href="/admin/logs">操作日志</a></li>
+          </ul>
+        </li>
+        {% endif %}
+      </ul>
+      <ul class="navbar-nav align-items-lg-center">
+        <li class="nav-item">
+          <span class="navbar-text me-lg-3">
+            {{ current_user.display_name }}
+            <span class="badge text-bg-light ms-1">{{ current_user.role_label }}</span>
+          </span>
+        </li>
+        <li class="nav-item"><a class="nav-link" href="/password">修改密码</a></li>
+        <li class="nav-item">
+          <form method="post" action="/logout" class="d-inline">
+            <button class="btn btn-sm btn-outline-light ms-lg-2">退出</button>
+          </form>
+        </li>
+      </ul>
+    </div>
+  </div>
+</nav>
+{% endif %}
+
+<main class="container py-4 flex-grow-1">
+  {% for f in flashes %}
+  <div class="alert alert-{{ f.category }} alert-dismissible fade show shadow-sm" role="alert">
+    {{ f.message }}
+    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="关闭"></button>
+  </div>
+  {% endfor %}
+  {% block content %}{% endblock %}
+</main>
+
+<footer class="text-center text-body-secondary py-3 small border-top bg-white">
+  {{ app_name }} v{{ app_version }} · SeekDB 1.4.0 · 山东大学《数智系统综合应用》实验
+</footer>
+
+<script src="/static/vendor/bootstrap.bundle.min.js"></script>
+</body>
+</html>

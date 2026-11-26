@@ -1,0 +1,43 @@
+"""首页：按角色分流。"""
+
+from fastapi import APIRouter, Request
+from fastapi.responses import RedirectResponse
+
+from ..deps import get_current_user
+from ..services import book_service, borrow_service, stats_service
+from ..templating import render
+
+router = APIRouter()
+
+
+@router.get("/")
+def index(request: Request):
+    user = get_current_user(request)
+    if user is None:
+        return RedirectResponse("/login", status_code=303)
+    if user.is_admin:
+        return RedirectResponse("/admin", status_code=303)
+
+    profile = borrow_service.reader_profile(user.reader_id) if user.reader_id else None
+    return render(
+        request,
+        "index.html",
+        profile=profile,
+        hot_books=book_service.hot_books(6),
+        active_borrows=[
+            b for b in borrow_service.my_borrows(user.reader_id) if b["active_flag"] == 1
+        ][:5] if user.reader_id else [],
+    )
+
+
+@router.get("/healthz")
+def healthz():
+    from .. import db
+
+    ok = db.ping()
+    return {"ok": ok, "database": "up" if ok else "down"}
+
+
+@router.get("/about")
+def about(request: Request):
+    return render(request, "about.html", stats=stats_service.dashboard())

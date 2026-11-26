@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}操作日志 · {{ app_name }}{% endblock %}
+
+{% block content %}
+<h1 class="h4 mb-3">操作日志</h1>
+<p class="text-body-secondary small">
+  关键业务操作与业务数据同事务写入 <code>operation_log</code>：业务回滚则日志一并回滚。
+</p>
+<div class="card shadow-sm">
+  <div class="card-body p-0">
+    <div class="table-responsive" style="max-height: 70vh; overflow-y: auto;">
+      <table class="table table-sm table-hover align-middle mb-0 table-sticky">
+        <thead class="table-light">
+          <tr><th style="width:150px;">时间</th><th style="width:150px;">操作</th>
+              <th style="width:140px;">账号</th><th style="width:180px;">对象</th><th>详情</th><th style="width:120px;">IP</th></tr>
+        </thead>
+        <tbody>
+          {% for l in rows %}
+          <tr>
+            <td class="small text-nowrap">{{ l.created_at }}</td>
+            <td><span class="badge text-bg-light text-body">{{ l.action }}</span></td>
+            <td class="small">{{ l.real_name or l.username or '—' }}</td>
+            <td class="small text-body-secondary">{{ l.target_type or '—' }} {{ ('#' ~ l.target_id) if l.target_id }}</td>
+            <td class="small text-body-secondary">{{ l.detail or '' }}</td>
+            <td class="small text-body-secondary">{{ l.ip or '—' }}</td>
+          </tr>
+          {% else %}
+          <tr><td colspan="6" class="text-center text-body-secondary py-4">暂无日志</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

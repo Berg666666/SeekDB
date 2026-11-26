@@ -1,0 +1,172 @@
+{% extends "base.html" %}
+{% block title %}统计看板 · {{ app_name }}{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-end mb-3 gap-2">
+  <div>
+    <h1 class="h4 mb-1">统计看板</h1>
+    <p class="text-body-secondary small mb-0">
+      数据实时来自 library 库的基表与视图（`v_overdue`、`v_borrow_summary`）
+    </p>
+  </div>
+  <div class="d-flex gap-2">
+    <a class="btn btn-sm btn-outline-primary" href="/admin/borrows">借阅管理</a>
+    <a class="btn btn-sm btn-outline-primary" href="/admin/stats">完整报表</a>
+  </div>
+</div>
+
+<div class="row g-3 mb-4">
+  {% for item in [
+    ('图书品种', stats.title_on_shelf, '在架 / 共 ' ~ stats.title_total ~ ' 种'),
+    ('馆藏册数', stats.copy_total, '可借 ' ~ stats.copy_available ~ ' 册'),
+    ('读者', stats.reader_total, '当前在借 ' ~ stats.borrow_active ~ ' 册'),
+    ('逾期未还', stats.overdue_count, '累计借阅 ' ~ stats.borrow_total ~ ' 笔'),
+    ('未缴罚款', stats.unpaid_fine|money, '需到馆缴纳'),
+    ('语义向量', stats.embedding_count, '覆盖图书数'),
+  ] %}
+  <div class="col-6 col-lg-2">
+    <div class="card stat-card shadow-sm h-100">
+      <div class="card-body">
+        <div class="stat-value {{ 'text-danger' if item[0] == '逾期未还' and stats.overdue_count }}">{{ item[1] }}</div>
+        <div class="stat-label">{{ item[0] }}</div>
+        <div class="text-muted-small mt-1">{{ item[2] }}</div>
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+
+<div class="row g-3">
+  <div class="col-lg-7">
+    <div class="card shadow-sm h-100">
+      <div class="card-header bg-white fw-semibold">热门图书 Top {{ top_books|length }}</div>
+      <div class="card-body p-0">
+        <div class="table-responsive">
+          <table class="table table-sm table-hover align-middle mb-0">
+            <thead class="table-light">
+              <tr><th style="width:48px;">#</th><th>书名</th><th>类别</th>
+                  <th class="text-end">借阅</th><th class="text-end">可借</th></tr>
+            </thead>
+            <tbody>
+              {% for b in top_books %}
+              <tr>
+                <td class="text-body-secondary">{{ loop.index }}</td>
+                <td><a href="/books/{{ b.book_id }}" class="text-decoration-none">{{ b.title }}</a></td>
+                <td class="text-body-secondary small">{{ b.category }}</td>
+                <td class="text-end">{{ b.borrow_count }}</td>
+                <td class="text-end">{{ b.available_copies }}</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-5">
+    <div class="card shadow-sm h-100">
+      <div class="card-header bg-white fw-semibold">分类统计</div>
+      <div class="card-body p-0">
+        <div class="table-responsive">
+          <table class="table table-sm align-middle mb-0">
+            <thead class="table-light">
+              <tr><th>类别</th><th class="text-end">品种</th><th class="text-end">总册</th><th class="text-end">借阅</th></tr>
+            </thead>
+            <tbody>
+              {% for c in categories %}
+              <tr>
+                <td>{{ c.category }}</td>
+                <td class="text-end">{{ c.title_count }}</td>
+                <td class="text-end">{{ c.copy_count }}</td>
+                <td class="text-end">{{ c.borrow_count }}</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-5">
+    <div class="card shadow-sm h-100">
+      <div class="card-header bg-white fw-semibold">近 6 个月借阅趋势</div>
+      <div class="card-body">
+        {% set peak = (trend | map(attribute='borrow_count') | max) if trend else 1 %}
+        {% for t in trend %}
+        <div class="mb-2">
+          <div class="d-flex justify-content-between text-muted-small">
+            <span>{{ t.ym }}</span><span>{{ t.borrow_count }} 笔</span>
+          </div>
+          <div class="progress" style="height:8px;">
+            <div class="progress-bar bg-brand" style="width: {{ (t.borrow_count / peak * 100)|round|int }}%"></div>
+          </div>
+        </div>
+        {% else %}
+        <p class="text-body-secondary mb-0">暂无数据</p>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-7">
+    <div class="card shadow-sm h-100">
+      <div class="card-header bg-white fw-semibold">逾期未还（Top {{ overdue|length }}）</div>
+      <div class="card-body p-0">
+        <div class="table-responsive">
+          <table class="table table-sm align-middle mb-0">
+            <thead class="table-light">
+              <tr><th>读者</th><th>书名</th><th>应还</th><th class="text-end">逾期</th><th class="text-end">预计罚款</th></tr>
+            </thead>
+            <tbody>
+              {% for o in overdue %}
+              <tr>
+                <td class="small">{{ o.reader_name }}<div class="text-muted-small">{{ o.reader_no }}</div></td>
+                <td class="small">{{ o.book_title }}</td>
+                <td class="small">{{ o.due_date|date }}</td>
+                <td class="text-end"><span class="badge text-bg-danger">{{ o.overdue_days }} 天</span></td>
+                <td class="text-end small">{{ o.estimated_fine|money }}</td>
+              </tr>
+              {% else %}
+              <tr><td colspan="5" class="text-center text-body-secondary py-4">当前没有逾期记录</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-12">
+    <div class="card shadow-sm">
+      <div class="card-header bg-white d-flex justify-content-between">
+        <span class="fw-semibold">最近操作日志</span>
+        <a class="small text-decoration-none" href="/admin/logs">查看全部</a>
+      </div>
+      <div class="card-body p-0">
+        <div class="table-responsive">
+          <table class="table table-sm align-middle mb-0">
+            <thead class="table-light">
+              <tr><th>时间</th><th>操作</th><th>账号</th><th>对象</th><th>详情</th></tr>
+            </thead>
+            <tbody>
+              {% for l in logs %}
+              <tr>
+                <td class="small text-nowrap">{{ l.created_at }}</td>
+                <td><span class="badge text-bg-light text-body">{{ l.action }}</span></td>
+                <td class="small">{{ l.real_name or l.username or '—' }}</td>
+                <td class="small text-body-secondary">{{ l.target_type }} #{{ l.target_id }}</td>
+                <td class="small text-body-secondary text-truncate" style="max-width:320px;">{{ l.detail or '' }}</td>
+              </tr>
+              {% else %}
+              <tr><td colspan="5" class="text-center text-body-secondary py-4">暂无日志</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

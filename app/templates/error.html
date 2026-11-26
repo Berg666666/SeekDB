@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}{{ code }} · {{ app_name }}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-8 col-lg-6">
+    <div class="card shadow-sm">
+      <div class="card-body p-4 text-center">
+        <div class="display-4 fw-semibold text-brand mb-2">{{ code }}</div>
+        <p class="lead mb-3">{{ message }}</p>
+        {% if hint %}
+        <div class="text-start">
+          <div class="text-muted-small mb-1">详细信息</div>
+          <pre class="sql-hint">{{ hint }}</pre>
+        </div>
+        {% endif %}
+      </div>
+      <div class="card-footer bg-white text-center">
+        <a class="btn btn-outline-secondary btn-sm" href="javascript:history.back()">返回上一页</a>
+        <a class="btn btn-primary btn-sm" href="/">回到首页</a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

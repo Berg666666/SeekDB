@@ -2,7 +2,10 @@
 
 数据库系统课程「数智系统综合应用」实验工程。题目一：**基于 SeekDB 的智能图书馆管理系统**。
 
-当前进度：**阶段一（实验 0）与阶段二（实验 3 中文语义查询）已完成并实跑通过**。
+当前进度：**阶段一（实验 0）、阶段二（实验 3）、阶段三 M1（数据库设计与实现）、
+阶段三 M2（Web 应用骨架）已完成并实跑通过**。
+
+Web 应用：`http://127.0.0.1:8000`，管理员 `admin/admin123`，读者 `reader01~26/reader123`。
 
 ---
 
@@ -35,7 +38,19 @@ powershell -ExecutionPolicy Bypass -File scripts\start_db.ps1
 .venv\Scripts\python.exe labs\lab3_02_search.py
 .venv\Scripts\python.exe labs\lab3_03_compare.py
 
-# 5. 停止数据库
+# 5. 建库：建表 + 索引 + 测试数据 + 视图
+.venv\Scripts\python.exe scripts\init_db.py
+
+# 6. 生成 100 本图书的语义向量（首次约 20 秒，之后只增量更新）
+.venv\Scripts\python.exe scripts\sync_embeddings.py
+
+# 7. 跑演示查询（多表 JOIN / 聚合统计 / 索引验证 / 语义检索）
+.venv\Scripts\python.exe scripts\run_queries.py
+
+# 8. 启动 Web 应用，浏览器打开 http://127.0.0.1:8000
+powershell -ExecutionPolicy Bypass -File scripts\run_app.ps1
+
+# 9. 停止数据库
 powershell -ExecutionPolicy Bypass -File scripts\stop_db.ps1
 ```
 
@@ -46,10 +61,31 @@ powershell -ExecutionPolicy Bypass -File scripts\stop_db.ps1
 
 ```
 SeekDB/
+├─ app/                                 Web 应用（FastAPI + Jinja2）
+│  ├─ main.py                           入口：中间件、路由注册、统一异常处理
+│  ├─ config.py                         配置（全部可用环境变量覆盖）
+│  ├─ db.py                             连接池 + 事务上下文 + 查询辅助
+│  ├─ security.py                       bcrypt 口令、会话、flash 提示
+│  ├─ deps.py                           current_user / require_admin / require_reader
+│  ├─ errors.py                         BusinessError / AuthRequired
+│  ├─ templating.py                     模板环境与统一 render()
+│  ├─ routers/                          home / auth / books / search / borrow / admin
+│  ├─ services/                         全部 SQL 与事务逻辑
+│  │  ├─ book_service.py                图书查询与分页
+│  │  ├─ borrow_service.py              借 / 还 / 续借 / 遗失 / 罚款（核心事务）
+│  │  ├─ search_service.py              语义检索与相似推荐
+│  │  ├─ stats_service.py               统计报表
+│  │  ├─ embedding_service.py           向量构造、编码、增量同步
+│  │  └─ log_service.py                 审计日志
+│  ├─ templates/                        13 个页面模板
+│  └─ static/                           Bootstrap 5.3（本地）+ app.css
+├─ assets/book_library/                图书素材库（100 本、9 类、100 张封面）
 ├─ docs/
 │  ├─ 01-设计方案.md                    综合应用总体设计（题目一 智能图书馆）
 │  ├─ 实验0-环境配置与向量入门.md        阶段一实验步骤与实测结果
-│  └─ 实验3-中文语义查询.md              阶段二实验步骤与实测结果
+│  ├─ 实验3-中文语义查询.md              阶段二实验步骤与实测结果
+│  ├─ 阶段三-数据库实现.md               数据库设计、索引、事务、方言限制
+│  └─ 阶段三-应用层实现.md               应用架构、权限、事务、智能检索
 ├─ labs/
 │  ├─ lab0_common.py                   连接、格式化输出、异常兜底
 │  ├─ embedding.py                     bge-small-zh-v1.5 封装（含 L2 归一化）
@@ -60,14 +96,32 @@ SeekDB/
 │  ├─ lab3_01_index.py                 语料入库 + 向量索引构建
 │  ├─ lab3_02_search.py                语义相似度 / Top-K / 阈值 / 结构化过滤
 │  └─ lab3_03_compare.py               关键词 vs 语义 vs 混合 + Recall/MRR 评估
+├─ sql/
+│  ├─ 01_schema.sql                    10 张表 + 约束
+│  ├─ 02_index.sql                     普通索引 + 全文索引
+│  ├─ 03_seed.sql                      测试数据（由 gen_seed.py 生成）
+│  ├─ 04_queries.sql                   演示查询（A 纯 SQL / B 向量）
+│  └─ 05_views.sql                     4 个视图 + 安全机制说明
 ├─ scripts/
-│  ├─ start_db.ps1                     启动 seekdb 并保活 WSL
-│  ├─ stop_db.ps1                      停止 seekdb
-│  └─ status_db.ps1                    查看状态
-├─ sql/                                综合应用建表脚本（待补）
+│  ├─ start_db.ps1 / stop_db.ps1 / status_db.ps1   seekdb 启停与保活
+│  ├─ run_app.ps1                      启动 Web 应用（uvicorn）
+│  ├─ gen_seed.py                      从素材库生成 03_seed.sql（含自校验）
+│  ├─ init_db.py                       依次执行 SQL 并做一致性检查
+│  ├─ sync_embeddings.py               增量同步语义向量
+│  └─ run_queries.py                   执行演示查询并格式化输出
 ├─ requirements.txt
 └─ .env.example
 ```
+
+## 演示账号
+
+| 账号 | 密码 | 角色 | 说明 |
+|---|---|---|---|
+| `admin` | `admin123` | 管理员 | 统计看板、借阅管理、读者管理、操作日志 |
+| `reader01` … `reader22` | `reader123` | 读者 | 正常账号 |
+| `reader23` | `reader123` | 读者 | 读者证已冻结：可登录，借书被拒 |
+| `reader24` | `reader123` | 读者 | 账号已禁用：无法登录 |
+| `reader25` / `reader26` | `reader123` | 读者 | 证件已过期：可登录，借书被拒 |
 
 ## 配置
 
@@ -87,9 +141,16 @@ SEEKDB_PASSWORD=
 - 数据目录在 WSL 的 `/var/lib/seekdb/store`，**不要**把数据库文件放到 `/mnt/c` 或
   `/mnt/f`（9P 协议，锁与 fsync 语义不完整）。
 - 语义检索必须用中文模型；英文 `all-MiniLM-L6-v2` 对中文查询效果很差。
+- **seekdb 1.4.0 方言限制**（详见阶段三文档第 5 节）：
+  - `ENUM` 列建索引后字符串等值查询报 `1210 Invalid argument` → 已改用 `VARCHAR + CHECK`；
+  - `ALTER TABLE ADD VECTOR INDEX` 不支持 → 向量索引内联建表。
+- 种子数据的基准日期固定为 **2026-11-26**（`gen_seed.py` 内部使用），
+  但**查询与视图一律用 `CURDATE()`**，两者用途不同，不能混用。
 
 ## 文档
 
 - [实验 0 实验步骤与实测结果](docs/实验0-环境配置与向量入门.md)
 - [实验 3 实验步骤与实测结果](docs/实验3-中文语义查询.md)
+- [阶段三 数据库设计与实现](docs/阶段三-数据库实现.md)
+- [阶段三 应用层实现](docs/阶段三-应用层实现.md)
 - [综合应用总体设计方案](docs/01-设计方案.md)

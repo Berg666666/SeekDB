@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+{% block title %}智能找书 · {{ app_name }}{% endblock %}
+
+{% block content %}
+<div class="mb-3">
+  <h1 class="h4 mb-1">智能找书（中文语义检索）</h1>
+  <p class="text-body-secondary small mb-0">
+    不需要记住书名或关键词，用一句自然语言描述你想看的内容即可。
+    查询会经 bge-small-zh-v1.5 编码为 512 维向量，在
+    <code>book_embedding</code> 的 HNSW 余弦索引上做近似检索，
+    只返回状态为 <code>ON_SHELF</code> 的图书。
+  </p>
+</div>
+
+<form class="card shadow-sm mb-4" method="get" action="/search">
+  <div class="card-body">
+    <div class="row g-2 align-items-end">
+      <div class="col-12 col-lg-8">
+        <label class="form-label small mb-1">用一句话描述你想找的书</label>
+        <input class="form-control form-control-lg" name="q" value="{{ q }}"
+               placeholder="例如：讲人工智能如何影响人类社会的书">
+      </div>
+      <div class="col-8 col-lg-2">
+        <label class="form-label small mb-1">限定类别</label>
+        <select class="form-select" name="cat">
+          <option value="0">全部类别</option>
+          {% for c in categories %}
+          <option value="{{ c.category_id }}" {{ 'selected' if c.category_id == cat }}>{{ c.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-4 col-lg-2 d-grid">
+        <button class="btn btn-primary btn-lg">搜索</button>
+      </div>
+    </div>
+  </div>
+</form>
+
+{% if result.query %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+  <div class="text-body-secondary small">
+    查询：<span class="text-body fw-semibold">{{ result.query }}</span>
+    · 命中 {{ result.books|length }} 条
+    {% if result.dropped %}
+    · 已过滤 {{ result.dropped }} 条相似度低于 {{ '%.2f'|format(result.threshold) }} 的结果
+    {% endif %}
+  </div>
+</div>
+
+{% if result.books %}
+<div class="list-group shadow-sm">
+  {% for b in result.books %}
+  <div class="list-group-item">
+    <div class="d-flex gap-3">
+      {% if b.cover_path %}
+      <a href="/books/{{ b.book_id }}">
+        <img class="cover-thumb-sm" src="{{ b.cover_path|cover_url }}" alt="{{ b.title }} 封面">
+      </a>
+      {% endif %}
+      <div class="flex-grow-1 min-width-0">
+        <div class="d-flex justify-content-between align-items-start gap-2">
+          <div>
+            <a href="/books/{{ b.book_id }}" class="text-decoration-none fw-semibold">
+              {{ b.title }}
+            </a>
+            <span class="text-muted-small ms-2">{{ b.authors or '佚名' }}</span>
+          </div>
+          <div class="text-end">
+            <span class="badge text-bg-info">相似度 {{ '%.3f'|format(b.score) }}</span>
+          </div>
+        </div>
+        <div class="text-muted-small mt-1">
+          {{ b.category }} · {{ b.publisher }} · {{ b.publish_year }}
+          {% if b.available_copies > 0 %}
+          · <span class="text-success">可借 {{ b.available_copies }} 册</span>
+          {% else %}
+          · <span class="text-secondary">已借完</span>
+          {% endif %}
+        </div>
+        <div class="mt-2">
+          <div class="score-bar" style="--score: {{ (b.score * 100)|round|int }}%"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% else %}
+<div class="alert alert-secondary">
+  没有找到相似度达到 {{ '%.2f'|format(result.threshold) }} 的图书。
+  可以换一种说法，或降低阈值（环境变量 <code>SEMANTIC_THRESHOLD</code>）。
+</div>
+{% endif %}
+
+{% else %}
+<div class="card shadow-sm">
+  <div class="card-header bg-white fw-semibold">试试这些查询</div>
+  <div class="card-body d-flex flex-wrap gap-2">
+    {% for s in [
+      '想看点人类文明被外星文明入侵后如何抗争的科幻小说',
+      '关于中国近现代普通人命运的长篇小说',
+      '讲人工智能会不会取代人类工作的书',
+      '解释人为什么会盲从群体的社会心理学著作',
+      '介绍宇宙起源和时间本质的科普读物',
+      '从数学角度看世界之美的书'
+    ] %}
+    <a class="btn btn-sm btn-outline-primary" href="/search?q={{ s|urlencode }}">{{ s }}</a>
+    {% endfor %}
+  </div>
+</div>
+{% endif %}
+{% endblock %}

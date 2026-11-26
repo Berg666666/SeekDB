@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+{% block title %}借阅管理 · {{ app_name }}{% endblock %}
+
+{% block content %}
+<h1 class="h4 mb-3">借阅管理</h1>
+
+<form class="card shadow-sm mb-3" method="get" action="/admin/borrows">
+  <div class="card-body">
+    <div class="row g-2 align-items-end">
+      <div class="col-12 col-lg-4">
+        <label class="form-label small mb-1">关键字</label>
+        <input class="form-control" name="kw" value="{{ kw }}" placeholder="书名 / 读者证号 / 读者姓名">
+      </div>
+      <div class="col-8 col-lg-3">
+        <label class="form-label small mb-1">状态</label>
+        <select class="form-select" name="status">
+          <option value="">全部</option>
+          <option value="ACTIVE" {{ 'selected' if status == 'ACTIVE' }}>在借</option>
+          <option value="OVERDUE" {{ 'selected' if status == 'OVERDUE' }}>逾期未还</option>
+          <option value="RETURNED" {{ 'selected' if status == 'RETURNED' }}>已归还</option>
+          <option value="LOST" {{ 'selected' if status == 'LOST' }}>遗失</option>
+        </select>
+      </div>
+      <div class="col-4 col-lg-2 d-grid">
+        <button class="btn btn-primary">筛选</button>
+      </div>
+      <div class="col-4 col-lg-2 d-grid">
+        <a class="btn btn-outline-secondary" href="/admin/borrows">重置</a>
+      </div>
+    </div>
+  </div>
+</form>
+
+<div class="card shadow-sm">
+  <div class="card-header bg-white d-flex justify-content-between">
+    <span class="fw-semibold">借阅记录</span>
+    <span class="text-muted-small">{{ rows|length }} 条（最多显示 100 条）</span>
+  </div>
+  <div class="card-body p-0">
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <thead class="table-light">
+          <tr>
+            <th>#</th><th>读者</th><th>书名</th><th>借出</th><th>应还</th>
+            <th>状态</th><th>罚款</th><th class="text-end">操作</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for r in rows %}
+          <tr>
+            <td class="text-body-secondary small">{{ r.borrow_id }}</td>
+            <td class="small">
+              {{ r.reader_name }}
+              <div class="text-muted-small">{{ r.reader_no }}</div>
+            </td>
+            <td class="small">
+              <a href="/books/{{ r.book_id }}" class="text-decoration-none">{{ r.book_title }}</a>
+              <div class="text-muted-small">{{ r.category }}</div>
+            </td>
+            <td class="small">{{ r.borrow_date|date }}</td>
+            <td class="small">
+              {{ r.due_date|date }}
+              {% if r.overdue_days > 0 %}
+              <span class="badge text-bg-danger">逾期 {{ r.overdue_days }} 天</span>
+              {% endif %}
+            </td>
+            <td>
+              {% if r.status == 'BORROWED' %}<span class="badge text-bg-primary">在借</span>
+              {% elif r.status == 'RETURNED' %}<span class="badge text-bg-secondary">已归还</span>
+              {% else %}<span class="badge text-bg-warning">遗失</span>{% endif %}
+            </td>
+            <td class="small">
+              {% if r.fine_amount %}
+              {{ r.fine_amount|money }}
+              {% if r.fine_status == 'UNPAID' %}
+              <span class="badge text-bg-danger">未缴</span>
+              {% else %}<span class="badge text-bg-success">已缴</span>{% endif %}
+              {% else %}—{% endif %}
+            </td>
+            <td class="text-end text-nowrap">
+              {% if r.active_flag == 1 %}
+              <form method="post" action="/borrow/{{ r.borrow_id }}/renew" class="d-inline">
+                <button class="btn btn-sm btn-outline-secondary">续借</button>
+              </form>
+              <form method="post" action="/borrow/{{ r.borrow_id }}/return" class="d-inline">
+                <button class="btn btn-sm btn-primary">还书</button>
+              </form>
+              <form method="post" action="/borrow/{{ r.borrow_id }}/lost" class="d-inline"
+                    onsubmit="return confirm('确认将该借阅登记为遗失？该册将从馆藏中注销并按书价 2 倍计罚。');">
+                <button class="btn btn-sm btn-outline-danger">遗失</button>
+              </form>
+              {% elif r.fine_status == 'UNPAID' %}
+              <form method="post" action="/borrow/{{ r.borrow_id }}/pay-fines" class="d-inline">
+                <button class="btn btn-sm btn-success">结清罚款</button>
+              </form>
+              {% else %}—{% endif %}
+            </td>
+          </tr>
+          {% else %}
+          <tr><td colspan="8" class="text-center text-body-secondary py-4">没有符合条件的记录</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}
