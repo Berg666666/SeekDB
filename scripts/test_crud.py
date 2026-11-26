@@ -11,6 +11,7 @@ import os
 import re
 import sys
 import time
+import time
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
@@ -66,6 +67,13 @@ def flashes(html):
         if text:
             out.append(text)
     return out
+
+
+def act(client, post_url, data, flash_url):
+    """先清空提示 → 提交 → 读取本次产生的提示，避免读到上一次的残留。"""
+    client.get(flash_url)
+    client.post(post_url, data=data, follow_redirects=False)
+    return " ".join(flashes(client.get(flash_url).text))
 
 
 def score_of(query, book_id):
@@ -260,6 +268,146 @@ def main():
               f"→ {author_names(order_id)}")
         with db.transaction() as cur:
             cur.execute("DELETE FROM book WHERE book_id = %s", (order_id,))
+
+        check.section("库存调整（独立入口，不动书目字段）")
+        stock_payload = dict(base, isbn="9787000000133", title=PREFIX + "库存书",
+                             new_authors="", author_ids=str(au_id), total_copies="4",
+                             description="库存调整验证用的图书简介，需要足够长以通过校验。")
+        c.post("/admin/books/new", data=stock_payload, follow_redirects=False)
+        stock_book = db.query_one("SELECT book_id FROM book WHERE isbn = '9787000000133'")
+        stock_id = stock_book["book_id"]
+        # 记下简介，用于确认库存调整不会动书目字段
+        desc_before = db.query_value(
+            "SELECT description FROM book WHERE book_id = %s", (stock_id,))
+        check("初始馆藏 4 册", db_snapshot_book(stock_id)["total_copies"] == 4)
+
+        msg = act(c, f"/admin/books/{stock_id}/stock",
+                  {"delta": "5", "reason": "PURCHASE"}, f"/admin/books/{stock_id}/edit")
+        snap = db_snapshot_book(stock_id)
+        check("入库 +5 册", (snap["total_copies"], snap["available_copies"]) == (9, 9),
+              f"→ {dict(snap)}")
+        check("提示写明变动与结果", "库存 +5 册" in msg and "馆藏 9 册" in msg,
+              f"→ {msg[:56]}")
+
+        msg = act(c, f"/admin/books/{stock_id}/stock",
+                  {"delta": "-2", "reason": "DAMAGED"}, f"/admin/books/{stock_id}/edit")
+        snap = db_snapshot_book(stock_id)
+        check("出库 −2 册", (snap["total_copies"], snap["available_copies"]) == (7, 7),
+              f"→ {dict(snap)}")
+        check("库存调整不改动简介",
+              db.query_value("SELECT description FROM book WHERE book_id = %s",
+                             (stock_id,)) == desc_before)
+        check("库存调整不需要提交作者（独立于编辑表单）",
+              db.query_value("SELECT COUNT(*) FROM book_author WHERE book_id = %s",
+                             (stock_id,)) == 1)
+
+        # 边界
+        for label, data, expect in [
+            ("数量为 0", {"delta": "0", "reason": "PURCHASE"}, "不能为 0"),
+            ("数量非整数", {"delta": "abc", "reason": "PURCHASE"}, "必须是整数"),
+            ("原因缺失", {"delta": "1", "reason": ""}, "请选择调整原因"),
+            ("原因非法", {"delta": "1", "reason": "HACK"}, "请选择调整原因"),
+            ("单次超量", {"delta": "2000", "reason": "PURCHASE"}, "不能超过 999"),
+        ]:
+            msg = act(c, f"/admin/books/{stock_id}/stock", data,
+                      f"/admin/books/{stock_id}/edit")
+            check(label, expect in msg, f"→ {msg[:56]}")
+
+        # 造 2 册在借：库存 7 → 在架 5、在借 2
+        stock_readers = db.query_all(
+            "SELECT reader_id FROM reader WHERE status = 'NORMAL' "
+            "AND expire_date >= CURDATE() ORDER BY reader_id LIMIT 2")
+        with db.transaction() as cur:
+            for r in stock_readers:
+                cur.execute(
+                    "INSERT INTO borrow_record (reader_id, book_id, borrow_date, "
+                    "due_date, status, active_flag) VALUES (%s, %s, CURDATE(), "
+                    "DATE_ADD(CURDATE(), INTERVAL 30 DAY), 'BORROWED', 1)",
+                    (r["reader_id"], stock_id))
+            cur.execute("UPDATE book SET available_copies = available_copies - 2 "
+                        "WHERE book_id = %s", (stock_id,))
+        snap = db_snapshot_book(stock_id)
+        check("造 2 册在借后：馆藏 7 / 在架 5",
+              (snap["total_copies"], snap["available_copies"]) == (7, 5), f"→ {dict(snap)}")
+
+        msg = act(c, f"/admin/books/{stock_id}/stock",
+                  {"delta": "-6", "reason": "LOST"}, f"/admin/books/{stock_id}/edit")
+        check("减少超过在架册数被拒",
+              "有 2 册在借" in msg and "最多只能减少 5 册" in msg, f"→ {msg[:60]}")
+        check("被拒后库存未变", db_snapshot_book(stock_id)["total_copies"] == 7)
+
+        msg = act(c, f"/admin/books/{stock_id}/stock",
+                  {"delta": "-5", "reason": "DAMAGED"}, f"/admin/books/{stock_id}/edit")
+        snap = db_snapshot_book(stock_id)
+        check("减到只剩在借部分可行",
+              (snap["total_copies"], snap["available_copies"]) == (2, 0),
+              f"→ {dict(snap)}")
+        msg = act(c, f"/admin/books/{stock_id}/stock",
+                  {"delta": "-1", "reason": "LOST"}, f"/admin/books/{stock_id}/edit")
+        check("再减会低于在借数被拒", "有 2 册在借" in msg, f"→ {msg[:56]}")
+        with db.transaction() as cur:
+            cur.execute("DELETE FROM borrow_record WHERE book_id = %s", (stock_id,))
+            cur.execute("UPDATE book SET available_copies = total_copies "
+                        "WHERE book_id = %s", (stock_id,))
+
+        check.section("库存调整会写审计日志")
+        log_row = db.query_one(
+            "SELECT action, detail FROM operation_log WHERE action = 'STOCK_ADJUST' "
+            "AND target_id = %s ORDER BY log_id DESC LIMIT 1", (str(stock_id),))
+        check("日志动作正确", log_row is not None, f"→ {log_row['action'] if log_row else None}")
+        check("日志含增量与原因",
+              log_row and "delta=" in log_row["detail"] and "reason=" in log_row["detail"],
+              f"→ {log_row['detail'][:60] if log_row else ''}")
+        with db.transaction() as cur:
+            cur.execute("DELETE FROM book WHERE book_id = %s", (stock_id,))
+
+        check.section("乐观锁：只改库存不会覆盖他人对简介的修改")
+        lock_payload = dict(base, isbn="9787000000140", title=PREFIX + "锁书",
+                            new_authors="", author_ids=str(au_id), total_copies="3",
+                            description="最初简介内容。")
+        c.post("/admin/books/new", data=lock_payload, follow_redirects=False)
+        lock_id = db.query_value("SELECT book_id FROM book WHERE isbn = '9787000000140'")
+        page = c.get(f"/admin/books/{lock_id}/edit").text
+        version = re.search(r'name="expected_updated_at"\s+value="([^"]+)"',
+                            page).group(1)
+        check("编辑页带版本戳", bool(version), f"→ {version}")
+
+        # B 先改简介并保存（不带版本戳，视为直接提交）
+        time.sleep(1.1)   # updated_at 列精度为秒，留出变化窗口
+        c.post(f"/admin/books/{lock_id}/edit",
+               data=dict(lock_payload, description="B 改过的新简介，内容更完整。",
+                         expected_updated_at=""), follow_redirects=False)
+        check("B 的简介已生效",
+              "B 改过" in db.query_value(
+                  "SELECT description FROM book WHERE book_id = %s", (lock_id,)))
+
+        # A 用旧版本戳提交（只想改库存）
+        msg = act(c, f"/admin/books/{lock_id}/edit",
+                  dict(lock_payload, total_copies="5", expected_updated_at=version),
+                  f"/admin/books/{lock_id}/edit")
+        check("检测到冲突并拒绝", "已被修改" in msg and "刷新" in msg, f"→ {msg[:60]}")
+        check("B 的简介未被覆盖",
+              "B 改过" in db.query_value(
+                  "SELECT description FROM book WHERE book_id = %s", (lock_id,)))
+        check("A 的库存改动未生效",
+              db_snapshot_book(lock_id)["total_copies"] == 3,
+              f"→ {db_snapshot_book(lock_id)['total_copies']}")
+
+        # A 刷新后重试应成功
+        page = c.get(f"/admin/books/{lock_id}/edit").text
+        version2 = re.search(r'name="expected_updated_at"\s+value="([^"]+)"',
+                             page).group(1)
+        c.get(f"/admin/books/{lock_id}/edit")
+        c.post(f"/admin/books/{lock_id}/edit",
+               data=dict(lock_payload, total_copies="5",
+                         description="B 改过的新简介，内容更完整。",
+                         expected_updated_at=version2), follow_redirects=False)
+        check("刷新后重试成功",
+              db_snapshot_book(lock_id)["total_copies"] == 5
+              and "B 改过" in db.query_value(
+                  "SELECT description FROM book WHERE book_id = %s", (lock_id,)))
+        with db.transaction() as cur:
+            cur.execute("DELETE FROM book WHERE book_id = %s", (lock_id,))
 
         check.section("上下架过滤")
         c.post(f"/admin/books/{book_id}/status", data={"status": "OFF_SHELF"},

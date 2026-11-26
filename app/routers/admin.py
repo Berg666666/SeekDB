@@ -270,6 +270,7 @@ def book_new(request: Request, user: CurrentUser = Depends(require_admin)):
         authors=book_service.list_author_options(),
         categories=book_service.list_category_options(),
         status_labels=book_service.STATUS_LABEL,
+        stock_reasons=book_service.STOCK_REASON_LABEL,
     )
 
 
@@ -287,6 +288,7 @@ def book_edit(
         authors=book_service.list_author_options(book["author_ids"]),
         categories=book_service.list_category_options(),
         status_labels=book_service.STATUS_LABEL,
+        stock_reasons=book_service.STOCK_REASON_LABEL,
     )
 
 
@@ -334,6 +336,27 @@ async def book_status(
         "success",
     )
     return RedirectResponse(_back(request, "/admin/books"), status_code=303)
+
+
+@router.post("/books/{book_id}/stock")
+async def book_stock(
+    request: Request, book_id: int, user: CurrentUser = Depends(require_admin)
+):
+    """库存增减。只动册数，不碰书目字段，因此不需要提交整个编辑表单。"""
+    form = await request.form()
+    result = book_service.adjust_stock(
+        book_id, form.get("delta"), (form.get("reason") or "").strip(),
+        user.user_id, _ip(request),
+    )
+    sign = "+" if result["delta"] > 0 else "−"
+    flash(
+        request,
+        f"《{result['title']}》库存 {sign}{abs(result['delta'])} 册"
+        f"（{result['reason_label']}）："
+        f"馆藏 {result['total_copies']} 册，可借 {result['available_copies']} 册",
+        "success",
+    )
+    return RedirectResponse(f"/admin/books/{book_id}/edit", status_code=303)
 
 
 @router.post("/books/{book_id}/delete")

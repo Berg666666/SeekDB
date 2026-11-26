@@ -30,6 +30,11 @@
 
 <form method="post"
       action="{{ '/admin/books/new' if not book else '/admin/books/' ~ book.book_id ~ '/edit' }}">
+  {% if book %}
+  {# 乐观锁：带上打开页面时的版本，若他处已修改则拒绝覆盖 #}
+  <input type="hidden" name="expected_updated_at"
+         value="{{ book.updated_at.strftime('%Y-%m-%d %H:%M:%S') }}">
+  {% endif %}
   <div class="row g-3">
     <div class="col-lg-8">
       <div class="card shadow-sm">
@@ -146,6 +151,48 @@
           </div>        </div>
       </div>
 
+      {% if book %}
+      <div class="card shadow-sm mt-3">
+        <div class="card-header bg-white fw-semibold">库存调整</div>
+        <div class="card-body">
+          <p class="small text-body-secondary">
+            只改册数，不动书名/简介等字段，因此不会覆盖他人对这些字段的修改。
+          </p>
+          <div class="d-flex justify-content-between small mb-2">
+            <span class="text-body-secondary">当前馆藏</span>
+            <span class="fw-semibold">{{ book.total_copies }} 册</span>
+          </div>
+          <div class="d-flex justify-content-between small mb-3">
+            <span class="text-body-secondary">其中在借 / 在架</span>
+            <span class="fw-semibold">
+              {{ book.total_copies - book.available_copies }} / {{ book.available_copies }}
+            </span>
+          </div>
+          {# 不能嵌套 <form>（HTML 不允许，浏览器会丢弃内层）。
+             用 form="stock-form" 把这三个控件关联到主表单之外的独立表单。 #}
+          <label class="form-label small mb-1" for="delta">调整数量</label>
+          <div class="input-group input-group-sm mb-2">
+            <input class="form-control" id="delta" name="delta" type="number"
+                   step="1" value="1" required form="stock-form">
+            <span class="input-group-text">册（负数为减少）</span>
+          </div>
+          <label class="form-label small mb-1" for="reason">调整原因</label>
+          <select class="form-select form-select-sm mb-2" id="reason" name="reason"
+                  required form="stock-form">
+            {% for value, label in stock_reasons.items() %}
+            <option value="{{ value }}">{{ label }}</option>
+            {% endfor %}
+          </select>
+          <button class="btn btn-outline-primary btn-sm w-100" form="stock-form">
+            执行库存调整
+          </button>
+          <div class="form-text">
+            减少时不能低于在借册数（在借的书不能凭空消失）。
+          </div>
+        </div>
+      </div>
+      {% endif %}
+
       <div class="card shadow-sm mt-3">
         <div class="card-body d-grid gap-2">
           <button class="btn btn-primary">{{ '创建图书' if not book else '保存修改' }}</button>
@@ -155,4 +202,9 @@
     </div>
   </div>
 </form>
+
+{% if book %}
+{# 库存调整的载体表单：控件在侧栏，通过 form="stock-form" 关联到这里 #}
+<form id="stock-form" method="post" action="/admin/books/{{ book.book_id }}/stock"></form>
+{% endif %}
 {% endblock %}

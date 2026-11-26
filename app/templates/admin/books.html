@@ -93,6 +93,11 @@
             </td>
             <td class="text-end text-nowrap">
               <a class="btn btn-sm btn-outline-primary" href="/admin/books/{{ b.book_id }}/edit">编辑</a>
+              <form method="post" action="/admin/books/{{ b.book_id }}/stock" class="d-inline">
+                <input type="hidden" name="delta" value="1">
+                <input type="hidden" name="reason" value="PURCHASE">
+                <button class="btn btn-sm btn-outline-success" title="馆藏 +1 册（新购入库）">+1</button>
+              </form>
               <form method="post" action="/admin/books/{{ b.book_id }}/status" class="d-inline">
                 <input type="hidden" name="status"
                        value="{{ 'OFF_SHELF' if b.status == 'ON_SHELF' else 'ON_SHELF' }}">

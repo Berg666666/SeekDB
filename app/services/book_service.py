@@ -168,10 +168,11 @@ def hot_books(limit=8):
 # 维护：表单数据准备
 # ---------------------------------------------------------------------------
 def get_book_for_edit(book_id):
-    """编辑页需要 book 原始值 + 已选作者 id 列表。"""
+    """编辑页需要 book 原始值 + 已选作者 id 列表 + 乐观锁版本戳。"""
     book = db.query_one(
         "SELECT book_id, isbn, title, publisher, publish_year, category_id, price, "
-        "       description, total_copies, available_copies, status, cover_path "
+        "       description, total_copies, available_copies, status, cover_path, "
+        "       updated_at "
         "FROM book WHERE book_id = %s",
         (book_id,),
     )
@@ -447,23 +448,45 @@ def create_book(form, operator_id, ip=None):
 
 
 def update_book(book_id, form, operator_id, ip=None):
-    """修改图书。总册数变化时按差额同步 available_copies，保持库存不变量。"""
+    """修改图书。
+
+    两件事：
+    1. 总册数变化时按差额同步 available_copies，保持库存不变量；
+    2. **乐观锁**：表单带着打开页面时的 `updated_at`（expected_updated_at），
+       若数据库里的版本已经变了（别人在此期间改过），直接拒绝。
+
+    第 2 点修的是一个实测出来的真缺陷：这个表单是「全字段覆盖写」，
+    管理员 A 打开编辑页后，B 改了简介并保存，A 再只改库存提交，
+    会把 B 的简介**静默覆盖回旧值**（丢失更新）。加上版本校验后，
+    A 会收到「该书已被他人修改，请刷新后重试」，而不是无声地踩掉别人的修改。
+    """
     from . import log_service
 
     payload = normalize_payload(form)
     author_ids = _parse_author_ids(form)
     new_names = _parse_new_authors(form)
+    expected = _form_values(form, "expected_updated_at")
+    expected = expected[0] if expected else None
     changed = []
 
     with db.transaction() as cur:
         cur.execute(
-            "SELECT title, isbn, total_copies, available_copies, description "
+            "SELECT title, isbn, total_copies, available_copies, description, "
+            "       updated_at "
             "FROM book WHERE book_id = %s FOR UPDATE",
             (book_id,),
         )
         old = cur.fetchone()
         if not old:
             raise BusinessError("图书不存在或已被删除", status=404)
+
+        if expected:
+            current = old["updated_at"].strftime("%Y-%m-%d %H:%M:%S")
+            if current != expected.strip():
+                raise BusinessError(
+                    "该图书在他处已被修改，为避免覆盖他人改动，请刷新页面后重试",
+                    hint=f"页面版本 {expected} / 当前版本 {current}",
+                )
 
         _assert_isbn_free(cur, payload["isbn"], exclude_book_id=book_id)
         _assert_category_exists(cur, payload["category_id"])
@@ -478,6 +501,7 @@ def update_book(book_id, form, operator_id, ip=None):
         new_available = payload["total_copies"] - on_loan
         if new_available != old["available_copies"]:
             changed.append(
+                f"total {old['total_copies']}→{payload['total_copies']} "
                 f"available {old['available_copies']}→{new_available}"
             )
 
@@ -505,6 +529,100 @@ def update_book(book_id, form, operator_id, ip=None):
         "book_id": book_id,
         "title": payload["title"],
         "description_changed": payload["description"] != old["description"],
+    }
+
+
+STOCK_REASON_LABEL = {
+    "PURCHASE": "新购入库",
+    "RETURNED": "归还入库",
+    "DAMAGED": "破损注销",
+    "LOST": "盘点丢失",
+    "OTHER": "其他",
+}
+
+
+# ---------------------------------------------------------------------------
+# 库存调整（独立入口）
+# ---------------------------------------------------------------------------
+def adjust_stock(book_id, delta, reason, operator_id, ip=None):
+    """增减库存，只动 `total_copies` / `available_copies`，不碰任何书目字段。
+
+    为什么要有独立入口（实测发现的缺陷）：
+      - 原来调库存必须走完整编辑表单（12 个字段），管理员只想「加 2 册」
+        却要提交全部字段；任一书目字段校验不过（比如作者下拉没带上）
+        库存调整就一起失败，报的还是「至少需要一位作者」这种不相干的错；
+      - 完整表单是「全字段覆盖写」，只改库存会把别人刚改的简介静默覆盖（丢失更新）。
+
+    `delta` 用**增量**而不是绝对值：
+       librarian 的思维是「加 2 册」「破损 1 册」，不是「现在一共几册」。
+       用增量可以天然避免覆盖他人并发改动（不需要版本戳）。
+
+    三条边界：
+      delta > 0  入库，必须有原因（新购/归还）
+      delta < 0  出库，不能减掉正在外借的册数（available + delta >= 0）
+      结果 total 至少为 1，否则这本书就"没有馆藏"了，应改用下架/删除
+    """
+    from . import log_service
+
+    try:
+        delta = int(str(delta).strip())
+    except (TypeError, ValueError):
+        raise BusinessError("调整数量必须是整数") from None
+    if delta == 0:
+        raise BusinessError("调整数量不能为 0")
+    if abs(delta) > 999:
+        raise BusinessError("单次调整不能超过 999 册")
+    if reason not in STOCK_REASON_LABEL:
+        raise BusinessError("请选择调整原因")
+
+    with db.transaction() as cur:
+        cur.execute(
+            "SELECT title, total_copies, available_copies, status "
+            "FROM book WHERE book_id = %s FOR UPDATE",
+            (book_id,),
+        )
+        book = cur.fetchone()
+        if not book:
+            raise BusinessError("图书不存在或已被删除", status=404)
+
+        new_total = book["total_copies"] + delta
+        new_available = book["available_copies"] + delta
+
+        if new_total < 1:
+            raise BusinessError(
+                f"《{book['title']}》当前馆藏 {book['total_copies']} 册，"
+                f"不能再减少 {-delta} 册；如需清空请改用「下架」或「删除」"
+            )
+        if new_total > 9999:
+            raise BusinessError("馆藏总册数上限为 9999 册")
+        if new_available < 0:
+            on_loan = book["total_copies"] - book["available_copies"]
+            raise BusinessError(
+                f"《{book['title']}》有 {on_loan} 册在借，"
+                f"最多只能减少 {book['available_copies']} 册（在架部分）"
+            )
+
+        cur.execute(
+            "UPDATE book SET total_copies = %s, available_copies = %s "
+            "WHERE book_id = %s",
+            (new_total, new_available, book_id),
+        )
+        log_service.write(
+            cur, operator_id, "STOCK_ADJUST", "book", book_id,
+            f"title={book['title']} "
+            f"total {book['total_copies']}→{new_total} "
+            f"available {book['available_copies']}→{new_available} "
+            f"delta={delta:+d} reason={reason}", ip,
+        )
+
+    return {
+        "book_id": book_id,
+        "title": book["title"],
+        "delta": delta,
+        "total_copies": new_total,
+        "available_copies": new_available,
+        "reason": reason,
+        "reason_label": STOCK_REASON_LABEL[reason],
     }
 
 
