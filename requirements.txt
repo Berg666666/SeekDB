@@ -1,0 +1,5 @@
+# 实验 0 依赖（Windows 侧应用层）
+# 说明：seekdb 服务本身运行在 WSL/Ubuntu 中，由 apt 安装，不在本文件范围。
+
+pyseekdb>=1.4.0        # 提供 MnnEmbeddingFunction（内置 MNN 运行时，无需 PyTorch）
+pymysql>=1.2.0         # MySQL 协议客户端，seekdb 走 2881 端口
