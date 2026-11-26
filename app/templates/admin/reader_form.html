@@ -1,0 +1,244 @@
+{% extends "base.html" %}
+{% block title %}{{ '新增读者' if not reader else '编辑读者' }} · {{ app_name }}{% endblock %}
+
+{% block content %}
+<nav aria-label="breadcrumb">
+  <ol class="breadcrumb small">
+    <li class="breadcrumb-item"><a href="/admin/readers">读者管理</a></li>
+    <li class="breadcrumb-item active">
+      {{ '新增' if not reader else '编辑 ' ~ reader.reader_no }}
+    </li>
+  </ol>
+</nav>
+
+<h1 class="h4 mb-3">{{ '新增读者' if not reader else '编辑读者' }}</h1>
+
+{% if reader %}
+<div class="row g-3 mb-3">
+  <div class="col-6 col-lg-3">
+    <div class="card stat-card shadow-sm"><div class="card-body">
+      <div class="stat-value">{{ reader.active_borrow }}<span class="fs-6 text-body-secondary">/{{ reader.max_borrow }}</span></div>
+      <div class="stat-label">在借 / 上限</div>
+    </div></div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="card stat-card shadow-sm"><div class="card-body">
+      <div class="stat-value">{{ reader.total_borrow }}</div>
+      <div class="stat-label">累计借阅</div>
+    </div></div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="card stat-card shadow-sm"><div class="card-body">
+      <div class="stat-value {{ 'text-danger' if reader.overdue_borrow }}">{{ reader.overdue_borrow }}</div>
+      <div class="stat-label">逾期未还</div>
+    </div></div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="card stat-card shadow-sm"><div class="card-body">
+      <div class="stat-value {{ 'text-danger fs-5' if reader.unpaid_fine }}">{{ reader.unpaid_fine|money }}</div>
+      <div class="stat-label">未缴罚款</div>
+    </div></div>
+  </div>
+</div>
+{% endif %}
+
+<form method="post"
+      action="{{ '/admin/readers/new' if not reader else '/admin/readers/' ~ reader.reader_id ~ '/edit' }}">
+  <div class="row g-3">
+    <div class="col-lg-8">
+      <div class="card shadow-sm">
+        <div class="card-header bg-white fw-semibold">登录账号</div>
+        <div class="card-body">
+          <div class="row g-3">
+            <div class="col-md-4">
+              <label class="form-label" for="username">用户名 <span class="text-danger">*</span></label>
+              <input class="form-control" id="username" name="username" required
+                     maxlength="50" value="{{ reader.username if reader else '' }}">
+              <div class="form-text">3~50 位，字母/数字/下划线/点/短横线</div>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label" for="real_name">姓名 <span class="text-danger">*</span></label>
+              <input class="form-control" id="real_name" name="real_name" required
+                     maxlength="50" value="{{ reader.real_name if reader else '' }}">
+            </div>
+            <div class="col-md-4">
+              <label class="form-label" for="phone">联系电话</label>
+              <input class="form-control" id="phone" name="phone" maxlength="20"
+                     value="{{ reader.phone if reader and reader.phone else '' }}">
+            </div>
+            {% if not reader %}
+            <div class="col-md-4">
+              <label class="form-label" for="password">初始密码</label>
+              <input class="form-control" id="password" name="password"
+                     value="{{ suggestion.password }}">
+              <div class="form-text">至少 6 位，读者首次登录后可自行修改</div>
+            </div>
+            {% endif %}
+            <div class="col-md-4">
+              <label class="form-label" for="user_status">账号状态</label>
+              <select class="form-select" id="user_status" name="user_status">
+                {% for value, label in user_status_labels.items() %}
+                <option value="{{ value }}"
+                        {{ 'selected' if (reader and reader.user_status == value) or (not reader and value == 'ACTIVE') }}>
+                  {{ label }}
+                </option>
+                {% endfor %}
+              </select>
+              <div class="form-text">禁用后无法登录</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card shadow-sm mt-3">
+        <div class="card-header bg-white fw-semibold">借阅档案</div>
+        <div class="card-body">
+          <div class="row g-3">
+            <div class="col-md-4">
+              <label class="form-label" for="reader_no">读者证号</label>
+              <input class="form-control" id="reader_no" name="reader_no" maxlength="20"
+                     placeholder="留空自动生成"
+                     value="{{ reader.reader_no if reader else '' }}">
+              <div class="form-text">
+                {{ '证号可修改，但必须唯一' if reader else '留空则自动生成，如 R2026027' }}
+              </div>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label" for="max_borrow">借阅上限 <span class="text-danger">*</span></label>
+              <input class="form-control" id="max_borrow" name="max_borrow" type="number"
+                     min="1" max="20" required
+                     value="{{ reader.max_borrow if reader else suggestion.max_borrow }}">
+              <div class="form-text">
+                {% if reader and reader.active_borrow %}
+                当前在借 {{ reader.active_borrow }} 册，上限不能低于该值
+                {% else %}1~20 册{% endif %}
+              </div>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label" for="status">读者证状态</label>
+              <select class="form-select" id="status" name="status">
+                {% for value, label in reader_status_labels.items() %}
+                <option value="{{ value }}"
+                        {{ 'selected' if (reader and reader.status == value) or (not reader and value == 'NORMAL') }}>
+                  {{ label }}
+                </option>
+                {% endfor %}
+              </select>
+              <div class="form-text">冻结后不能借书，但可登录、可归还</div>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label" for="register_date">注册日期 <span class="text-danger">*</span></label>
+              <input class="form-control" id="register_date" name="register_date" type="date"
+                     required
+                     value="{{ reader.register_date|date if reader else suggestion.register_date }}">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label" for="expire_date">证件有效期 <span class="text-danger">*</span></label>
+              <input class="form-control" id="expire_date" name="expire_date" type="date"
+                     required
+                     value="{{ reader.expire_date|date if reader else suggestion.expire_date }}">
+              <div class="form-text">必须晚于注册日期且为将来日期，否则读者立刻无法借书</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-lg-4">
+      <div class="card shadow-sm">
+        <div class="card-body d-grid gap-2">
+          <button class="btn btn-primary">{{ '创建读者' if not reader else '保存修改' }}</button>
+          <a class="btn btn-outline-secondary" href="/admin/readers">返回列表</a>
+        </div>
+      </div>
+
+      {% if reader %}
+      <div class="card shadow-sm mt-3">
+        <div class="card-header bg-white fw-semibold">重置密码</div>
+        <div class="card-body">
+          <p class="small text-body-secondary">
+            重置后读者需用新密码登录，旧密码立即失效。
+          </p>
+          <input class="form-control mb-2" name="new_password" id="new_password"
+                 placeholder="新密码（至少 6 位）" minlength="6"
+                 form="reset-password-form">
+          <button class="btn btn-outline-primary w-100" form="reset-password-form">
+            重置密码
+          </button>
+        </div>
+      </div>
+
+      <div class="card shadow-sm mt-3">
+        <div class="card-header bg-white fw-semibold">最近借阅</div>
+        <div class="card-body p-0">
+          {% if reader.recent_borrows %}
+          <div class="table-responsive">
+            <table class="table table-sm align-middle mb-0">
+              <thead class="table-light">
+                <tr><th>书名</th><th>应还</th><th>状态</th></tr>
+              </thead>
+              <tbody>
+                {% for b in reader.recent_borrows %}
+                <tr>
+                  <td class="small">{{ b.book_title }}</td>
+                  <td class="small">{{ b.due_date|date }}</td>
+                  <td>
+                    {% if b.active_flag == 1 %}
+                      {% if b.overdue_days > 0 %}
+                      <span class="badge text-bg-danger">逾期 {{ b.overdue_days }} 天</span>
+                      {% else %}
+                      <span class="badge text-bg-primary">在借</span>
+                      {% endif %}
+                    {% elif b.status == 'LOST' %}
+                    <span class="badge text-bg-warning">遗失</span>
+                    {% else %}
+                    <span class="badge text-bg-secondary">已归还</span>
+                    {% endif %}
+                  </td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+          {% else %}
+          <p class="text-body-secondary p-3 mb-0 small">还没有借阅记录。</p>
+          {% endif %}
+        </div>
+        {% if reader.total_borrow %}
+        <div class="card-footer bg-white small text-body-secondary">
+          共 {{ reader.total_borrow }} 条借阅历史，因此该读者不能删除，
+          只能冻结/禁用。
+        </div>
+        {% endif %}
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</form>
+
+{% if reader %}
+<form id="reset-password-form" method="post"
+      action="/admin/readers/{{ reader.reader_id }}/reset-password"
+      class="d-none"></form>
+
+<div class="card shadow-sm mt-3 border-danger-subtle">
+  <div class="card-header bg-white fw-semibold text-danger-emphasis">危险操作</div>
+  <div class="card-body">
+    {% if reader.total_borrow == 0 %}
+    <p class="small text-body-secondary">
+      该读者没有任何借阅历史，可以物理删除。删除会同时移除其登录账号，不可恢复。
+    </p>
+    <form method="post" action="/admin/readers/{{ reader.reader_id }}/delete"
+          onsubmit="return confirm('确认删除读者「{{ reader.real_name }}」（{{ reader.reader_no }}）？\n登录账号会一并删除，此操作不可恢复。');">
+      <button class="btn btn-outline-danger btn-sm">删除该读者</button>
+    </form>
+    {% else %}
+    <p class="small text-body-secondary mb-0">
+      该读者有 {{ reader.total_borrow }} 条借阅历史，外键约束禁止删除（历史是审计证据）。
+      如需停止其借阅权限，请使用「冻结读者证」或「禁用账号」。
+    </p>
+    {% endif %}
+  </div>
+</div>
+{% endif %}
+{% endblock %}

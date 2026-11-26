@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block title %}作者维护 · {{ app_name }}{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-end mb-3 gap-2">
+  <div>
+    <h1 class="h4 mb-1">作者维护</h1>
+    <p class="text-body-secondary small mb-0">
+      作者与图书是多对多（<code>book_author</code> 带署名顺序）。被图书引用的作者不能删除。
+    </p>
+  </div>
+  <a class="btn btn-primary" href="/admin/authors/new">新增作者</a>
+</div>
+
+<form class="row g-2 mb-3" method="get" action="/admin/authors">
+  <div class="col-8 col-lg-4">
+    <input class="form-control" name="kw" value="{{ kw }}" placeholder="按作者名筛选">
+  </div>
+  <div class="col-auto"><button class="btn btn-primary">筛选</button></div>
+  <div class="col-auto"><a class="btn btn-outline-secondary" href="/admin/authors">重置</a></div>
+</form>
+
+<div class="card shadow-sm">
+  <div class="card-header bg-white d-flex justify-content-between">
+    <span class="fw-semibold">作者列表</span>
+    <span class="text-muted-small">{{ rows|length }} 位</span>
+  </div>
+  <div class="card-body p-0">
+    <div class="table-responsive" style="max-height: 65vh; overflow-y: auto;">
+      <table class="table table-hover align-middle mb-0 table-sticky">
+        <thead class="table-light">
+          <tr>
+            <th style="width:70px;">#</th><th>作者</th><th>国别</th>
+            <th class="text-end">作品数</th><th class="text-end" style="width:130px;">操作</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for a in rows %}
+          <tr>
+            <td class="text-body-secondary small">{{ a.author_id }}</td>
+            <td class="small fw-semibold">{{ a.name }}</td>
+            <td class="small text-body-secondary">{{ a.country or '—' }}</td>
+            <td class="text-end small">{{ a.book_count }}</td>
+            <td class="text-end text-nowrap">
+              <a class="btn btn-sm btn-outline-primary" href="/admin/authors/{{ a.author_id }}/edit">编辑</a>
+              {% if a.book_count == 0 %}
+              <form method="post" action="/admin/authors/{{ a.author_id }}/delete" class="d-inline"
+                    onsubmit="return confirm('确认删除作者「{{ a.name }}」？');">
+                <button class="btn btn-sm btn-outline-danger">删除</button>
+              </form>
+              {% endif %}
+            </td>
+          </tr>
+          {% else %}
+          <tr><td colspan="5" class="text-center text-body-secondary py-4">没有匹配的作者</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

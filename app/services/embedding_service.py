@@ -95,3 +95,26 @@ def get_vector_literal(book_id):
 
 def query_vector_literal(text):
     return to_sql_vector(embed_query(text))
+
+
+def sync_after_change(book_id):
+    """图书新增/修改后同步向量，返回给界面展示的一句话结果。
+
+    刻意在事务**提交之后**调用：编码要几十毫秒到几百毫秒，
+    放进事务里会把 book 行锁一直占着，阻塞同一本书的借还。
+
+    失败不回滚图书（图书本身已正确入库），而是把原因返回给界面，
+    由管理员点「重建向量」重试；这也让"改了简介 → 向量变化 → 检索结果变化"
+    这条链路在界面上可见、可验证。
+    """
+    try:
+        changed = ensure_embedding(book_id)
+    except Exception as exc:                      # 编码失败 / 模型未就绪 / 数据库异常
+        return {
+            "ok": False,
+            "changed": False,
+            "message": f"图书已保存，但语义向量同步失败：{type(exc).__name__}: {exc}",
+        }
+    if changed:
+        return {"ok": True, "changed": True, "message": "语义向量已重新计算"}
+    return {"ok": True, "changed": False, "message": "语义内容未变化，向量无需重算"}

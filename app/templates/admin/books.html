@@ -1,0 +1,135 @@
+{% extends "base.html" %}
+{% block title %}图书维护 · {{ app_name }}{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-end mb-3 gap-2">
+  <div>
+    <h1 class="h4 mb-1">图书维护</h1>
+    <p class="text-body-secondary small mb-0">
+      新增/修改图书后会自动重建语义向量；有借阅历史的图书不能删除，请用「下架」。
+    </p>
+  </div>
+  <div class="d-flex gap-2">
+    <a class="btn btn-primary" href="/admin/books/new">新增图书</a>
+    <a class="btn btn-sm btn-outline-secondary align-self-center" href="/admin/categories">类别维护</a>
+    <a class="btn btn-sm btn-outline-secondary align-self-center" href="/admin/authors">作者维护</a>
+  </div>
+</div>
+
+<form class="card shadow-sm mb-3" method="get" action="/admin/books">
+  <div class="card-body">
+    <div class="row g-2 align-items-end">
+      <div class="col-12 col-lg-4">
+        <label class="form-label small mb-1">关键字</label>
+        <input class="form-control" name="kw" value="{{ kw }}" placeholder="书名 / ISBN / 作者 / 出版社">
+      </div>
+      <div class="col-6 col-lg-3">
+        <label class="form-label small mb-1">类别</label>
+        <select class="form-select" name="cat">
+          <option value="0">全部类别</option>
+          {% for c in categories %}
+          <option value="{{ c.category_id }}" {{ 'selected' if c.category_id == cat }}>{{ c.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-6 col-lg-2">
+        <label class="form-label small mb-1">状态</label>
+        <select class="form-select" name="status">
+          <option value="">全部</option>
+          {% for value, label in status_labels.items() %}
+          <option value="{{ value }}" {{ 'selected' if status == value }}>{{ label }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-6 col-lg-2 d-grid"><button class="btn btn-primary">筛选</button></div>
+      <div class="col-6 col-lg-1 d-grid"><a class="btn btn-outline-secondary" href="/admin/books">重置</a></div>
+    </div>
+  </div>
+</form>
+
+<div class="card shadow-sm">
+  <div class="card-header bg-white d-flex justify-content-between align-items-center">
+    <span class="fw-semibold">图书列表</span>
+    <span class="text-muted-small">共 {{ result.total }} 种（含下架）</span>
+  </div>
+  <div class="card-body p-0">
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <thead class="table-light">
+          <tr>
+            <th>#</th><th>书名 / 作者</th><th>类别</th><th>ISBN</th>
+            <th class="text-end">可借/总</th><th class="text-end">借阅</th>
+            <th>向量</th><th>状态</th><th class="text-end">操作</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for b in result.books %}
+          <tr>
+            <td class="text-body-secondary small">{{ b.book_id }}</td>
+            <td class="small">
+              <a href="/books/{{ b.book_id }}" class="text-decoration-none fw-semibold">{{ b.title }}</a>
+              <div class="text-muted-small">{{ b.authors or '佚名' }}</div>
+            </td>
+            <td class="small text-body-secondary">{{ b.category }}</td>
+            <td class="small text-body-secondary"><code>{{ b.isbn }}</code></td>
+            <td class="text-end small">
+              {{ b.available_copies }}/{{ b.total_copies }}
+              {% if b.available_copies == 0 %}<span class="badge text-bg-secondary">借完</span>{% endif %}
+            </td>
+            <td class="text-end small">{{ b.borrow_total }}</td>
+            <td>
+              {% if b.has_embedding %}
+              <span class="badge text-bg-info">已建</span>
+              {% else %}
+              <span class="badge text-bg-light text-body-secondary">无</span>
+              {% endif %}
+            </td>
+            <td>
+              {% if b.status == 'ON_SHELF' %}
+              <span class="badge text-bg-success">在架</span>
+              {% else %}
+              <span class="badge text-bg-warning">已下架</span>
+              {% endif %}
+            </td>
+            <td class="text-end text-nowrap">
+              <a class="btn btn-sm btn-outline-primary" href="/admin/books/{{ b.book_id }}/edit">编辑</a>
+              <form method="post" action="/admin/books/{{ b.book_id }}/status" class="d-inline">
+                <input type="hidden" name="status"
+                       value="{{ 'OFF_SHELF' if b.status == 'ON_SHELF' else 'ON_SHELF' }}">
+                <button class="btn btn-sm btn-outline-secondary">
+                  {{ '下架' if b.status == 'ON_SHELF' else '上架' }}
+                </button>
+              </form>
+              {% if b.borrow_total == 0 %}
+              <form method="post" action="/admin/books/{{ b.book_id }}/delete" class="d-inline"
+                    onsubmit="return confirm('确认删除《{{ b.title }}》？\n该图书没有借阅历史，删除后不可恢复。');">
+                <button class="btn btn-sm btn-outline-danger">删除</button>
+              </form>
+              {% endif %}
+            </td>
+          </tr>
+          {% else %}
+          <tr><td colspan="9" class="text-center text-body-secondary py-4">没有符合条件的图书</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  {% if result.pages > 1 %}
+  <div class="card-footer bg-white">
+    <ul class="pagination pagination-sm justify-content-center mb-0">
+      {% set base = '/admin/books?kw=' ~ (kw|urlencode) ~ '&cat=' ~ cat ~ '&status=' ~ status %}
+      <li class="page-item {{ 'disabled' if not result.has_prev }}">
+        <a class="page-link" href="{{ base }}&page={{ result.page - 1 }}">上一页</a>
+      </li>
+      <li class="page-item disabled">
+        <span class="page-link">{{ result.page }} / {{ result.pages }}</span>
+      </li>
+      <li class="page-item {{ 'disabled' if not result.has_next }}">
+        <a class="page-link" href="{{ base }}&page={{ result.page + 1 }}">下一页</a>
+      </li>
+    </ul>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

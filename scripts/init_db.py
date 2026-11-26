@@ -168,7 +168,8 @@ def main():
         print(f"  价格缺失的图书：{cur.fetchone()[0]} 本（罚款计算需兜底）")
 
         print("\n=== 视图检查 ===")
-        for v in ("v_book_public", "v_borrow_summary", "v_overdue", "v_reader_stat"):
+        for v in ("v_book_public", "v_borrow_summary", "v_overdue",
+                  "v_reader_stat", "v_reader_admin"):
             cur.execute(f"SELECT COUNT(*) FROM {v}")
             print(f"  {v:<20}{cur.fetchone()[0]:>6} 行")
 
@@ -184,6 +185,16 @@ def main():
         vs = cur.fetchone()[0]
         print(f"  v_reader_stat 合计 total_borrow {vs} vs 实际 {src}  "
               f"{'OK' if vs == src else '虚增！'}")
+
+        # 管理视图与统计视图必须口径一致（两者都从 borrow_record 聚合）
+        cur.execute("SELECT COUNT(*) FROM v_reader_admin")
+        na = cur.fetchone()[0]
+        cur.execute("SELECT COUNT(*) FROM v_reader_stat")
+        ns = cur.fetchone()[0]
+        print(f"  v_reader_admin {na} 行 vs v_reader_stat {ns} 行  "
+              f"{'OK' if na == ns else '不一致！'}")
+        cur.execute("SELECT SUM(total_borrow) FROM v_reader_admin")
+        print(f"  v_reader_admin 合计 total_borrow {cur.fetchone()[0]} vs 实际 {src}")
 
         print("\n初始化完成。下一步：python scripts/sync_embeddings.py")
     finally:

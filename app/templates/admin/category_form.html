@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}{{ '新增类别' if not category else '编辑类别' }} · {{ app_name }}{% endblock %}
+
+{% block content %}
+<nav aria-label="breadcrumb">
+  <ol class="breadcrumb small">
+    <li class="breadcrumb-item"><a href="/admin/categories">类别维护</a></li>
+    <li class="breadcrumb-item active">{{ '新增' if not category else '编辑 #' ~ category.category_id }}</li>
+  </ol>
+</nav>
+
+<h1 class="h4 mb-3">{{ '新增类别' if not category else '编辑类别' }}</h1>
+
+<div class="row">
+  <div class="col-lg-6">
+    <form method="post"
+          action="{{ '/admin/categories/new' if not category else '/admin/categories/' ~ category.category_id ~ '/edit' }}">
+      <div class="card shadow-sm">
+        <div class="card-body">
+          <div class="mb-3">
+            <label class="form-label" for="name">类别名 <span class="text-danger">*</span></label>
+            <input class="form-control" id="name" name="name" required maxlength="30"
+                   value="{{ category.name if category else '' }}">
+            <div class="form-text">类别名唯一</div>
+          </div>
+          <div class="mb-3">
+            <label class="form-label" for="description">说明</label>
+            <textarea class="form-control" id="description" name="description" rows="3"
+                      maxlength="200">{{ category.description if category and category.description else '' }}</textarea>
+            <div class="form-text">最多 200 字</div>
+          </div>
+          {% if category %}
+          <div class="alert alert-secondary small mb-3">
+            该类别下有 <strong>{{ category.book_count }}</strong> 种图书。
+            {% if category.book_count %}删除会被拒绝，请先把图书改到其他类别。{% endif %}
+          </div>
+          {% endif %}
+          <div class="d-flex gap-2">
+            <button class="btn btn-primary">{{ '创建' if not category else '保存' }}</button>
+            <a class="btn btn-outline-secondary" href="/admin/categories">返回列表</a>
+          </div>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

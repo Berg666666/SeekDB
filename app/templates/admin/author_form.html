@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+{% block title %}{{ '新增作者' if not author else '编辑作者' }} · {{ app_name }}{% endblock %}
+
+{% block content %}
+<nav aria-label="breadcrumb">
+  <ol class="breadcrumb small">
+    <li class="breadcrumb-item"><a href="/admin/authors">作者维护</a></li>
+    <li class="breadcrumb-item active">{{ '新增' if not author else '编辑 #' ~ author.author_id }}</li>
+  </ol>
+</nav>
+
+<h1 class="h4 mb-3">{{ '新增作者' if not author else '编辑作者' }}</h1>
+
+<div class="row g-3">
+  <div class="col-lg-6">
+    <form method="post"
+          action="{{ '/admin/authors/new' if not author else '/admin/authors/' ~ author.author_id ~ '/edit' }}">
+      <div class="card shadow-sm">
+        <div class="card-body">
+          <div class="mb-3">
+            <label class="form-label" for="name">姓名 <span class="text-danger">*</span></label>
+            <input class="form-control" id="name" name="name" required maxlength="60"
+                   value="{{ author.name if author else '' }}">
+            <div class="form-text">姓名唯一，重名会被拒绝</div>
+          </div>
+          <div class="mb-3">
+            <label class="form-label" for="country">国别</label>
+            <input class="form-control" id="country" name="country" maxlength="30"
+                   placeholder="中国 / 美国 / 哥伦比亚…"
+                   value="{{ author.country if author and author.country else '' }}">
+          </div>
+          <div class="mb-3">
+            <label class="form-label" for="bio">简介</label>
+            <textarea class="form-control" id="bio" name="bio" rows="3" maxlength="300">{{ author.bio if author and author.bio else '' }}</textarea>
+            <div class="form-text">最多 300 字</div>
+          </div>
+          <div class="d-flex gap-2">
+            <button class="btn btn-primary">{{ '创建' if not author else '保存' }}</button>
+            <a class="btn btn-outline-secondary" href="/admin/authors">返回列表</a>
+          </div>
+        </div>
+      </div>
+    </form>
+  </div>
+
+  {% if author %}
+  <div class="col-lg-6">
+    <div class="card shadow-sm h-100">
+      <div class="card-header bg-white fw-semibold">
+        该作者的图书（{{ books|length }} 本）
+      </div>
+      <div class="card-body p-0">
+        {% if books %}
+        <div class="table-responsive">
+          <table class="table table-sm align-middle mb-0">
+            <thead class="table-light">
+              <tr><th>书名</th><th class="text-end">署名顺序</th><th>状态</th></tr>
+            </thead>
+            <tbody>
+              {% for b in books %}
+              <tr>
+                <td class="small">
+                  <a href="/admin/books/{{ b.book_id }}/edit" class="text-decoration-none">{{ b.title }}</a>
+                </td>
+                <td class="text-end small text-body-secondary">{{ b.author_order }}</td>
+                <td>
+                  {% if b.status == 'ON_SHELF' %}
+                  <span class="badge text-bg-success">在架</span>
+                  {% else %}
+                  <span class="badge text-bg-warning">已下架</span>
+                  {% endif %}
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        {% else %}
+        <p class="text-body-secondary p-3 mb-0">该作者还没有关联图书。</p>
+        {% endif %}
+      </div>
+      {% if books %}
+      <div class="card-footer bg-white small text-body-secondary">
+        有作品关联时不能删除该作者；请在图书编辑页移除该作者。
+      </div>
+      {% endif %}
+    </div>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

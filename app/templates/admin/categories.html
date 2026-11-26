@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}类别维护 · {{ app_name }}{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-end mb-3 gap-2">
+  <div>
+    <h1 class="h4 mb-1">类别维护</h1>
+    <p class="text-body-secondary small mb-0">
+      类别下还有图书时不能删除（外键 <code>fk_book_category</code> 为 RESTRICT）。
+    </p>
+  </div>
+  <a class="btn btn-primary" href="/admin/categories/new">新增类别</a>
+</div>
+
+<div class="card shadow-sm">
+  <div class="card-body p-0">
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <thead class="table-light">
+          <tr>
+            <th style="width:70px;">#</th><th>类别</th><th>说明</th>
+            <th class="text-end">品种</th><th class="text-end">总册</th>
+            <th class="text-end">可借</th><th class="text-end" style="width:130px;">操作</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for c in rows %}
+          <tr>
+            <td class="text-body-secondary small">{{ c.category_id }}</td>
+            <td class="fw-semibold">{{ c.name }}</td>
+            <td class="small text-body-secondary">{{ c.description or '—' }}</td>
+            <td class="text-end small">{{ c.title_count }}</td>
+            <td class="text-end small">{{ c.copy_count }}</td>
+            <td class="text-end small">{{ c.available_count }}</td>
+            <td class="text-end text-nowrap">
+              <a class="btn btn-sm btn-outline-primary" href="/admin/categories/{{ c.category_id }}/edit">编辑</a>
+              {% if c.title_count == 0 %}
+              <form method="post" action="/admin/categories/{{ c.category_id }}/delete" class="d-inline"
+                    onsubmit="return confirm('确认删除类别「{{ c.name }}」？');">
+                <button class="btn btn-sm btn-outline-danger">删除</button>
+              </form>
+              {% endif %}
+            </td>
+          </tr>
+          {% else %}
+          <tr><td colspan="7" class="text-center text-body-secondary py-4">暂无类别</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

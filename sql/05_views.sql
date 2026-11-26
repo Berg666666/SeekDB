@@ -130,7 +130,50 @@ LEFT JOIN (
 ) f ON f.reader_id = r.reader_id;
 
 -- ----------------------------------------------------------------------------
--- V5. 最佳实践说明（对应报告模板 6.3 安全机制）
+-- V5. 读者维护视图
+--     后台读者管理需要同时看到「账号」与「档案」两个层面：
+--       user_status   ACTIVE/DISABLED  → 能不能登录
+--       reader_status NORMAL/FROZEN    → 能不能借书
+--     若直接在 v_reader_stat 上再 JOIN sys_user，会与它内部的聚合重复，
+--     因此这里单独建一个口径明确的管理视图。
+-- ----------------------------------------------------------------------------
+CREATE OR REPLACE VIEW v_reader_admin AS
+SELECT r.reader_id,
+       r.user_id,
+       u.username,
+       u.real_name                                   AS reader_name,
+       u.phone,
+       r.reader_no,
+       r.max_borrow,
+       r.status                                      AS reader_status,
+       u.status                                      AS user_status,
+       r.register_date,
+       r.expire_date,
+       COALESCE(b.active_borrow, 0)                   AS active_borrow,
+       COALESCE(b.total_borrow, 0)                    AS total_borrow,
+       COALESCE(b.overdue_borrow, 0)                  AS overdue_borrow,
+       COALESCE(f.unpaid_fine, 0)                     AS unpaid_fine
+FROM reader r
+JOIN sys_user u ON u.user_id = r.user_id
+LEFT JOIN (
+    SELECT reader_id,
+           SUM(CASE WHEN active_flag = 1 THEN 1 ELSE 0 END)  AS active_borrow,
+           COUNT(*)                                          AS total_borrow,
+           SUM(CASE WHEN active_flag = 1 AND due_date < CURDATE()
+                    THEN 1 ELSE 0 END)                       AS overdue_borrow
+    FROM borrow_record
+    GROUP BY reader_id
+) b ON b.reader_id = r.reader_id
+LEFT JOIN (
+    SELECT br.reader_id, SUM(f.amount) AS unpaid_fine
+    FROM fine_record f
+    JOIN borrow_record br ON br.borrow_id = f.borrow_id
+    WHERE f.status = 'UNPAID'
+    GROUP BY br.reader_id
+) f ON f.reader_id = r.reader_id;
+
+-- ----------------------------------------------------------------------------
+-- V6. 最佳实践说明（对应报告模板 6.3 安全机制）
 --
 --   数据库账号最小权限：应用使用独立账号，仅授予 library 库的
 --   SELECT / INSERT / UPDATE，不授予 DROP / ALTER / GRANT。

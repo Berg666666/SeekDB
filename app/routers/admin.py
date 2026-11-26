@@ -1,12 +1,45 @@
-"""后台：统计看板、借阅管理、读者管理、操作日志。"""
+"""后台：统计看板、图书/作者/类别维护、借阅管理、读者管理、操作日志。
+
+写操作的统一编排顺序（很重要）：
+  1. 校验 + 写库全部在 service 的 `db.transaction()` 内完成并提交；
+  2. **提交之后**才调用向量同步 —— 编码要几十到几百毫秒，放进事务会一直占着
+     book 行锁，阻塞同一本书的借还；
+  3. 向量失败不回滚图书，只用一条 warning 提示，管理员可点「重建向量」重试。
+"""
 
 from fastapi import APIRouter, Depends, Request
+from fastapi.responses import RedirectResponse
 
 from ..deps import CurrentUser, require_admin
-from ..services import borrow_service, stats_service
+from ..errors import BusinessError
+from ..security import flash
+from ..services import (
+    book_service,
+    borrow_service,
+    catalog_service,
+    embedding_service,
+    reader_service,
+    stats_service,
+)
 from ..templating import render
 
 router = APIRouter(prefix="/admin")
+
+
+def _ip(request):
+    return request.client.host if request.client else None
+
+
+def _back(request, default):
+    """维护操作后回到来源页（保留筛选条件），只允许站内地址。"""
+    from urllib.parse import urlparse
+
+    referer = request.headers.get("referer") or ""
+    if referer:
+        parsed = urlparse(referer)
+        if parsed.netloc in ("", request.url.netloc) and parsed.path:
+            return parsed.path + (f"?{parsed.query}" if parsed.query else "")
+    return default
 
 
 @router.get("")
@@ -40,8 +73,147 @@ def borrows(
 
 
 @router.get("/readers")
-def readers(request: Request, user: CurrentUser = Depends(require_admin)):
-    return render(request, "admin/readers.html", rows=stats_service.readers())
+def readers(
+    request: Request,
+    kw: str = "",
+    status: str = "",
+    user_status: str = "",
+    user: CurrentUser = Depends(require_admin),
+):
+    return render(
+        request,
+        "admin/readers.html",
+        rows=reader_service.search_readers(
+            keyword=kw or None,
+            status=status or None,
+            user_status=user_status or None,
+        ),
+        kw=kw,
+        status=status,
+        user_status=user_status,
+        reader_status_labels=reader_service.READER_STATUS_LABEL,
+        user_status_labels=reader_service.USER_STATUS_LABEL,
+    )
+
+
+@router.get("/readers/new")
+def reader_new(request: Request, user: CurrentUser = Depends(require_admin)):
+    from datetime import date, timedelta
+
+    today = date.today()
+    return render(
+        request,
+        "admin/reader_form.html",
+        reader=None,
+        suggestion={
+            "max_borrow": 5,
+            "register_date": today.isoformat(),
+            "expire_date": (today + timedelta(days=365 * 3)).isoformat(),
+            "password": reader_service.DEFAULT_PASSWORD,
+        },
+        reader_status_labels=reader_service.READER_STATUS_LABEL,
+        user_status_labels=reader_service.USER_STATUS_LABEL,
+    )
+
+
+@router.get("/readers/{reader_id}/edit")
+def reader_edit(
+    request: Request, reader_id: int, user: CurrentUser = Depends(require_admin)
+):
+    reader = reader_service.get_reader(reader_id)
+    if not reader:
+        raise BusinessError("读者不存在", status=404)
+    return render(
+        request,
+        "admin/reader_form.html",
+        reader=reader,
+        suggestion=None,
+        reader_status_labels=reader_service.READER_STATUS_LABEL,
+        user_status_labels=reader_service.USER_STATUS_LABEL,
+    )
+
+
+@router.post("/readers/new")
+async def reader_create(request: Request, user: CurrentUser = Depends(require_admin)):
+    form = await request.form()
+    created = reader_service.create_reader(form, user.user_id, _ip(request))
+    flash(
+        request,
+        f"已新增读者「{created['real_name']}」（证号 {created['reader_no']}，"
+        f"登录名 {created['username']}）",
+        "success",
+    )
+    return RedirectResponse(f"/admin/readers/{created['reader_id']}/edit",
+                            status_code=303)
+
+
+@router.post("/readers/{reader_id}/edit")
+async def reader_update(
+    request: Request, reader_id: int, user: CurrentUser = Depends(require_admin)
+):
+    form = await request.form()
+    updated = reader_service.update_reader(reader_id, form, user.user_id, _ip(request))
+    flash(request, f"已保存读者「{updated['real_name']}」", "success")
+    if updated["changed"]:
+        flash(request, "改动：" + "；".join(updated["changed"]), "info")
+    return RedirectResponse(f"/admin/readers/{reader_id}/edit", status_code=303)
+
+
+@router.post("/readers/{reader_id}/reader-status")
+async def reader_status(
+    request: Request, reader_id: int, user: CurrentUser = Depends(require_admin)
+):
+    form = await request.form()
+    target = (form.get("status") or "").strip()
+    result = reader_service.set_reader_status(reader_id, target, user.user_id,
+                                              _ip(request))
+    label = reader_service.READER_STATUS_LABEL[result["status"]]
+    message = f"读者证 {result['reader_no']} 已设为「{label}」"
+    if result["status"] == "FROZEN" and result["active_borrow"]:
+        message += f"，该读者仍有 {result['active_borrow']} 册在借，归还后可正常入库"
+    flash(request, message, "success")
+    return RedirectResponse(_back(request, "/admin/readers"), status_code=303)
+
+
+@router.post("/readers/{reader_id}/user-status")
+async def user_status(
+    request: Request, reader_id: int, user: CurrentUser = Depends(require_admin)
+):
+    form = await request.form()
+    target = (form.get("status") or "").strip()
+    result = reader_service.set_user_status(reader_id, target, user.user_id,
+                                            _ip(request))
+    label = reader_service.USER_STATUS_LABEL[result["status"]]
+    message = f"账号 {result['username']} 已设为「{label}」"
+    if result["status"] == "DISABLED":
+        message += "，该账号的登录会话将在下一次请求时失效"
+    flash(request, message, "success")
+    return RedirectResponse(_back(request, "/admin/readers"), status_code=303)
+
+
+@router.post("/readers/{reader_id}/reset-password")
+async def reader_reset_password(
+    request: Request, reader_id: int, user: CurrentUser = Depends(require_admin)
+):
+    form = await request.form()
+    password = (form.get("new_password") or "").strip()
+    result = reader_service.reset_password(reader_id, password, user.user_id,
+                                           _ip(request))
+    flash(request, f"账号 {result['username']} 的密码已重置", "success")
+    return RedirectResponse(f"/admin/readers/{reader_id}/edit", status_code=303)
+
+
+@router.post("/readers/{reader_id}/delete")
+def reader_delete(
+    request: Request, reader_id: int, user: CurrentUser = Depends(require_admin)
+):
+    result = reader_service.delete_reader(reader_id, user.user_id, _ip(request))
+    flash(
+        request,
+        f"已删除读者「{result['real_name']}」（证号 {result['reader_no']}）及其登录账号",
+        "success",
+    )
+    return RedirectResponse("/admin/readers", status_code=303)
 
 
 @router.get("/logs")
@@ -61,3 +233,237 @@ def stats(request: Request, user: CurrentUser = Depends(require_admin)):
         readers=stats_service.reader_stats(10),
         overdue=stats_service.overdue_list(20),
     )
+
+
+# ---------------------------------------------------------------------------
+# 图书维护
+# ---------------------------------------------------------------------------
+@router.get("/books")
+def book_list(
+    request: Request,
+    kw: str = "",
+    cat: int = 0,
+    status: str = "",
+    page: int = 1,
+    user: CurrentUser = Depends(require_admin),
+):
+    return render(
+        request,
+        "admin/books.html",
+        result=book_service.admin_list_books(
+            keyword=kw, category_id=cat or None, status=status or None, page=page
+        ),
+        categories=book_service.list_category_options(),
+        kw=kw,
+        cat=cat,
+        status=status,
+        status_labels=book_service.STATUS_LABEL,
+    )
+
+
+@router.get("/books/new")
+def book_new(request: Request, user: CurrentUser = Depends(require_admin)):
+    return render(
+        request,
+        "admin/book_form.html",
+        book=None,
+        authors=book_service.list_author_options(),
+        categories=book_service.list_category_options(),
+        status_labels=book_service.STATUS_LABEL,
+    )
+
+
+@router.get("/books/{book_id}/edit")
+def book_edit(
+    request: Request, book_id: int, user: CurrentUser = Depends(require_admin)
+):
+    book = book_service.get_book_for_edit(book_id)
+    if not book:
+        raise BusinessError("图书不存在或已被删除", status=404)
+    return render(
+        request,
+        "admin/book_form.html",
+        book=book,
+        authors=book_service.list_author_options(book["author_ids"]),
+        categories=book_service.list_category_options(),
+        status_labels=book_service.STATUS_LABEL,
+    )
+
+
+@router.post("/books/new")
+async def book_create(request: Request, user: CurrentUser = Depends(require_admin)):
+    form = await request.form()
+    created = book_service.create_book(form, user.user_id, _ip(request))
+
+    # 事务已提交，再做耗时编码；失败不回滚图书，只提示
+    sync = embedding_service.sync_after_change(created["book_id"])
+    flash(request, f"已新增《{created['title']}》", "success")
+    flash(request, sync["message"], "info" if sync["ok"] else "warning")
+    return RedirectResponse(f"/admin/books/{created['book_id']}/edit", status_code=303)
+
+
+@router.post("/books/{book_id}/edit")
+async def book_update(
+    request: Request, book_id: int, user: CurrentUser = Depends(require_admin)
+):
+    form = await request.form()
+    updated = book_service.update_book(book_id, form, user.user_id, _ip(request))
+
+    sync = embedding_service.sync_after_change(book_id)
+    flash(request, f"已保存《{updated['title']}》", "success")
+    flash(request, sync["message"], "info" if sync["ok"] else "warning")
+    if updated["description_changed"] and sync["changed"]:
+        flash(
+            request,
+            "简介已变更并重建向量，可到「智能找书」验证检索结果变化",
+            "info",
+        )
+    return RedirectResponse(f"/admin/books/{book_id}/edit", status_code=303)
+
+
+@router.post("/books/{book_id}/status")
+async def book_status(
+    request: Request, book_id: int, user: CurrentUser = Depends(require_admin)
+):
+    form = await request.form()
+    target = (form.get("status") or "").strip()
+    result = book_service.set_book_status(book_id, target, user.user_id, _ip(request))
+    flash(
+        request,
+        f"《{result['title']}》已{book_service.STATUS_ACTION[result['status']]}",
+        "success",
+    )
+    return RedirectResponse(_back(request, "/admin/books"), status_code=303)
+
+
+@router.post("/books/{book_id}/delete")
+def book_delete(
+    request: Request, book_id: int, user: CurrentUser = Depends(require_admin)
+):
+    result = book_service.delete_book(book_id, user.user_id, _ip(request))
+    flash(request, f"已删除《{result['title']}》及其语义向量", "success")
+    return RedirectResponse("/admin/books", status_code=303)
+
+
+@router.post("/books/{book_id}/resync")
+def book_resync(
+    request: Request, book_id: int, user: CurrentUser = Depends(require_admin)
+):
+    sync = embedding_service.sync_after_change(book_id)
+    flash(request, sync["message"], "info" if sync["ok"] else "warning")
+    return RedirectResponse(f"/admin/books/{book_id}/edit", status_code=303)
+
+
+# ---------------------------------------------------------------------------
+# 作者维护
+# ---------------------------------------------------------------------------
+@router.get("/authors")
+def author_list(
+    request: Request, kw: str = "", user: CurrentUser = Depends(require_admin)
+):
+    return render(
+        request, "admin/authors.html", rows=book_service.list_authors(kw or None), kw=kw
+    )
+
+
+@router.get("/authors/new")
+def author_new(request: Request, user: CurrentUser = Depends(require_admin)):
+    return render(request, "admin/author_form.html", author=None, books=[])
+
+
+@router.get("/authors/{author_id}/edit")
+def author_edit(
+    request: Request, author_id: int, user: CurrentUser = Depends(require_admin)
+):
+    author = catalog_service.get_author(author_id)
+    if not author:
+        raise BusinessError("作者不存在", status=404)
+    return render(
+        request,
+        "admin/author_form.html",
+        author=author,
+        books=catalog_service.books_of_author(author_id),
+    )
+
+
+@router.post("/authors/new")
+async def author_create(request: Request, user: CurrentUser = Depends(require_admin)):
+    form = await request.form()
+    created = catalog_service.create_author(form, user.user_id, _ip(request))
+    flash(request, f"已新增作者「{created['name']}」", "success")
+    return RedirectResponse("/admin/authors", status_code=303)
+
+
+@router.post("/authors/{author_id}/edit")
+async def author_update(
+    request: Request, author_id: int, user: CurrentUser = Depends(require_admin)
+):
+    form = await request.form()
+    updated = catalog_service.update_author(author_id, form, user.user_id, _ip(request))
+    flash(request, f"已保存作者「{updated['name']}」", "success")
+    return RedirectResponse(f"/admin/authors/{author_id}/edit", status_code=303)
+
+
+@router.post("/authors/{author_id}/delete")
+def author_delete(
+    request: Request, author_id: int, user: CurrentUser = Depends(require_admin)
+):
+    deleted = catalog_service.delete_author(author_id, user.user_id, _ip(request))
+    flash(request, f"已删除作者「{deleted['name']}」", "success")
+    return RedirectResponse("/admin/authors", status_code=303)
+
+
+# ---------------------------------------------------------------------------
+# 类别维护
+# ---------------------------------------------------------------------------
+@router.get("/categories")
+def category_list(request: Request, user: CurrentUser = Depends(require_admin)):
+    return render(
+        request,
+        "admin/categories.html",
+        rows=catalog_service.list_categories_with_usage(),
+    )
+
+
+@router.get("/categories/new")
+def category_new(request: Request, user: CurrentUser = Depends(require_admin)):
+    return render(request, "admin/category_form.html", category=None)
+
+
+@router.get("/categories/{category_id}/edit")
+def category_edit(
+    request: Request, category_id: int, user: CurrentUser = Depends(require_admin)
+):
+    category = catalog_service.get_category(category_id)
+    if not category:
+        raise BusinessError("类别不存在", status=404)
+    return render(request, "admin/category_form.html", category=category)
+
+
+@router.post("/categories/new")
+async def category_create(request: Request, user: CurrentUser = Depends(require_admin)):
+    form = await request.form()
+    created = catalog_service.create_category(form, user.user_id, _ip(request))
+    flash(request, f"已新增类别「{created['name']}」", "success")
+    return RedirectResponse("/admin/categories", status_code=303)
+
+
+@router.post("/categories/{category_id}/edit")
+async def category_update(
+    request: Request, category_id: int, user: CurrentUser = Depends(require_admin)
+):
+    form = await request.form()
+    updated = catalog_service.update_category(
+        category_id, form, user.user_id, _ip(request)
+    )
+    flash(request, f"已保存类别「{updated['name']}」", "success")
+    return RedirectResponse("/admin/categories", status_code=303)
+
+
+@router.post("/categories/{category_id}/delete")
+def category_delete(
+    request: Request, category_id: int, user: CurrentUser = Depends(require_admin)
+):
+    deleted = catalog_service.delete_category(category_id, user.user_id, _ip(request))
+    flash(request, f"已删除类别「{deleted['name']}」", "success")
+    return RedirectResponse("/admin/categories", status_code=303)

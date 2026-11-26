@@ -42,14 +42,20 @@ def current_user_id(request):
 
 
 def flash(request, message, category="info"):
-    """提示只在下一次渲染时出现一次；category 对应 Bootstrap 的 alert 样式。"""
-    request.session.setdefault(FLASH_KEY, []).append(
-        {"message": message, "category": category}
-    )
+    """提示只在下一次渲染时出现一次；category 对应 Bootstrap 的 alert 样式。
+
+    注意：不能写成 `request.session.setdefault(FLASH_KEY, []).append(...)`。
+    Starlette 的 Session 只在「键不存在」时才标记 modified，
+    键已存在时直接 append 不会触发写回 Cookie，提示会静默丢失
+    （实测：连续两次 POST 时第二次的提示不显示）。所以这里显式赋值。
+    """
+    items = list(request.session.get(FLASH_KEY) or [])
+    items.append({"message": message, "category": category})
+    request.session[FLASH_KEY] = items
 
 
 def pop_flash(request):
-    return request.session.pop(FLASH_KEY, [])
+    return request.session.pop(FLASH_KEY, []) or []
 
 
 def safe_next(url, default="/"):

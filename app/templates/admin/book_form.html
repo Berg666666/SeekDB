@@ -1,0 +1,158 @@
+{% extends "base.html" %}
+{% block title %}{{ '新增图书' if not book else '编辑图书' }} · {{ app_name }}{% endblock %}
+
+{% block content %}
+<nav aria-label="breadcrumb">
+  <ol class="breadcrumb small">
+    <li class="breadcrumb-item"><a href="/admin/books">图书维护</a></li>
+    <li class="breadcrumb-item active">{{ '新增' if not book else '编辑 #' ~ book.book_id }}</li>
+  </ol>
+</nav>
+
+<h1 class="h4 mb-3">{{ '新增图书' if not book else '编辑图书' }}</h1>
+
+{% if book %}
+<div class="alert alert-info d-flex flex-wrap justify-content-between align-items-center gap-2">
+  <div class="small">
+    语义向量：
+    {% if book.status == 'ON_SHELF' %}在架图书记录可被语义检索{% else %}已下架，不参与语义检索{% endif %}
+    · <code>book_embedding</code> 由「书名/作者/类别/出版社/出版年/简介」构成
+  </div>
+  <div class="d-flex gap-2">
+    <form method="post" action="/admin/books/{{ book.book_id }}/resync">
+      <button class="btn btn-sm btn-outline-primary">重建向量</button>
+    </form>
+    <a class="btn btn-sm btn-outline-secondary" href="/books/{{ book.book_id }}">查看读者端页面</a>
+    <a class="btn btn-sm btn-outline-secondary" href="/search?q={{ book.title|urlencode }}">检索效果</a>
+  </div>
+</div>
+{% endif %}
+
+<form method="post"
+      action="{{ '/admin/books/new' if not book else '/admin/books/' ~ book.book_id ~ '/edit' }}">
+  <div class="row g-3">
+    <div class="col-lg-8">
+      <div class="card shadow-sm">
+        <div class="card-header bg-white fw-semibold">基本信息</div>
+        <div class="card-body">
+          <div class="row g-3">
+            <div class="col-md-8">
+              <label class="form-label" for="title">书名 <span class="text-danger">*</span></label>
+              <input class="form-control" id="title" name="title" required maxlength="150"
+                     value="{{ book.title if book else '' }}">
+            </div>
+            <div class="col-md-4">
+              <label class="form-label" for="isbn">ISBN <span class="text-danger">*</span></label>
+              <input class="form-control" id="isbn" name="isbn" required maxlength="20"
+                     placeholder="9787536692930"
+                     value="{{ book.isbn if book else '' }}">
+              <div class="form-text">10 位或 13 位数字，可带连字符</div>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label" for="publisher">出版社 <span class="text-danger">*</span></label>
+              <input class="form-control" id="publisher" name="publisher" required maxlength="80"
+                     value="{{ book.publisher if book else '' }}">
+            </div>
+            <div class="col-md-3">
+              <label class="form-label" for="publish_year">出版年 <span class="text-danger">*</span></label>
+              <input class="form-control" id="publish_year" name="publish_year" type="number"
+                     min="1000" max="2100" required
+                     value="{{ book.publish_year if book else '' }}">
+            </div>
+            <div class="col-md-3">
+              <label class="form-label" for="price">定价（元）</label>
+              <input class="form-control" id="price" name="price" type="number" step="0.01" min="0"
+                     placeholder="可留空"
+                     value="{{ book.price if book and book.price is not none else '' }}">
+              <div class="form-text">留空则遗失赔偿按兜底价计算</div>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label" for="category_id">类别 <span class="text-danger">*</span></label>
+              <select class="form-select" id="category_id" name="category_id" required>
+                <option value="">请选择</option>
+                {% for c in categories %}
+                <option value="{{ c.category_id }}"
+                        {{ 'selected' if book and book.category_id == c.category_id }}>{{ c.name }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="col-md-3">
+              <label class="form-label" for="total_copies">总册数 <span class="text-danger">*</span></label>
+              <input class="form-control" id="total_copies" name="total_copies" type="number"
+                     min="1" max="9999" required
+                     value="{{ book.total_copies if book else 1 }}">
+              {% if book %}
+              <div class="form-text">
+                当前在借 {{ book.total_copies - book.available_copies }} 册，总册数不能少于该值
+              </div>
+              {% endif %}
+            </div>
+            <div class="col-md-3">
+              <label class="form-label" for="status">状态</label>
+              <select class="form-select" id="status" name="status">
+                {% for value, label in status_labels.items() %}
+                <option value="{{ value }}"
+                        {{ 'selected' if (book and book.status == value) or (not book and value == 'ON_SHELF') }}>
+                  {{ label }}
+                </option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="col-12">
+              <label class="form-label" for="description">内容简介 <span class="text-danger">*</span></label>
+              <textarea class="form-control" id="description" name="description" rows="5"
+                        required maxlength="600">{{ book.description if book else '' }}</textarea>
+              <div class="form-text">
+                最多 600 字。<strong>简介参与语义向量构建</strong>：修改后向量会自动重算，
+                可到「智能找书」验证检索结果随之变化。
+              </div>
+            </div>
+            <div class="col-12">
+              <label class="form-label" for="cover_path">封面路径</label>
+              <input class="form-control" id="cover_path" name="cover_path" maxlength="120"
+                     placeholder="covers/B001.jpg"
+                     value="{{ book.cover_path if book and book.cover_path else '' }}">
+              <div class="form-text">相对 assets/book_library 的路径，留空则显示占位图</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-lg-4">
+      <div class="card shadow-sm">
+        <div class="card-header bg-white fw-semibold">作者</div>
+        <div class="card-body">
+          {% if book and book.author_names %}
+          <div class="alert alert-light border small py-2 mb-3">
+            当前署名顺序：
+            <strong>{{ book.author_names|join('、') }}</strong>
+          </div>
+          {% endif %}
+          <label class="form-label small">从已有作者中选择（可多选，已选者按署名顺序排在前面）</label>
+          <select class="form-select mb-3" name="author_ids" multiple size="10">
+            {% for a in authors %}
+            <option value="{{ a.author_id }}"
+                    {{ 'selected' if book and a.author_id in book.author_ids }}>
+              {{ a.name }}{% if a.country %}（{{ a.country }}）{% endif %}
+            </option>
+            {% endfor %}
+          </select>
+          <label class="form-label small" for="new_authors">新增作者（可选）</label>
+          <textarea class="form-control" id="new_authors" name="new_authors" rows="2"
+                    placeholder="多位作者用逗号或顿号分隔"></textarea>
+          <div class="form-text">
+            输入的名称若已存在会自动复用，不会重复建档；新作者追加在已选作者之后。
+          </div>        </div>
+      </div>
+
+      <div class="card shadow-sm mt-3">
+        <div class="card-body d-grid gap-2">
+          <button class="btn btn-primary">{{ '创建图书' if not book else '保存修改' }}</button>
+          <a class="btn btn-outline-secondary" href="/admin/books">返回列表</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</form>
+{% endblock %}

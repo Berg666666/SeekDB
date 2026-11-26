@@ -3,9 +3,11 @@
 数据库系统课程「数智系统综合应用」实验工程。题目一：**基于 SeekDB 的智能图书馆管理系统**。
 
 当前进度：**阶段一（实验 0）、阶段二（实验 3）、阶段三 M1（数据库设计与实现）、
-阶段三 M2（Web 应用骨架）已完成并实跑通过**。
+阶段三 M2（Web 应用 + 图书/作者/类别/读者维护）已完成并实跑通过**。
 
 Web 应用：`http://127.0.0.1:8000`，管理员 `admin/admin123`，读者 `reader01~26/reader123`。
+
+核心演示链路：**改图书简介 → 向量自动重建 → 智能找书结果随之变化**。
 
 ---
 
@@ -50,7 +52,11 @@ powershell -ExecutionPolicy Bypass -File scripts\start_db.ps1
 # 8. 启动 Web 应用，浏览器打开 http://127.0.0.1:8000
 powershell -ExecutionPolicy Bypass -File scripts\run_app.ps1
 
-# 9. 停止数据库
+# 9. 回归验证（图书/作者/类别 CRUD 与向量联动、读者 CRUD，各 65 项）
+.venv\Scripts\python.exe scripts\test_crud.py
+.venv\Scripts\python.exe scripts\test_reader_crud.py
+
+# 10. 停止数据库
 powershell -ExecutionPolicy Bypass -File scripts\stop_db.ps1
 ```
 
@@ -71,13 +77,15 @@ SeekDB/
 │  ├─ templating.py                     模板环境与统一 render()
 │  ├─ routers/                          home / auth / books / search / borrow / admin
 │  ├─ services/                         全部 SQL 与事务逻辑
-│  │  ├─ book_service.py                图书查询与分页
+│  │  ├─ book_service.py                图书查询、分页、CRUD、库存调整
+│  │  ├─ catalog_service.py             作者 / 类别维护（含删除引用保护）
+│  │  ├─ reader_service.py              读者维护（账号 + 档案双记录）
 │  │  ├─ borrow_service.py              借 / 还 / 续借 / 遗失 / 罚款（核心事务）
 │  │  ├─ search_service.py              语义检索与相似推荐
 │  │  ├─ stats_service.py               统计报表
 │  │  ├─ embedding_service.py           向量构造、编码、增量同步
 │  │  └─ log_service.py                 审计日志
-│  ├─ templates/                        13 个页面模板
+│  ├─ templates/                        23 个页面模板
 │  └─ static/                           Bootstrap 5.3（本地）+ app.css
 ├─ assets/book_library/                图书素材库（100 本、9 类、100 张封面）
 ├─ docs/
@@ -101,13 +109,15 @@ SeekDB/
 │  ├─ 02_index.sql                     普通索引 + 全文索引
 │  ├─ 03_seed.sql                      测试数据（由 gen_seed.py 生成）
 │  ├─ 04_queries.sql                   演示查询（A 纯 SQL / B 向量）
-│  └─ 05_views.sql                     4 个视图 + 安全机制说明
+│  └─ 05_views.sql                     5 个视图 + 安全机制说明
 ├─ scripts/
 │  ├─ start_db.ps1 / stop_db.ps1 / status_db.ps1   seekdb 启停与保活
 │  ├─ run_app.ps1                      启动 Web 应用（uvicorn）
 │  ├─ gen_seed.py                      从素材库生成 03_seed.sql（含自校验）
 │  ├─ init_db.py                       依次执行 SQL 并做一致性检查
 │  ├─ sync_embeddings.py               增量同步语义向量
+│  ├─ test_crud.py                     图书/作者/类别 CRUD 与向量联动回归
+│  ├─ test_reader_crud.py              读者 CRUD 与账号/档案一致性回归
 │  └─ run_queries.py                   执行演示查询并格式化输出
 ├─ requirements.txt
 └─ .env.example

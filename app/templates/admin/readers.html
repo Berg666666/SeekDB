@@ -2,48 +2,127 @@
 {% block title %}读者管理 · {{ app_name }}{% endblock %}
 
 {% block content %}
-<h1 class="h4 mb-3">读者管理</h1>
+<div class="d-flex flex-wrap justify-content-between align-items-end mb-3 gap-2">
+  <div>
+    <h1 class="h4 mb-1">读者管理</h1>
+    <p class="text-body-secondary small mb-0">
+      读者在数据库里是「登录账号 + 借阅档案」两条记录。
+      两个开关语义不同：<strong>账号状态</strong>决定能否登录，
+      <strong>读者证状态</strong>决定能否借书（冻结后仍可登录、仍可归还）。
+    </p>
+  </div>
+  <a class="btn btn-primary" href="/admin/readers/new">新增读者</a>
+</div>
+
+<form class="card shadow-sm mb-3" method="get" action="/admin/readers">
+  <div class="card-body">
+    <div class="row g-2 align-items-end">
+      <div class="col-12 col-lg-4">
+        <label class="form-label small mb-1">关键字</label>
+        <input class="form-control" name="kw" value="{{ kw }}"
+               placeholder="读者证号 / 姓名 / 登录名">
+      </div>
+      <div class="col-6 col-lg-2">
+        <label class="form-label small mb-1">读者证</label>
+        <select class="form-select" name="status">
+          <option value="">全部</option>
+          {% for value, label in reader_status_labels.items() %}
+          <option value="{{ value }}" {{ 'selected' if status == value }}>{{ label }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-6 col-lg-2">
+        <label class="form-label small mb-1">账号</label>
+        <select class="form-select" name="user_status">
+          <option value="">全部</option>
+          {% for value, label in user_status_labels.items() %}
+          <option value="{{ value }}" {{ 'selected' if user_status == value }}>{{ label }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-6 col-lg-2 d-grid"><button class="btn btn-primary">筛选</button></div>
+      <div class="col-6 col-lg-2 d-grid">
+        <a class="btn btn-outline-secondary" href="/admin/readers">重置</a>
+      </div>
+    </div>
+  </div>
+</form>
+
 <div class="card shadow-sm">
   <div class="card-header bg-white d-flex justify-content-between">
     <span class="fw-semibold">读者列表</span>
-    <span class="text-muted-small">{{ rows|length }} 位（数据来自 v_reader_stat）</span>
+    <span class="text-muted-small">{{ rows|length }} 位（数据来自 v_reader_admin）</span>
   </div>
   <div class="card-body p-0">
     <div class="table-responsive">
       <table class="table table-hover align-middle mb-0">
         <thead class="table-light">
           <tr>
-            <th>读者证号</th><th>姓名</th><th>状态</th><th>有效期</th>
-            <th class="text-end">在借</th><th class="text-end">上限</th>
-            <th class="text-end">累计借阅</th><th class="text-end">逾期</th>
-            <th class="text-end">未缴罚款</th>
+            <th>证号 / 登录名</th><th>姓名</th><th>联系方式</th>
+            <th>读者证</th><th>账号</th><th>有效期</th>
+            <th class="text-end">在借/上限</th><th class="text-end">累计</th>
+            <th class="text-end">逾期</th><th class="text-end">未缴罚款</th>
+            <th class="text-end">操作</th>
           </tr>
         </thead>
         <tbody>
           {% for r in rows %}
           <tr>
-            <td><code>{{ r.reader_no }}</code></td>
-            <td>{{ r.reader_name }}</td>
+            <td class="small">
+              <code>{{ r.reader_no }}</code>
+              <div class="text-muted-small">{{ r.username }}</div>
+            </td>
+            <td class="small fw-semibold">{{ r.reader_name }}</td>
+            <td class="small text-body-secondary">{{ r.phone or '—' }}</td>
             <td>
               {% if r.reader_status == 'NORMAL' %}
               <span class="badge text-bg-success">正常</span>
               {% else %}
-              <span class="badge text-bg-warning">冻结</span>
+              <span class="badge text-bg-warning">已冻结</span>
               {% endif %}
             </td>
-            <td class="small">{{ r.expire_date|date }}</td>
-            <td class="text-end">{{ r.active_borrow }}</td>
-            <td class="text-end text-body-secondary">{{ r.max_borrow }}</td>
-            <td class="text-end">{{ r.total_borrow }}</td>
-            <td class="text-end {{ 'text-danger fw-semibold' if r.overdue_borrow }}">
+            <td>
+              {% if r.user_status == 'ACTIVE' %}
+              <span class="badge text-bg-light text-body">正常</span>
+              {% else %}
+              <span class="badge text-bg-dark">已禁用</span>
+              {% endif %}
+            </td>
+            <td class="small {{ 'text-danger fw-semibold' if r.is_expired }}">
+              {{ r.expire_date|date }}
+              {% if r.is_expired %}<span class="badge text-bg-danger">已过期</span>{% endif %}
+            </td>
+            <td class="text-end small">{{ r.active_borrow }}/{{ r.max_borrow }}</td>
+            <td class="text-end small">{{ r.total_borrow }}</td>
+            <td class="text-end small {{ 'text-danger fw-semibold' if r.overdue_borrow }}">
               {{ r.overdue_borrow }}
             </td>
-            <td class="text-end {{ 'text-danger fw-semibold' if r.unpaid_fine }}">
+            <td class="text-end small {{ 'text-danger fw-semibold' if r.unpaid_fine }}">
               {{ r.unpaid_fine|money }}
+            </td>
+            <td class="text-end text-nowrap">
+              <a class="btn btn-sm btn-outline-primary"
+                 href="/admin/readers/{{ r.reader_id }}/edit">编辑</a>
+              <form method="post" action="/admin/readers/{{ r.reader_id }}/reader-status"
+                    class="d-inline">
+                <input type="hidden" name="status"
+                       value="{{ 'FROZEN' if r.reader_status == 'NORMAL' else 'NORMAL' }}">
+                <button class="btn btn-sm btn-outline-secondary">
+                  {{ '冻结' if r.reader_status == 'NORMAL' else '解冻' }}
+                </button>
+              </form>
+              <form method="post" action="/admin/readers/{{ r.reader_id }}/user-status"
+                    class="d-inline">
+                <input type="hidden" name="status"
+                       value="{{ 'DISABLED' if r.user_status == 'ACTIVE' else 'ACTIVE' }}">
+                <button class="btn btn-sm btn-outline-secondary">
+                  {{ '禁用' if r.user_status == 'ACTIVE' else '启用' }}
+                </button>
+              </form>
             </td>
           </tr>
           {% else %}
-          <tr><td colspan="9" class="text-center text-body-secondary py-4">暂无读者</td></tr>
+          <tr><td colspan="11" class="text-center text-body-secondary py-4">没有符合条件的读者</td></tr>
           {% endfor %}
         </tbody>
       </table>
