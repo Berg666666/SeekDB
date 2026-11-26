@@ -3,11 +3,16 @@
 数据库系统课程「数智系统综合应用」实验工程。题目一：**基于 SeekDB 的智能图书馆管理系统**。
 
 当前进度：**阶段一（实验 0）、阶段二（实验 3）、阶段三 M1（数据库设计与实现）、
-阶段三 M2（Web 应用 + 图书/作者/类别/读者维护）已完成并实跑通过**。
+阶段三 M2（Web 应用 + 图书/作者/类别/读者维护 + 罚款双渠道缴纳）已完成并实跑通过**。
 
 Web 应用：`http://127.0.0.1:8000`，管理员 `admin/admin123`，读者 `reader01~26/reader123`。
 
-核心演示链路：**改图书简介 → 向量自动重建 → 智能找书结果随之变化**。
+两条可现场演示的链路：
+- **改图书简介 → 向量自动重建 → 智能找书结果随之变化**；
+- **读者欠费 → 无法借书 → 自助缴纳逾期罚款 → 恢复借阅**。
+
+并发安全：`SELECT ... FOR UPDATE` + 短事务 + 唯一索引 + CHECK 约束四层防护，
+`scripts/test_concurrency.py` 用 8 线程 Barrier 实测只会成功 1 单。
 
 ---
 
@@ -52,9 +57,11 @@ powershell -ExecutionPolicy Bypass -File scripts\start_db.ps1
 # 8. 启动 Web 应用，浏览器打开 http://127.0.0.1:8000
 powershell -ExecutionPolicy Bypass -File scripts\run_app.ps1
 
-# 9. 回归验证（图书/作者/类别 CRUD 与向量联动、读者 CRUD，各 65 项）
+# 9. 回归验证（图书/作者/类别、读者、罚款缴纳、并发借还，共 214 项）
 .venv\Scripts\python.exe scripts\test_crud.py
 .venv\Scripts\python.exe scripts\test_reader_crud.py
+.venv\Scripts\python.exe scripts\test_fine_pay.py
+.venv\Scripts\python.exe scripts\test_concurrency.py
 
 # 10. 停止数据库
 powershell -ExecutionPolicy Bypass -File scripts\stop_db.ps1
@@ -118,6 +125,8 @@ SeekDB/
 │  ├─ sync_embeddings.py               增量同步语义向量
 │  ├─ test_crud.py                     图书/作者/类别 CRUD 与向量联动回归
 │  ├─ test_reader_crud.py              读者 CRUD 与账号/档案一致性回归
+│  ├─ test_fine_pay.py                 罚款双渠道缴纳与越权防护回归
+│  ├─ test_concurrency.py              并发与借还事务回归（8 线程 Barrier）
 │  └─ run_queries.py                   执行演示查询并格式化输出
 ├─ requirements.txt
 └─ .env.example

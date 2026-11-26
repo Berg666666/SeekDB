@@ -13,10 +13,17 @@
     </div></div>
   </div>
   <div class="col-6 col-lg-3">
-    <div class="card stat-card shadow-sm"><div class="card-body">
-      <div class="stat-value {{ 'text-danger' if profile.unpaid_fine }}">{{ profile.unpaid_fine|money }}</div>
-      <div class="stat-label">未缴罚款</div>
-    </div></div>
+    <a class="text-decoration-none" href="/my?tab=fines">
+      <div class="card stat-card shadow-sm h-100 {{ 'border-danger-subtle' if profile.unpaid_fine }}">
+        <div class="card-body">
+          <div class="stat-value {{ 'text-danger' if profile.unpaid_fine }}">{{ profile.unpaid_fine|money }}</div>
+          <div class="stat-label">
+            未缴罚款
+            {% if unpaid_count %}· 点此缴纳{% endif %}
+          </div>
+        </div>
+      </div>
+    </a>
   </div>
   <div class="col-6 col-lg-3">
     <div class="card stat-card shadow-sm"><div class="card-body">
@@ -35,19 +42,26 @@
 
 <ul class="nav nav-tabs" role="tablist">
   <li class="nav-item">
-    <button class="nav-link active" data-bs-toggle="tab" data-bs-target="#tab-borrows" type="button">
+    <button class="nav-link {{ 'active' if active_tab == 'borrows' }}"
+            data-bs-toggle="tab" data-bs-target="#tab-borrows" type="button">
       借阅记录
     </button>
   </li>
   <li class="nav-item">
-    <button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-fines" type="button">
-      罚款记录 {% if fines %}<span class="badge text-bg-secondary">{{ fines|length }}</span>{% endif %}
+    <button class="nav-link {{ 'active' if active_tab == 'fines' }}"
+            data-bs-toggle="tab" data-bs-target="#tab-fines" type="button">
+      罚款记录
+      {% if unpaid_count %}
+      <span class="badge text-bg-danger">{{ unpaid_count }} 待缴</span>
+      {% elif fines %}
+      <span class="badge text-bg-secondary">{{ fines|length }}</span>
+      {% endif %}
     </button>
   </li>
 </ul>
 
 <div class="tab-content">
-  <div class="tab-pane fade show active" id="tab-borrows">
+  <div class="tab-pane fade {{ 'show active' if active_tab == 'borrows' }}" id="tab-borrows">
     <div class="card shadow-sm border-top-0 rounded-top-0">
       <div class="card-body p-0">
         <div class="table-responsive">
@@ -107,33 +121,75 @@
     </div>
   </div>
 
-  <div class="tab-pane fade" id="tab-fines">
+  <div class="tab-pane fade {{ 'show active' if active_tab == 'fines' }}" id="tab-fines">
+    {% if unpaid_total > 0 %}
+    <div class="alert alert-warning d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+      <div>
+        <strong>待缴罚款合计 {{ unpaid_total|money }}</strong>
+        {% if payable_count %}
+        <span class="ms-2 small">可自助缴纳 {{ payable_count }} 笔（{{ payable_total|money }}）</span>
+        {% endif %}
+        {% if manual_count %}
+        <span class="ms-2 small text-danger-emphasis">
+          {{ manual_count }} 笔赔偿（{{ manual_total|money }}）需到馆柜台核实
+        </span>
+        {% endif %}
+        <div class="small text-body-secondary mt-1">
+          缴清前无法继续借阅。
+        </div>
+      </div>
+      {% if payable_count %}
+      <form method="post" action="/my/fines/pay-all">
+        <button class="btn btn-warning">全部缴纳（{{ payable_total|money }}）</button>
+      </form>
+      {% endif %}
+    </div>
+    {% endif %}
+
     <div class="card shadow-sm border-top-0 rounded-top-0">
       <div class="card-body p-0">
         <div class="table-responsive">
           <table class="table table-hover align-middle mb-0">
             <thead class="table-light">
-              <tr><th>书名</th><th>原因</th><th>金额</th><th>状态</th><th>产生时间</th><th>缴纳时间</th></tr>
+              <tr>
+                <th>书名</th><th>原因</th><th class="text-end">金额</th><th>状态</th>
+                <th>产生时间</th><th>缴纳时间</th><th>缴纳方式</th>
+                <th class="text-end">操作</th>
+              </tr>
             </thead>
             <tbody>
               {% for f in fines %}
               <tr>
-                <td>{{ f.book_title }}</td>
+                <td class="small">{{ f.book_title }}</td>
                 <td>
                   {% if f.reason == 'OVERDUE' %}<span class="badge text-bg-warning">逾期</span>
                   {% elif f.reason == 'LOST' %}<span class="badge text-bg-danger">遗失</span>
                   {% else %}<span class="badge text-bg-secondary">损坏</span>{% endif %}
                 </td>
-                <td>{{ f.amount|money }}</td>
+                <td class="text-end">{{ f.amount|money }}</td>
                 <td>
                   {% if f.status == 'UNPAID' %}<span class="badge text-bg-danger">未缴</span>
                   {% else %}<span class="badge text-bg-success">已缴</span>{% endif %}
                 </td>
                 <td class="small">{{ f.created_at }}</td>
                 <td class="small">{{ f.paid_at or '—' }}</td>
+                <td class="small">
+                  {% if f.pay_channel %}
+                    {{ channel_text.get(f.pay_channel, f.pay_channel) }}
+                  {% else %}—{% endif %}
+                </td>
+                <td class="text-end text-nowrap">
+                  {% if f.status == 'UNPAID' and f.self_payable %}
+                  <form method="post" action="/my/fines/{{ f.fine_id }}/pay" class="d-inline">
+                    <button class="btn btn-sm btn-warning">缴纳</button>
+                  </form>
+                  {% elif f.status == 'UNPAID' %}
+                  <span class="text-muted-small">需到馆办理</span>
+                  {% else %}—{% endif %}
+                </td>
               </tr>
               {% else %}
-              <tr><td colspan="6" class="text-center text-body-secondary py-4">没有罚款记录</td></tr>
+              <tr><td colspan="8" class="text-center text-body-secondary py-4">没有罚款记录</td></tr>
               {% endfor %}
             </tbody>
           </table>
@@ -141,7 +197,8 @@
       </div>
       {% if fines %}
       <div class="card-footer bg-white small text-body-secondary">
-        罚款需到馆缴纳，缴清前无法继续借阅；演示版本由管理员在后台代为登记缴纳。
+        逾期罚款可按 {{ '0.20' }} 元/天自助缴纳；遗失与损坏赔偿需馆员核实后到馆柜台办理。
+        本演示的「在线缴纳」为模拟结算，不接入真实支付网关。
       </div>
       {% endif %}
     </div>

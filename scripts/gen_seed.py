@@ -429,7 +429,8 @@ def main():
         fine_rows.append(
             f"({fid}, {{BID_OVERDUE_{ridx}_{bpk}_{ret}}}, {amount:.2f}, 'OVERDUE', "
             f"{sql_str('PAID' if paid else 'UNPAID')}, {sql_str(created)}, "
-            f"{sql_str(paid_at)})")
+            f"{sql_str(paid_at)}, "
+            f"{sql_str('COUNTER') if paid else 'NULL'}, {1 if paid else 'NULL'})")
     # 遗失罚款
     for i, bid_lost in enumerate(lost_ids):
         ridx, bpk, bd, due = lost_rows[i]
@@ -441,9 +442,12 @@ def main():
             f"({fid}, {bid_lost}, {amount:.2f}, 'LOST', "
             f"{sql_str('PAID' if paid else 'UNPAID')}, "
             f"'2026-11-20 09:00:00', "
-            f"{sql_str('2026-11-22 14:00:00') if paid else 'NULL'})")
+            f"{sql_str('2026-11-22 14:00:00') if paid else 'NULL'}, "
+            f"{sql_str('COUNTER') if paid else 'NULL'}, {1 if paid else 'NULL'})")
     w(f"--    共 {len(fine_rows)} 条")
-    w("INSERT INTO fine_record (fine_id, borrow_id, amount, reason, status, created_at, paid_at) VALUES")
+    w("--    PAID 记录一律 pay_channel='COUNTER'：都是历史柜台代缴，没有自助缴费记录")
+    w("INSERT INTO fine_record (fine_id, borrow_id, amount, reason, status, created_at,")
+    w("                          paid_at, pay_channel, paid_by) VALUES")
     # 逾期罚款需要真实的 borrow_id：用 SQL 子查询定位
     resolved = []
     for row in fine_rows:

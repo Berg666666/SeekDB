@@ -174,23 +174,38 @@ CREATE TABLE borrow_record (
 -- 8. 罚款记录
 --    逾期 0.2 元/天；遗失按书价 2 倍；损坏按书价 50%
 --    书价为 NULL 时由服务层按类别均价兜底（见文档说明）
+--
+--    结算字段成组出现，由 ck_fine_paid 强制：状态与结算信息不能各说各话
+--      status='PAID'   -> paid_at / pay_channel 必须齐全
+--      status='UNPAID' -> 三者必须全为 NULL（不能留半缴状态）
+--    pay_channel 区分「柜台代缴」与「读者自助」，便于统计自助缴费占比；
+--    paid_by 记录结算人，读者自助时就是读者本人。
+--    注意：paid_by 用 ON DELETE SET NULL 且**不进入** ck_fine_paid，
+--          否则注销账号会因把 paid_by 置空而违反 CHECK。
 -- ----------------------------------------------------------------------------
 CREATE TABLE fine_record (
-    fine_id    INT AUTO_INCREMENT PRIMARY KEY,
-    borrow_id  INT NOT NULL,
-    amount     DECIMAL(8,2) NOT NULL,
-    reason     VARCHAR(16) NOT NULL,
-    status     VARCHAR(16) NOT NULL DEFAULT 'UNPAID',
-    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    paid_at    DATETIME NULL,
+    fine_id     INT AUTO_INCREMENT PRIMARY KEY,
+    borrow_id   INT NOT NULL,
+    amount      DECIMAL(8,2) NOT NULL,
+    reason      VARCHAR(16) NOT NULL,
+    status      VARCHAR(16) NOT NULL DEFAULT 'UNPAID',
+    created_at  DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    paid_at     DATETIME NULL,
+    pay_channel VARCHAR(16) NULL COMMENT 'COUNTER 柜台代缴 / ONLINE 读者自助',
+    paid_by     INT NULL COMMENT '结算人 user_id；读者自助时为本人',
     CONSTRAINT fk_fine_borrow FOREIGN KEY (borrow_id)
         REFERENCES borrow_record (borrow_id) ON DELETE CASCADE,
+    CONSTRAINT fk_fine_paid_by FOREIGN KEY (paid_by)
+        REFERENCES sys_user (user_id) ON DELETE SET NULL,
     CONSTRAINT ck_fine_amount CHECK (amount >= 0),
     CONSTRAINT ck_fine_reason CHECK (reason IN ('OVERDUE','LOST','DAMAGED')),
     CONSTRAINT ck_fine_status CHECK (status IN ('UNPAID','PAID')),
+    CONSTRAINT ck_fine_channel CHECK (
+        pay_channel IS NULL OR pay_channel IN ('COUNTER','ONLINE')
+    ),
     CONSTRAINT ck_fine_paid CHECK (
-        (status = 'PAID' AND paid_at IS NOT NULL)
-        OR (status = 'UNPAID' AND paid_at IS NULL)
+        (status = 'PAID' AND paid_at IS NOT NULL AND pay_channel IS NOT NULL)
+        OR (status = 'UNPAID' AND paid_at IS NULL AND pay_channel IS NULL)
     )
 ) COMMENT='罚款记录';
 

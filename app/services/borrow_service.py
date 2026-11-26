@@ -124,19 +124,33 @@ def borrow_book(reader_id, book_id, operator_id, ip=None):
     return {"borrow_id": borrow_id, "title": book["title"], "due_date": due_date}
 
 
+def _load_borrow_for_update(cur, borrow_id, expect_reader_id=None):
+    """加锁读取借阅记录，并按需校验归属。
+
+    `expect_reader_id` 非 None 表示读者本人操作：必须确认这条借阅属于他。
+    不加这一层，读者只要改 URL 里的 borrow_id 就能归还/续借别人的书（IDOR）。
+    """
+    cur.execute(
+        "SELECT borrow_id, book_id, reader_id, borrow_date, due_date, return_date, "
+        "       renew_count, status, active_flag "
+        "FROM borrow_record WHERE borrow_id = %s FOR UPDATE",
+        (borrow_id,),
+    )
+    rec = cur.fetchone()
+    if not rec:
+        raise BusinessError("借阅记录不存在", status=404)
+    if expect_reader_id is not None and rec["reader_id"] != expect_reader_id:
+        # 对外统一说「不存在」，避免被用于探测他人借阅
+        raise BusinessError("借阅记录不存在", status=404)
+    return rec
+
+
 # ---------------------------------------------------------------------------
 # 还书
 # ---------------------------------------------------------------------------
-def return_book(borrow_id, operator_id, ip=None):
+def return_book(borrow_id, operator_id, ip=None, expect_reader_id=None):
     with db.transaction() as cur:
-        cur.execute(
-            "SELECT borrow_id, book_id, reader_id, due_date, status, active_flag "
-            "FROM borrow_record WHERE borrow_id = %s FOR UPDATE",
-            (borrow_id,),
-        )
-        rec = cur.fetchone()
-        if not rec:
-            raise BusinessError("借阅记录不存在", status=404)
+        rec = _load_borrow_for_update(cur, borrow_id, expect_reader_id)
         if rec["status"] != "BORROWED" or rec["active_flag"] != 1:
             raise BusinessError(
                 f"该借阅当前状态为「{STATUS_LABEL.get(rec['status'], rec['status'])}」，"
@@ -183,17 +197,9 @@ def return_book(borrow_id, operator_id, ip=None):
 # ---------------------------------------------------------------------------
 # 续借
 # ---------------------------------------------------------------------------
-def renew_book(borrow_id, operator_id, ip=None):
+def renew_book(borrow_id, operator_id, ip=None, expect_reader_id=None):
     with db.transaction() as cur:
-        cur.execute(
-            "SELECT borrow_id, book_id, reader_id, due_date, renew_count, "
-            "       status, active_flag "
-            "FROM borrow_record WHERE borrow_id = %s FOR UPDATE",
-            (borrow_id,),
-        )
-        rec = cur.fetchone()
-        if not rec:
-            raise BusinessError("借阅记录不存在", status=404)
+        rec = _load_borrow_for_update(cur, borrow_id, expect_reader_id)
         if rec["status"] != "BORROWED" or rec["active_flag"] != 1:
             raise BusinessError("只有「在借」状态的记录可以续借")
         if rec["renew_count"] >= settings.max_renew:
@@ -232,14 +238,7 @@ def renew_book(borrow_id, operator_id, ip=None):
 # ---------------------------------------------------------------------------
 def mark_lost(borrow_id, operator_id, ip=None):
     with db.transaction() as cur:
-        cur.execute(
-            "SELECT borrow_id, book_id, reader_id, status, active_flag "
-            "FROM borrow_record WHERE borrow_id = %s FOR UPDATE",
-            (borrow_id,),
-        )
-        rec = cur.fetchone()
-        if not rec:
-            raise BusinessError("借阅记录不存在", status=404)
+        rec = _load_borrow_for_update(cur, borrow_id)
         if rec["status"] != "BORROWED" or rec["active_flag"] != 1:
             raise BusinessError("只有「在借」状态的记录可以登记遗失")
 
@@ -282,35 +281,157 @@ def mark_lost(borrow_id, operator_id, ip=None):
 # ---------------------------------------------------------------------------
 # 罚款
 # ---------------------------------------------------------------------------
-def pay_fine(fine_id, operator_id, ip=None):
+PAY_CHANNEL_LABEL = {"COUNTER": "柜台代缴", "ONLINE": "读者自助"}
+
+# 允许读者自助缴纳的罚款原因。
+# 遗失/损坏赔偿需要馆员核实实物（是否真的丢了、损坏程度），
+# 不能让人在网页上自己定价结案，所以只能柜台处理。
+SELF_PAY_REASONS = ("OVERDUE",)
+
+REASON_TEXT = {"OVERDUE": "逾期", "LOST": "遗失", "DAMAGED": "损坏"}
+
+
+def _load_fine_for_update(cur, fine_id, expect_reader_id=None):
+    """加锁读取罚款，并按需校验归属。
+
+    expect_reader_id 非 None 表示「读者自助操作」：必须确认这笔罚款
+    属于该读者。否则任何人只要猜/改 URL 里的 fine_id 就能操作别人的记录（IDOR）。
+    """
+    cur.execute(
+        "SELECT f.fine_id, f.borrow_id, f.amount, f.reason, f.status, "
+        "       br.reader_id "
+        "FROM fine_record f JOIN borrow_record br ON br.borrow_id = f.borrow_id "
+        "WHERE f.fine_id = %s FOR UPDATE",
+        (fine_id,),
+    )
+    fine = cur.fetchone()
+    if not fine:
+        # 不区分「不存在」与「不属于你」，避免被用来探测他人数据
+        raise BusinessError("罚款记录不存在或不属于当前读者", status=404)
+    if expect_reader_id is not None and fine["reader_id"] != expect_reader_id:
+        raise BusinessError("罚款记录不存在或不属于当前读者", status=404)
+    return fine
+
+
+def pay_fine(fine_id, operator_id, ip=None, channel="COUNTER", expect_reader_id=None):
+    """结算单笔罚款。
+
+    channel           COUNTER 柜台代缴 / ONLINE 读者自助
+    expect_reader_id  非 None 时校验罚款归属（读者自助必传）
+    """
+    if channel not in PAY_CHANNEL_LABEL:
+        raise BusinessError("缴费渠道参数无效")
+
     with db.transaction() as cur:
-        cur.execute(
-            "SELECT fine_id, borrow_id, amount, status FROM fine_record "
-            "WHERE fine_id = %s FOR UPDATE",
-            (fine_id,),
-        )
-        fine = cur.fetchone()
-        if not fine:
-            raise BusinessError("罚款记录不存在", status=404)
+        fine = _load_fine_for_update(cur, fine_id, expect_reader_id)
+
         if fine["status"] == "PAID":
             raise BusinessError("该笔罚款已缴纳，无需重复操作")
+        if channel == "ONLINE" and fine["reason"] not in SELF_PAY_REASONS:
+            raise BusinessError(
+                f"{REASON_TEXT.get(fine['reason'], fine['reason'])}赔偿需要馆员核实，"
+                "请到馆柜台办理"
+            )
+
         cur.execute(
-            "UPDATE fine_record SET status = 'PAID', paid_at = NOW() WHERE fine_id = %s",
-            (fine_id,),
+            "UPDATE fine_record SET status = 'PAID', paid_at = NOW(), "
+            "       pay_channel = %s, paid_by = %s WHERE fine_id = %s",
+            (channel, operator_id, fine_id),
         )
         log_service.write(
             cur, operator_id, "PAY_FINE", "fine_record", fine_id,
-            f"amount={fine['amount']} borrow_id={fine['borrow_id']}", ip,
+            f"amount={fine['amount']} reason={fine['reason']} "
+            f"borrow_id={fine['borrow_id']} channel={channel}", ip,
         )
-    return {"fine_id": fine_id, "amount": fine["amount"]}
+
+    return {
+        "fine_id": fine_id,
+        "amount": fine["amount"],
+        "reason": fine["reason"],
+        "channel": channel,
+        "reader_id": fine["reader_id"],
+    }
 
 
-def pay_fines_of_borrow(borrow_id, operator_id, ip=None):
+def unpaid_fines(reader_id):
+    """读者未缴罚款明细，并标注哪些可自助缴纳。"""
+    rows = db.query_all(
+        "SELECT f.fine_id, f.amount, f.reason, f.status, f.created_at, "
+        "       b.title AS book_title, br.borrow_id "
+        "FROM fine_record f "
+        "JOIN borrow_record br ON br.borrow_id = f.borrow_id "
+        "JOIN book b ON b.book_id = br.book_id "
+        "WHERE br.reader_id = %s AND f.status = 'UNPAID' "
+        "ORDER BY f.fine_id",
+        (reader_id,),
+    )
+    for row in rows:
+        row["self_payable"] = row["reason"] in SELF_PAY_REASONS
+    return rows
+
+
+def pay_all_fines(reader_id, operator_id, ip=None, channel="ONLINE",
+                  expect_reader_id=None):
+    """一次性结清该读者的全部「可自助缴纳」罚款。
+
+    只结清 OVERDUE：把需要馆员核实的遗失/损坏赔偿也自动划走，
+    等于绕过了上面那条业务规则。返回还剩多少需要到馆处理。
+    """
+    if channel not in PAY_CHANNEL_LABEL:
+        raise BusinessError("缴费渠道参数无效")
+    if expect_reader_id is not None and expect_reader_id != reader_id:
+        raise BusinessError("罚款记录不存在或不属于当前读者", status=404)
+
+    with db.transaction() as cur:
+        cur.execute(
+            "SELECT f.fine_id, f.amount, f.reason "
+            "FROM fine_record f JOIN borrow_record br ON br.borrow_id = f.borrow_id "
+            "WHERE br.reader_id = %s AND f.status = 'UNPAID' FOR UPDATE",
+            (reader_id,),
+        )
+        rows = cur.fetchall()
+        payable = [r for r in rows if r["reason"] in SELF_PAY_REASONS]
+        manual = [r for r in rows if r["reason"] not in SELF_PAY_REASONS]
+
+        if not payable:
+            if manual:
+                raise BusinessError(
+                    "剩余罚款需要馆员核实，请到馆柜台办理"
+                )
+            raise BusinessError("当前没有未缴罚款")
+
+        total = sum(float(r["amount"]) for r in payable)
+        ids = [r["fine_id"] for r in payable]
+        placeholders = ",".join(["%s"] * len(ids))
+        cur.execute(
+            f"UPDATE fine_record SET status = 'PAID', paid_at = NOW(), "
+            f"       pay_channel = %s, paid_by = %s "
+            f"WHERE fine_id IN ({placeholders})",
+            tuple([channel, operator_id] + ids),
+        )
+        log_service.write(
+            cur, operator_id, "PAY_FINE", "reader", reader_id,
+            f"fines={len(ids)} amount={total:.2f} channel={channel} "
+            f"manual_left={len(manual)}", ip,
+        )
+
+    return {
+        "count": len(ids),
+        "amount": round(total, 2),
+        "manual_count": len(manual),
+        "manual_amount": round(sum(float(r["amount"]) for r in manual), 2),
+    }
+
+
+def pay_fines_of_borrow(borrow_id, operator_id, ip=None, channel="COUNTER"):
     """后台按「一次借阅」结清罚款。
 
-    一次借阅可能同时有逾期与损坏两笔罚款，逐笔点太慢，
-    因此提供按借阅结清；单笔接口 pay_fine 仍保留。
+    一次借阅可能同时有逾期与损坏两笔罚款，逐笔点太慢，因此提供按借阅结清。
+    柜台结清不限制原因（馆员当面核实过实物）。
     """
+    if channel not in PAY_CHANNEL_LABEL:
+        raise BusinessError("缴费渠道参数无效")
+
     with db.transaction() as cur:
         cur.execute(
             "SELECT borrow_id FROM borrow_record WHERE borrow_id = %s FOR UPDATE",
@@ -329,13 +450,14 @@ def pay_fines_of_borrow(borrow_id, operator_id, ip=None):
             raise BusinessError("该借阅没有未缴罚款")
 
         cur.execute(
-            "UPDATE fine_record SET status = 'PAID', paid_at = NOW() "
+            "UPDATE fine_record SET status = 'PAID', paid_at = NOW(), "
+            "       pay_channel = %s, paid_by = %s "
             "WHERE borrow_id = %s AND status = 'UNPAID'",
-            (borrow_id,),
+            (channel, operator_id, borrow_id),
         )
         log_service.write(
             cur, operator_id, "PAY_FINE", "borrow_record", borrow_id,
-            f"fines={row['n']} amount={row['amt']}", ip,
+            f"fines={row['n']} amount={row['amt']} channel={channel}", ip,
         )
     return {"borrow_id": borrow_id, "count": row["n"], "amount": row["amt"]}
 
@@ -373,15 +495,26 @@ def my_borrows(reader_id, include_finished=True):
 
 
 def my_fines(reader_id):
-    return db.query_all(
+    """读者的罚款明细。
+
+    排序不能写 `ORDER BY f.status`：字符串比较下 'PAID' < 'UNPAID'，
+    会把已缴的排到前面，未缴的反被压到下面。
+    """
+    rows = db.query_all(
         "SELECT f.fine_id, f.amount, f.reason, f.status, f.created_at, f.paid_at, "
+        "       f.pay_channel, u.real_name AS paid_by_name, "
         "       b.title AS book_title, br.borrow_id "
         "FROM fine_record f "
         "JOIN borrow_record br ON br.borrow_id = f.borrow_id "
         "JOIN book b ON b.book_id = br.book_id "
-        "WHERE br.reader_id = %s ORDER BY f.status, f.fine_id DESC",
+        "LEFT JOIN sys_user u ON u.user_id = f.paid_by "
+        "WHERE br.reader_id = %s "
+        "ORDER BY CASE WHEN f.status = 'UNPAID' THEN 0 ELSE 1 END, f.fine_id DESC",
         (reader_id,),
     )
+    for row in rows:
+        row["self_payable"] = row["reason"] in SELF_PAY_REASONS
+    return rows
 
 
 def all_borrows(keyword=None, status=None, limit=100):
