@@ -7,6 +7,7 @@
 BGE 系列要求查询侧加指令前缀，文档侧不加，这里已封装。
 """
 
+import math
 import os
 
 DIM = 512
@@ -32,12 +33,20 @@ def get_embedder():
     return _embedder
 
 
+def normalize(vec):
+    """L2 归一化：归一化后 Inner_product 等于余弦相似度，L2 距离也与余弦单调对应。"""
+    norm = math.sqrt(sum(x * x for x in vec))
+    if norm == 0:
+        return list(vec)
+    return [x / norm for x in vec]
+
+
 def embed_documents(texts):
-    return [list(map(float, v)) for v in get_embedder()(list(texts))]
+    return [normalize(list(map(float, v))) for v in get_embedder()(list(texts))]
 
 
 def embed_query(text):
-    return list(map(float, get_embedder()([QUERY_PREFIX + text])[0]))
+    return normalize(list(map(float, get_embedder()([QUERY_PREFIX + text])[0])))
 
 
 def to_sql_vector(vec):
