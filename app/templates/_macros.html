@@ -24,8 +24,14 @@
     共 {{ result.total }} {{ label }}　第 {{ result.page }} / {{ result.pages }} 页
   </span>
   <ul class="pagination pagination-sm mb-0">
-    {# 首尾页把「上一页/下一页」渲染成 disabled 的 span，不要给 href：
-       给 href 的话鼠标仍显示成可点，点了也只会绕回来，像坏了。 #}
+    {# 站不住脚的方向（第 1 页的「上一页/首页」、末页的「下一页/尾页」）渲染成
+       disabled 的 span，不要给 href：给 href 的话鼠标仍显示成可点，
+       点了也只会绕回来，像坏了。 #}
+    {% if result.has_prev %}
+    <li class="page-item"><a class="page-link" href="{{ page_url(path, params, 1) }}" title="第 1 页">首页</a></li>
+    {% else %}
+    <li class="page-item disabled"><span class="page-link">首页</span></li>
+    {% endif %}
     {% if result.has_prev %}
     <li class="page-item"><a class="page-link" href="{{ page_url(path, params, result.page - 1) }}">上一页</a></li>
     {% else %}
@@ -42,6 +48,11 @@
     <li class="page-item"><a class="page-link" href="{{ page_url(path, params, result.page + 1) }}">下一页</a></li>
     {% else %}
     <li class="page-item disabled"><span class="page-link">下一页</span></li>
+    {% endif %}
+    {% if result.has_next %}
+    <li class="page-item"><a class="page-link" href="{{ page_url(path, params, result.pages) }}" title="第 {{ result.pages }} 页">尾页</a></li>
+    {% else %}
+    <li class="page-item disabled"><span class="page-link">尾页</span></li>
     {% endif %}
   </ul>
 </nav>

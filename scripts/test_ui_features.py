@@ -475,11 +475,17 @@ def main():
             m = re.search(r"共 (\d+) \S+　第 (\d+) / (\d+) 页", html)
             nav = html.split('<ul class="pagination', 1)
             nav = nav[1].split("</ul>", 1)[0] if len(nav) > 1 else ""
+            home = re.search(r'href="([^"]*)"[^>]*>首页</a>', nav)
+            tail = re.search(r'href="([^"]*)"[^>]*>尾页</a>', nav)
             return {
                 "page": int(m.group(2)) if m else None,
                 "pages": int(m.group(3)) if m else None,
                 "prev_disabled": 'disabled"><span class="page-link">上一页' in nav,
                 "next_disabled": 'disabled"><span class="page-link">下一页' in nav,
+                "home_disabled": 'disabled"><span class="page-link">首页' in nav,
+                "tail_disabled": 'disabled"><span class="page-link">尾页' in nav,
+                "home_href": home.group(1) if home else None,
+                "tail_href": tail.group(1) if tail else None,
             }
 
         author_total = db.query_value("SELECT COUNT(*) FROM author")
@@ -490,6 +496,17 @@ def main():
               first["prev_disabled"] and not first["next_disabled"], str(first))
         check("末页「下一页」为禁用 span",
               last["next_disabled"] and not last["prev_disabled"], str(last))
+        check("第 1 页「首页」为禁用 span", first["home_disabled"], str(first))
+        check("末页「尾页」为禁用 span", last["tail_disabled"], str(last))
+        if author_last > 1:
+            mid = pager_of(c.get("/authors?page=2").text)
+            check("中间页「首页」指向无 page 的第 1 页",
+                  mid["home_href"] == "/authors", str(mid["home_href"]))
+            check("中间页「尾页」指向最后一页",
+                  mid["tail_href"] == f"/authors?page={author_last}",
+                  str(mid["tail_href"]))
+            check("中间页首尾页均可点",
+                  not mid["home_disabled"] and not mid["tail_disabled"], str(mid))
         check("页码越界回落到末页",
               pager_of(c.get("/authors?page=99").text)["page"] == author_last)
         check("负页码回落到第 1 页",
