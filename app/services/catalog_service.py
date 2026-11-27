@@ -353,7 +353,15 @@ def list_publishers(keyword=None, category_id=None, sort=None, dir=None,
         params["cat"] = category_id
     where_sql = (" WHERE " + " AND ".join(where)) if where else ""
 
-    having = " HAVING title_on_shelf > 0" if only_on_shelf else ""
+    # 用完整聚合表达式而不是 SELECT 别名：
+    # 计数子查询里只 SELECT 了 b.publisher，别名 title_on_shelf 在它的
+    # SELECT 列表中并不存在，`HAVING title_on_shelf > 0` 会报
+    # 1054 Unknown column 'title_on_shelf' in 'having clause'（实测）。
+    # 表达式在两条查询里都成立，语义仍是「先聚合、再筛掉没有在架图书的出版社」。
+    having = (
+        " HAVING SUM(CASE WHEN b.status = 'ON_SHELF' THEN 1 ELSE 0 END) > 0"
+        if only_on_shelf else ""
+    )
     total = db.query_value(
         "SELECT COUNT(*) AS n FROM (SELECT b.publisher FROM book b" + where_sql +
         " GROUP BY b.publisher" + having + ") t",
@@ -398,15 +406,3 @@ def publisher_books(publisher):
         """,
         (publisher,),
     )
-
-
-def publisher_overview():
-    """首页/看板用的总量：出版社家数、品种最多的若干家。"""
-    total = db.query_value(
-        "SELECT COUNT(DISTINCT publisher) FROM book", default=0
-    )
-    top = db.query_all(
-        _PUBLISHER_BASE + " GROUP BY b.publisher"
-        " ORDER BY title_total DESC, publisher LIMIT 6"
-    )
-    return {"total": total, "top": top}

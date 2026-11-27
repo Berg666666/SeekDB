@@ -413,7 +413,6 @@ def main():
     fine_rows = []
     fid = 0
     price_by_pk = {book_ids[b["book_id"]]: b["price_cny"] for b in books}
-    title_by_pk = {book_ids[b["book_id"]]: b["title"] for b in books}
     for ridx, bpk, bd, due, ret, renew in sorted(returned_rows, key=lambda x: x[4] or x[2]):
         if ret is None or ret <= due:
             continue

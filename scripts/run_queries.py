@@ -95,24 +95,8 @@ def main():
         cur.execute("SET @qvec = %s", (qv,))
         print(f"  维度 {embedding.DIM}\n")
 
-    # 按注释切块：重新扫描原文，保留每段前的中文标题
-    blocks = []
-    cur_label = None
-    for line in sql.split("\n"):
-        s = line.strip()
-        if s.startswith("-- ") and (s[3:5] in ("A1", "A2", "A3", "A4", "A5", "A6", "A7",
-                                                "A8", "A9", "A1", "B1", "B2", "B3", "B4")):
-            cur_label = s[3:].strip()
-        blocks.append(line)
-    # 用行号把语句与标签对应
-    labeled = []
-    counter = 0
-    label = None
-    for line in sql.split("\n"):
-        s = line.strip()
-        if s.startswith("--") and len(s) > 4 and s[3] in "AB" and s[4].isdigit():
-            label = s[3:]
-    # 简化：直接按语句顺序编号执行
+    # 按语句顺序编号执行：sql/04_queries.sql 里 A/B 两组靠 @qvec 区分，
+    # 语句自身的注释标题已由 print_result 一并打印，不需要额外的标签映射。
     for i, st in enumerate(stmts, start=1):
         head = " ".join(st.split())
         if head.startswith("USE ") or head.startswith("SET @qvec"):

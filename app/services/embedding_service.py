@@ -14,6 +14,7 @@
 
 import hashlib
 import sys
+from functools import lru_cache
 from pathlib import Path
 
 _ROOT = Path(__file__).resolve().parents[2]
@@ -93,8 +94,38 @@ def get_vector_literal(book_id):
     )
 
 
-def query_vector_literal(text):
+# 查询向量缓存：同一句话反复搜索（演示、用户改筛选条件后重查）不必重复编码。
+# 实测一次编码约 190ms，命中缓存后趋近 0；查询文本→向量是纯函数映射，
+# 进程内不变，因此缓存无需失效逻辑。lru_cache 在 CPython 下线程安全。
+QUERY_CACHE_SIZE = 128
+
+# 缓存的是「向量字面量」而不是浮点列表：SQL 直接用它，省掉每次拼接字符串。
+# 单条约 5KB，128 条约 640KB，可以接受。
+
+
+@lru_cache(maxsize=QUERY_CACHE_SIZE)
+def _query_literal_cached(text):
     return to_sql_vector(embed_query(text))
+
+
+def cache_info():
+    """给回归/诊断用：返回查询向量缓存的命中统计。"""
+    info = _query_literal_cached.cache_info()
+    return {
+        "hits": info.hits,
+        "misses": info.misses,
+        "size": info.currsize,
+        "maxsize": info.maxsize,
+    }
+
+
+def clear_query_cache():
+    _query_literal_cached.cache_clear()
+
+
+def query_vector_literal(text):
+    """把查询文本编码成 seekdb 向量字面量（带 LRU 缓存）。"""
+    return _query_literal_cached(text)
 
 
 def sync_after_change(book_id):

@@ -58,7 +58,7 @@ powershell -ExecutionPolicy Bypass -File scripts\start_db.ps1
 # 8. 启动 Web 应用，浏览器打开 http://127.0.0.1:8000
 powershell -ExecutionPolicy Bypass -File scripts\run_app.ps1
 
-# 9. 回归验证（图书/作者/类别、读者、罚款缴纳、并发借还、界面交互/CSRF，共 383 项）
+# 9. 回归验证（图书/作者/类别、读者、罚款缴纳、并发借还、界面交互/CSRF，共 400 项）
 .venv\Scripts\python.exe scripts\test_crud.py
 .venv\Scripts\python.exe scripts\test_reader_crud.py
 .venv\Scripts\python.exe scripts\test_fine_pay.py

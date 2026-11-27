@@ -12,8 +12,10 @@
 
 import json
 import re
+from datetime import datetime
 
 from .. import db
+from ..errors import BusinessError
 from ..sorting import LOG_SORTER, page_window
 
 DETAIL_MAX = 1000
@@ -215,8 +217,32 @@ def recent(limit=20):
     ]
 
 
+def _clean_date(value, label):
+    """把 YYYY-MM-DD 校验为真正存在的日期；非法值直接给可读提示。
+
+    不校验的后果是「静默空结果」：`created_at >= 'abc'` 在严格模式下
+    变成一次恒假的比较，页面显示"没有符合条件"，用户分不清是输错了
+    还是确实没数据（实测 `/admin/logs?date_from=abc` 返回 200 空列表）。
+    """
+    if not value:
+        return None
+    try:
+        return datetime.strptime(str(value).strip(), "%Y-%m-%d").date()
+    except ValueError:
+        raise BusinessError(
+            f"{label}格式应为 YYYY-MM-DD", hint=f"当前值：{value}"
+        ) from None
+
+
 def _filter_clause(keyword, group, target_type, date_from, date_to):
     where, params = [], {}
+    date_from = _clean_date(date_from, "开始日期")
+    date_to = _clean_date(date_to, "结束日期")
+    if date_from and date_to and date_from > date_to:
+        raise BusinessError(
+            "开始日期不能晚于结束日期",
+            hint=f"{date_from} → {date_to}",
+        )
     if keyword:
         where.append(
             "(l.detail LIKE %(kw)s OR l.target_id LIKE %(kw)s"
@@ -234,12 +260,12 @@ def _filter_clause(keyword, group, target_type, date_from, date_to):
         params["tt"] = target_type
     if date_from:
         where.append("l.created_at >= %(dfrom)s")
-        params["dfrom"] = date_from
+        params["dfrom"] = date_from.isoformat()
     if date_to:
         # 用「小于次日零点」而不是 DATE(created_at) <= %s：
         # 后者对列做了函数运算，idx_log_action_time 会失效
         where.append("l.created_at < DATE_ADD(%(dto)s, INTERVAL 1 DAY)")
-        params["dto"] = date_to
+        params["dto"] = date_to.isoformat()
     return where, params
 
 

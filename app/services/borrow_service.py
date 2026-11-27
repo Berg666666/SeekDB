@@ -416,23 +416,6 @@ def pay_fine(fine_id, operator_id, ip=None, channel="COUNTER", expect_reader_id=
     }
 
 
-def unpaid_fines(reader_id):
-    """读者未缴罚款明细，并标注哪些可自助缴纳。"""
-    rows = db.query_all(
-        "SELECT f.fine_id, f.amount, f.reason, f.status, f.created_at, "
-        "       b.title AS book_title, br.borrow_id "
-        "FROM fine_record f "
-        "JOIN borrow_record br ON br.borrow_id = f.borrow_id "
-        "JOIN book b ON b.book_id = br.book_id "
-        "WHERE br.reader_id = %s AND f.status = 'UNPAID' "
-        "ORDER BY f.fine_id",
-        (reader_id,),
-    )
-    for row in rows:
-        row["self_payable"] = row["reason"] in SELF_PAY_REASONS
-    return rows
-
-
 @db.retry_on_conflict
 def pay_all_fines(reader_id, operator_id, ip=None, channel="ONLINE",
                   expect_reader_id=None):

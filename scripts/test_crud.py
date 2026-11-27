@@ -11,7 +11,6 @@ import os
 import re
 import sys
 import time
-import time
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
@@ -19,8 +18,6 @@ sys.path.insert(0, ROOT)
 logging.disable(logging.INFO)
 if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
-
-from fastapi.testclient import TestClient  # noqa: E402
 
 from regress_common import CSRFClient  # noqa: E402
 

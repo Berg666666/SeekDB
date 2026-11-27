@@ -43,10 +43,6 @@ def logout_session(request):
     request.session.clear()
 
 
-def current_user_id(request):
-    return request.session.get(SESSION_USER_KEY)
-
-
 def flash(request, message, category="info"):
     """提示只在下一次渲染时出现一次；category 对应 Bootstrap 的 alert 样式。
 

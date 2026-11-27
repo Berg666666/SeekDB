@@ -151,6 +151,16 @@ def _back_target(request):
     )
 
 
+# 这些页面一律不渲染顶部「返回」键，**与 referer 无关**。
+#
+# 只靠 _parent_of 返回 None 是不够的：用户从图书详情点「登录后借阅」进登录页、
+# 或者被 AuthRequired 从 /admin 踢回登录页时，浏览器会带上一个站内 referer，
+# 于是登录页顶上就出现了「← 返回」——点回去要么回到需要登录才能看的页面
+# （再被踢回登录页，绕圈），要么回到一屏已过期的表单。登录页的出路应该是
+# 「登录」或「回首页」，不该有第三条。
+NO_BACK_PATHS = frozenset({"/login", "/logout"})
+
+
 def render(request, template_name, status_code=200, back_default=None,
            hide_back=False, **context):
     context["current_user"] = context.get("current_user") or get_current_user(request)
@@ -158,9 +168,10 @@ def render(request, template_name, status_code=200, back_default=None,
     context["app_name"] = settings.app_name
     context["app_version"] = settings.app_version
     explicit = context.pop("back_target", None)
-    if hide_back:
+    if hide_back or request.url.path in NO_BACK_PATHS:
         # 页面自带返回/首页按钮时（如错误页）显式关掉顶部返回键，
-        # 否则同一屏会并列出现两个「返回」。
+        # 否则同一屏会并列出现两个「返回」；
+        # 登录/登出页同样关掉，见 NO_BACK_PATHS 的说明。
         explicit = None
     elif explicit is None:
         explicit = back_default or _back_target(request)

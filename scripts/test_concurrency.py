@@ -27,7 +27,6 @@
 运行：.venv\\Scripts\\python.exe scripts\\test_concurrency.py
 """
 
-import concurrent.futures
 import logging
 import os
 import sys

@@ -29,7 +29,7 @@ from regress_common import CSRFClient  # noqa: E402
 
 from app import db  # noqa: E402
 from app.main import app  # noqa: E402
-from app.services import log_service  # noqa: E402
+from app.services import embedding_service, log_service  # noqa: E402
 
 
 class Checker:
@@ -164,6 +164,26 @@ def main():
 
         empty = log_service.search(date_from="2000-01-01", date_to="2000-01-02")
         check("无结果时返回空列表而非报错", empty["rows"] == [] and empty["total"] == 0)
+
+        # 非法日期不能静默变成空结果：用户会以为「这几天真没有日志」。
+        # 必须给出可读提示（实测原先 ?date_from=abc 返回 200 空列表）。
+        from app.errors import BusinessError
+        bad_dates = []
+        for kw in [dict(date_from="abc"), dict(date_to="2026-13-45"),
+                   dict(date_from="2026-12-01", date_to="2026-01-01")]:
+            try:
+                log_service.search(**kw)
+                bad_dates.append(f"{kw} 未报错")
+            except BusinessError as exc:
+                if "日期" not in exc.message:
+                    bad_dates.append(f"{kw} 提示不明确：{exc.message}")
+        check("非法日期/倒序区间给出明确提示", not bad_dates, f"→ {bad_dates}")
+        for query in ["date_from=abc", "date_to=2026-13-45",
+                      "date_from=2026-12-01&date_to=2026-01-01"]:
+            r = c.get(f"/admin/logs?{query}")
+            check(f"日志页 ?{query} 提示而不是空列表",
+                  r.status_code == 400 and "日期" in r.text,
+                  f"→ {r.status_code}")
 
         # ------------------------------------------------------------------
         check.section("操作日志：对象与详情列的展示")
@@ -308,6 +328,30 @@ def main():
         check("不存在的作者返回 404", missing.status_code == 404,
               f"→ {missing.status_code}")
 
+        # 「只看还有在架图书的出版社」曾经整页 503：
+        # 计数子查询里 HAVING 引用了 SELECT 别名 title_on_shelf，而那个子查询
+        # 只 SELECT 了 b.publisher，seekdb 报 1054 Unknown column。这个筛选
+        # 与每一个排序键、关键字、类别都能组合，所以按组合逐一验证。
+        pub_combo_fail = []
+        for query in ["on_shelf=1", "on_shelf=1&sort=year&dir=desc",
+                      "on_shelf=1&sort=titles&dir=desc",
+                      "on_shelf=1&sort=on_shelf&dir=asc",
+                      "on_shelf=1&sort=copies&dir=asc",
+                      "on_shelf=1&kw=%E4%BA%BA%E6%B0%91",
+                      "on_shelf=1&cat=1", "on_shelf=1&page=2"]:
+            r = c.get(f"/publishers?{query}")
+            if r.status_code != 200:
+                pub_combo_fail.append(f"{query}→{r.status_code}")
+        check("「仅看在架」与各排序/筛选组合都可用", not pub_combo_fail,
+              f"→ {pub_combo_fail}")
+
+        on_shelf_total = db.query_value(
+            "SELECT COUNT(DISTINCT publisher) FROM book WHERE status = 'ON_SHELF'")
+        on_shelf_page = c.get("/publishers?on_shelf=1").text
+        check("「仅看在架」的总数与库一致",
+              f"共 {on_shelf_total} 家" in on_shelf_page,
+              f"库中 {on_shelf_total} 家")
+
         # ------------------------------------------------------------------
         check.section("出版社：信息库")
         pub_total = db.query_value("SELECT COUNT(DISTINCT publisher) FROM book")
@@ -399,6 +443,30 @@ def main():
         check("后台按可借册数升序", avail == sorted(avail), f"前 5 {avail[:5]}")
         check("后台图书列表有可排序表头",
               "sort=title" in c.get("/admin/books").text)
+
+        # ------------------------------------------------------------------
+        check.section("语义检索：类别校验与查询缓存")
+        ok_cat = db.query_value("SELECT MIN(category_id) FROM category")
+        bad = c.get("/search?q=%E4%B8%89%E4%BD%93&cat=999999")
+        check("不存在的类别给明确提示（不是「相似度低」）",
+              bad.status_code == 400 and "不存在" in bad.text,
+              f"→ {bad.status_code}")
+        good = c.get(f"/search?q=%E4%B8%89%E4%BD%93&cat={ok_cat}")
+        check("存在的类别可正常检索", good.status_code == 200, f"→ {good.status_code}")
+
+        # 同一句查询会有编码开销（约 190ms），重复查必须命中缓存
+        embedding_service.clear_query_cache()
+        q = "想看点人类文明被外星文明入侵后如何抗争的科幻小说"
+        first_hit = c.get("/search", params={"q": q})
+        second_hit = c.get("/search", params={"q": q})
+        info = embedding_service.cache_info()
+        check("同一查询命中缓存", info["hits"] >= 1, f"→ {info}")
+        check("缓存不改变结果",
+              first_hit.text.count('href="/books/') ==
+              second_hit.text.count('href="/books/'),
+              f"{first_hit.text.count('href=\"/books/')} vs "
+              f"{second_hit.text.count('href=\"/books/')}")
+        check("缓存容量有上限", info["maxsize"] == embedding_service.QUERY_CACHE_SIZE)
 
         # ------------------------------------------------------------------
         check.section("分页：越界回落与首末页按钮")
@@ -554,12 +622,31 @@ def main():
         # 登录页/登出/改密页的「上一级」是首页，而首页对未登录用户又重定向回
         # 登录页——指过去就是个点不动的环。实测曾在登录页出现「← 返回」，
         # 点了回到登录页同一屏。
+        #
+        # 断言必须用 data-fallback 而不是字符串 "back-btn"：
+        # base.html 的脚本里永远写着 `.back-btn`（事件委托的选择器），
+        # 那个字符串在每页都有，用它判断等于永远失败。
         for path in ["/login", "/logout", "/password"]:
             r = c.get(path, follow_redirects=False)
             if r.status_code == 200:
                 check(f"{path} 不渲染返回键（避免环）",
-                      "back-btn" not in r.text,
+                      "data-fallback=" not in r.text,
                       f"→ {r.status_code}")
+
+        # 光测「没有 referer」是不够的：真实用户从图书详情点「登录后借阅」、
+        # 或被 AuthRequired 从 /admin 踢回登录页时，浏览器会带上站内 referer。
+        # 这时登录页仍不能出现返回键——点回去要么又要登录（绕圈），
+        # 要么回到一屏已过期的表单。回归里必须带上 referer 再测一遍。
+        for ref_path in ["/books/1", "/admin", "/search", "/my",
+                         "/admin/borrows?status=ACTIVE"]:
+            r = c.get("/login", headers={"referer": f"http://testserver{ref_path}"})
+            check(f"带来源 {ref_path} 的登录页仍无返回键",
+                  r.status_code == 200 and "data-fallback=" not in r.text,
+                  f"→ {r.status_code}")
+        kicked = c.get("/login?next=/admin",
+                       headers={"referer": "http://testserver/admin"})
+        check("被踢回登录页时不显示返回键（否则点回去又登录）",
+              "data-fallback=" not in kicked.text)
 
     # ------------------------------------------------------------------
     # 全站扫一遍：不该再有 href="javascript:..." 这种死链

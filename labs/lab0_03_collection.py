@@ -7,8 +7,6 @@
     .venv\\Scripts\\python.exe labs\\lab0_03_collection.py
 """
 
-import os
-
 import embedding
 import pyseekdb
 from lab0_common import DB_CONF, main_guard, section
