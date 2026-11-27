@@ -230,6 +230,31 @@ def main():
                              (borrow_b,)) == 1)
         msg = act(c, f"/borrow/{borrow_b}/renew", {}, "/my")
         check("续借他人借阅被拒", "借阅记录不存在" in msg, f"→ {msg[:56]}")
+
+        # 关键：role=READER 但没有 reader 档案的账号不能绕过归属校验。
+        # 服务层用 expect_reader_id=None 表示「不校验」，若把缺失的 reader_id
+        # 也传成 None，归属校验会静默失效（实测可归还/续借任意借阅）。
+        ghost = PREFIX + "ghost"
+        db.execute(
+            "INSERT INTO sys_user (username, password_hash, role, real_name, status) "
+            "SELECT %s, password_hash, 'READER', '无档案账号', 'ACTIVE' "
+            "FROM sys_user WHERE username = 'reader01'", (ghost,))
+        login(c, ghost)
+        msg = act(c, f"/borrow/{borrow_b}/return", {}, "/books")
+        check("无档案账号归还他人借阅被拒",
+              "未绑定读者档案" in msg, f"→ {msg[:56]}")
+        check("该借阅仍未被人代还",
+              db.query_value("SELECT active_flag FROM borrow_record WHERE borrow_id = %s",
+                             (borrow_b,)) == 1)
+        msg = act(c, f"/borrow/{borrow_b}/renew", {}, "/books")
+        check("无档案账号续借他人借阅被拒",
+              "未绑定读者档案" in msg, f"→ {msg[:56]}")
+        check("该借阅续借次数未变",
+              db.query_value("SELECT renew_count FROM borrow_record WHERE borrow_id = %s",
+                             (borrow_b,)) == 0)
+        db.execute("DELETE FROM sys_user WHERE username = %s", (ghost,))
+        login(c, PREFIX + "01")
+
         db.execute("UPDATE borrow_record SET status='RETURNED', return_date='2026-10-05', "
                    "active_flag=NULL WHERE borrow_id = %s", (borrow_b,))
         db.execute("UPDATE book SET available_copies = available_copies + 1 "

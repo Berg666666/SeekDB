@@ -183,6 +183,6 @@ LEFT JOIN (
 --
 --   权限控制的三层落实：
 --     1. 会话层：SessionMiddleware 保存 user_id，每次请求校验账号状态
---     2. 服务层：require_role / require_reader 依赖注入校验角色
+--     2. 服务层：require_admin / require_reader 依赖注入校验角色
 --     3. 数据层：本人数据一律用会话中的 reader_id 拼 WHERE，不接受前端传入
 -- ----------------------------------------------------------------------------

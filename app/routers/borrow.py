@@ -12,6 +12,7 @@ from fastapi import APIRouter, Depends, Request
 from fastapi.responses import RedirectResponse
 
 from ..deps import CurrentUser, require_admin, require_reader, require_user
+from ..errors import BusinessError
 from ..security import flash
 from ..services import borrow_service
 from ..templating import render
@@ -24,8 +25,20 @@ def _ip(request):
 
 
 def _owner_scope(user):
-    """读者只能操作自己的记录；管理员不受限。"""
-    return None if user.is_admin else user.reader_id
+    """读者只能操作自己的记录；管理员不受限。
+
+    非管理员且**没有读者档案**时必须在这里拒绝。服务层用
+    `expect_reader_id=None` 表示「不做归属校验」，而普通读者的
+    `reader_id` 缺失时取值恰好也是 None，直接返回就等于把校验整体关掉。
+    实测：造一个 role=READER 但没有任何 reader 档案的账号，登录后能归还、
+    续借任意读者的借阅（IDOR）。这类账号只可能来自手工改库或数据损坏，
+    正常路径上成对创建/删除，因此按「无权限」处理才是正确的。
+    """
+    if user.is_admin:
+        return None
+    if not user.reader_id:
+        raise BusinessError("当前账号未绑定读者档案，请联系管理员", status=403)
+    return user.reader_id
 
 
 @router.get("/my")

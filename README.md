@@ -58,7 +58,7 @@ powershell -ExecutionPolicy Bypass -File scripts\start_db.ps1
 # 8. 启动 Web 应用，浏览器打开 http://127.0.0.1:8000
 powershell -ExecutionPolicy Bypass -File scripts\run_app.ps1
 
-# 9. 回归验证（图书/作者/类别 + 库存调整、读者、罚款缴纳、并发借还，共 238 项）
+# 9. 回归验证（图书/作者/类别 + 库存调整、读者、罚款缴纳、并发借还，共 242 项）
 .venv\Scripts\python.exe scripts\test_crud.py
 .venv\Scripts\python.exe scripts\test_reader_crud.py
 .venv\Scripts\python.exe scripts\test_fine_pay.py
@@ -70,6 +70,13 @@ powershell -ExecutionPolicy Bypass -File scripts\stop_db.ps1
 
 首次运行 `lab0_02_vector.py` / `lab0_03_collection.py` 会下载中文 Embedding 模型
 （`bge-small-zh-v1.5`，约 95 MB，走 `hf-mirror.com` 镜像），耗时约 30 秒。
+
+素材库自检（可选，改过 `assets/book_library` 后建议跑一次）：会校验数量/类别/编号连续
+/ISBN 校验位/封面哈希，并按当前内容重新打包 `assets/book_library.zip`。
+
+```powershell
+.venv\Scripts\python.exe scripts\validate_book_library.py
+```
 
 ## 目录结构
 
@@ -128,6 +135,7 @@ SeekDB/
 │  ├─ test_reader_crud.py              读者 CRUD 与账号/档案一致性回归
 │  ├─ test_fine_pay.py                 罚款双渠道缴纳与越权防护回归
 │  ├─ test_concurrency.py              并发与借还事务回归（8 线程 Barrier）
+│  ├─ validate_book_library.py         素材库自检 + 重新打包 book_library.zip
 │  └─ run_queries.py                   执行演示查询并格式化输出
 ├─ requirements.txt
 └─ .env.example

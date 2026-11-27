@@ -4,7 +4,9 @@
 - 每个操作一个短事务，事务内先 `SELECT ... FOR UPDATE` 锁住要改的行；
 - 校验失败直接抛 BusinessError，事务自动回滚，调用方只负责展示提示；
 - 审计日志与业务同事务写入，业务回滚则日志一并回滚；
-- 加锁顺序固定为「book → reader → borrow_record」，避免并发时形成死锁环。
+- 加锁顺序固定且无环：借书是 `book → reader`（`borrow_record` 只做无锁快照读 + 新行插入，
+  不需要加锁）；还书 / 登记遗失是 `borrow_record → book`；续借、结清罚款只锁 `borrow_record`。
+  不存在"A 持 book 等 borrow_record、B 持 borrow_record 等 book"的环。
 
 库存不变量（贯穿全部操作）：`available_copies = total_copies - 在借记录数`
   借出：在借 +1，available -1
