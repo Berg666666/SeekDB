@@ -25,6 +25,8 @@ if hasattr(sys.stdout, "reconfigure"):
 
 from fastapi.testclient import TestClient  # noqa: E402
 
+from regress_common import CSRFClient  # noqa: E402
+
 from app import db  # noqa: E402
 from app.main import app  # noqa: E402
 from app.services import log_service  # noqa: E402
@@ -73,7 +75,7 @@ def reader_names(html):
 def main():
     check = Checker()
 
-    with TestClient(app, raise_server_exceptions=False) as c:
+    with CSRFClient(app, raise_server_exceptions=False) as c:
         c.post("/login", data={"username": "admin", "password": "admin123"})
 
         # ------------------------------------------------------------------
@@ -221,6 +223,19 @@ def main():
         check("看板日志对象类型已翻译", not raw_targets, f"残留 {raw_targets[:3]}")
         check("看板日志与日志页用同一渲染（detail-key）",
               'class="detail-key"' in dash_body or "—" in dash_body)
+
+        # 动作常量与展示映射必须一一对应：新加一个动作却忘了配标签，
+        # 日志页就会直接显示 READER_FROZEN 这种原始英文（实测出现过）。
+        used = {r["action"] for r in db.query_all(
+            "SELECT DISTINCT action FROM operation_log")}
+        check("日志里出现的动作都有中文标签",
+              used <= set(log_service.ACTION_LABEL),
+              f"缺标签 {sorted(used - set(log_service.ACTION_LABEL))}")
+        grouped_actions = {a for members in log_service.ACTION_GROUP.values()
+                           for a in members}
+        check("日志里出现的动作都能按分组筛到",
+              used <= grouped_actions,
+              f"未被分组 {sorted(used - grouped_actions)}")
 
         # ------------------------------------------------------------------
         check.section("框架级错误：给页面而不是裸 JSON")
@@ -421,6 +436,20 @@ def main():
         check("读者端图书页码越界回落",
               pager_of(c.get("/books?page=999").text)["page"] == book_last)
 
+        reader_total = db.query_value("SELECT COUNT(*) FROM reader")
+        reader_last = -(-reader_total // 20)
+        readers_page = pager_of(c.get("/admin/readers").text)
+        if reader_last > 1:
+            check("读者管理分页页数 = ceil(读者数/20)",
+                  readers_page["pages"] == reader_last,
+                  f"共 {reader_total} 位 → {readers_page['pages']} 页")
+            check("读者管理页码越界回落",
+                  pager_of(c.get("/admin/readers?page=999").text)["page"]
+                  == reader_last)
+        else:
+            check("读者不足一页时不渲染分页条",
+                  readers_page["pages"] is None, f"共 {reader_total} 位")
+
         # ------------------------------------------------------------------
         check.section("参数校验：给页面而不是裸 JSON")
         for path in ["/authors?page=abc", "/books?cat=x", "/admin/borrows?page=zz"]:
@@ -433,6 +462,11 @@ def main():
         check("错误页点名有问题的参数", "page" in err.text or "参数" in err.text)
         check("错误页返回键不是 javascript:history.back",
               "back-btn" in err.text and "javascript:history.back" not in err.text)
+        # 路径参数错误只该暴露参数名，不能把内部来源前缀（path.book_id）端给用户
+        path_err = c.get("/books/abc")
+        check("路径参数错误只显示参数名",
+              "book_id" in path_err.text and "path.book_id" not in path_err.text,
+              f"→ {path_err.status_code}")
 
         # ------------------------------------------------------------------
         check.section("框架级错误：给页面而不是裸 JSON")
@@ -548,6 +582,66 @@ def main():
         if 'href="javascript:' in c.get(path).text
     ]
     check("渲染结果里也没有伪链接", not rendered_offenders, f"→ {rendered_offenders}")
+
+    # ------------------------------------------------------------------
+    # CSRF：会改变状态的请求必须带令牌，GET 一律放行
+    check.section("CSRF：无令牌的 POST 被拒")
+    clean = TestClient(app, raise_server_exceptions=False)
+    login_page = clean.get("/login")
+    token = re.search(r'<meta name="csrf-token" content="([^"]+)"',
+                      login_page.text)
+    check("页面渲染 CSRF meta 标签", token is not None)
+    token = token.group(1) if token else ""
+
+    def flash_text(client):
+        # POST 失败统一「回跳 + 顶部提示」，所以断言提示文案而不是状态码
+        html = client.get("/login").text
+        blocks = re.findall(r'<div class="alert[^"]*"[^>]*>(.*?)</div>', html, re.S)
+        return " ".join(re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", b)).strip()
+                        for b in blocks)
+
+    clean.post("/login", data={"username": "admin", "password": "admin123"},
+               follow_redirects=False)
+    check("无令牌登录被拒", "来源校验失败" in flash_text(clean),
+          f"→ {flash_text(clean)[:48]}")
+    check("被拒后未建立登录态",
+          clean.get("/admin", follow_redirects=False).status_code == 303)
+
+    clean.post("/login",
+               data={"username": "admin", "password": "admin123",
+                     "csrf_token": "forged-token"},
+               follow_redirects=False)
+    check("伪造令牌被拒", "来源校验失败" in flash_text(clean))
+
+    clean.post("/login",
+               data={"username": "admin", "password": "admin123",
+                     "csrf_token": token}, follow_redirects=False)
+    check("合法令牌可以登录",
+          clean.get("/admin", follow_redirects=False).status_code == 200)
+
+    rotated = re.search(r'<meta name="csrf-token" content="([^"]+)"',
+                        clean.get("/admin").text)
+    check("登录后令牌已轮换",
+          rotated is not None and rotated.group(1) != token)
+
+    clean.post("/logout", data={"csrf_token": token}, follow_redirects=False)
+    check("旧令牌登录后失效（不能用来登出）",
+          clean.get("/admin", follow_redirects=False).status_code == 200)
+
+    check("GET 页面不受 CSRF 影响", clean.get("/books").status_code == 200)
+
+    # 静态检查：新增表单时忘了加令牌，这里会直接失败
+    missing = []
+    for p in tpl_dir.rglob("*.html"):
+        text = p.read_text(encoding="utf-8")
+        for m in re.finditer(r"<form\b[^>]*>", text, re.S):
+            if not re.search(r'method\s*=\s*["\']?post', m.group(0), re.I):
+                continue
+            body = text[m.end():].split("</form>", 1)[0]
+            if "csrf_field" not in body:
+                missing.append(f"{p.relative_to(tpl_dir)}:"
+                               f"{' '.join(m.group(0).split())[:40]}")
+    check("所有 POST 表单都带令牌字段", not missing, f"→ {missing}")
 
     return check.summary()
 

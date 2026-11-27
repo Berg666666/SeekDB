@@ -10,6 +10,11 @@ from pathlib import Path
 BASE_DIR = Path(__file__).resolve().parent
 PROJECT_ROOT = BASE_DIR.parent
 
+# 数据库侧基准值（sql/01_schema.sql 的 ck_br_renew、sql/05_views.sql 的 v_overdue 写死）。
+# 应用配置若与之不一致，这里只告警并按数据库能接受的范围收敛，见 main.py 的启动自检。
+SCHEMA_MAX_RENEW = 2
+SCHEMA_FINE_PER_DAY = 0.20
+
 
 def _load_dotenv(path):
     """极简 .env 读取（KEY=VALUE），不为一个功能引入额外依赖。
@@ -59,6 +64,10 @@ class Settings:
     # --- 会话 ---------------------------------------------------------------
     session_secret = os.getenv("SESSION_SECRET", "dev-only-please-change-me")
     session_max_age = _env_int("SESSION_MAX_AGE", 8 * 3600)
+    # 走 HTTPS 时置 1：Cookie 加 Secure，避免会话凭证走明文链路
+    session_https_only = os.getenv("SESSION_HTTPS_ONLY", "0") == "1"
+    # 是否把异常原文显示在页面上。默认关闭，细节只进服务端日志。
+    debug_errors = os.getenv("DEBUG_ERRORS", "0") == "1"
 
     # --- 借阅规则（与 sql/01_schema.sql、docs/阶段三-数据库实现.md 一致） ----
     borrow_days = _env_int("BORROW_DAYS", 30)

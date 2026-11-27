@@ -107,11 +107,13 @@
             <td class="text-end text-nowrap">
               <a class="btn btn-sm btn-outline-primary" href="/admin/books/{{ b.book_id }}/edit">编辑</a>
               <form method="post" action="/admin/books/{{ b.book_id }}/stock" class="d-inline">
+                {{ csrf_field(request) }}
                 <input type="hidden" name="delta" value="1">
                 <input type="hidden" name="reason" value="PURCHASE">
                 <button class="btn btn-sm btn-outline-success" title="馆藏 +1 册（新购入库）">+1</button>
               </form>
               <form method="post" action="/admin/books/{{ b.book_id }}/status" class="d-inline">
+                {{ csrf_field(request) }}
                 <input type="hidden" name="status"
                        value="{{ 'OFF_SHELF' if b.status == 'ON_SHELF' else 'ON_SHELF' }}">
                 <button class="btn btn-sm btn-outline-secondary">
@@ -121,6 +123,7 @@
               {% if b.borrow_total == 0 %}
               <form method="post" action="/admin/books/{{ b.book_id }}/delete" class="d-inline"
                     onsubmit="return confirm('确认删除《{{ b.title }}》？\n该图书没有借阅历史，删除后不可恢复。');">
+                {{ csrf_field(request) }}
                 <button class="btn btn-sm btn-outline-danger">删除</button>
               </form>
               {% endif %}

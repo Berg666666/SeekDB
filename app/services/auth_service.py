@@ -1,15 +1,74 @@
-"""登录认证。"""
+"""登录认证。
+
+登录失败限流放在这里而不是路由层：认证是唯一的入口，
+路由层将来多一个（比如 API 登录）就会漏掉。
+"""
+
+import threading
+import time
 
 from .. import db
 from ..errors import BusinessError
 from ..security import verify_password
 from . import log_service
 
+# 同一用户名 10 分钟内失败 5 次 → 锁 60 秒。
+# 计数器在进程内存里，单进程 uvicorn 足够；多进程部署需换成共享存储。
+FAIL_WINDOW = 600
+FAIL_LIMIT = 5
+LOCK_SECONDS = 60
+_MAX_TRACKED = 1000
+
+_fails = {}          # 小写用户名 -> 失败时间戳列表
+_fails_lock = threading.Lock()
+
+
+def _prune(now, key=None):
+    """清掉窗口外的记录；顺便在表过大时整体回收一次。"""
+    if key is not None:
+        marks = [t for t in _fails.get(key, []) if now - t < FAIL_WINDOW]
+        if marks:
+            _fails[key] = marks
+        else:
+            _fails.pop(key, None)
+        return marks
+    for k in [k for k, v in _fails.items() if not v or now - v[-1] > FAIL_WINDOW]:
+        _fails.pop(k, None)
+
+
+def _assert_not_locked(username):
+    now = time.time()
+    with _fails_lock:
+        marks = _prune(now, username.lower())
+        remaining = (
+            marks[-1] + LOCK_SECONDS - now if len(marks) >= FAIL_LIMIT else 0
+        )
+    if remaining > 0:
+        raise BusinessError(
+            f"登录失败次数过多，请 {int(remaining) + 1} 秒后重试", status=429
+        )
+
+
+def _note_failure(username):
+    now = time.time()
+    key = username.lower()
+    with _fails_lock:
+        if len(_fails) > _MAX_TRACKED:
+            _prune(now)
+        _fails.setdefault(key, []).append(now)
+
+
+def _note_success(username):
+    with _fails_lock:
+        _fails.pop(username.lower(), None)
+
 
 def authenticate(username, password, ip=None):
     username = (username or "").strip()
     if not username or not password:
         raise BusinessError("请输入用户名和密码", status=401)
+
+    _assert_not_locked(username)
 
     row = db.query_one(
         "SELECT user_id, username, password_hash, role, real_name, status "
@@ -18,6 +77,7 @@ def authenticate(username, password, ip=None):
     )
     if not row or not verify_password(password, row["password_hash"]):
         # 不区分"用户不存在"与"密码错误"，避免账号枚举
+        _note_failure(username)
         log_service.record(
             None, "LOGIN_FAIL", "sys_user", None,
             f"username={username}", ip,
@@ -27,6 +87,7 @@ def authenticate(username, password, ip=None):
     if row["status"] != "ACTIVE":
         raise BusinessError("该账号已被禁用，请联系管理员", status=403)
 
+    _note_success(username)
     log_service.record(row["user_id"], "LOGIN", "sys_user", row["user_id"], None, ip)
     return row
 

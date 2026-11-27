@@ -6,6 +6,7 @@
 """
 
 from .. import db
+from ..config import settings
 from . import log_service
 
 
@@ -61,21 +62,32 @@ def category_stats():
 
 
 def monthly_trend(months=6):
+    # INTERVAL 的月份数不能用 %s 占位（会被当成常量表达式），
+    # 这里先转成 int 再拼进 SQL——和白名单排序是同一套思路：只允许整数。
+    months = max(1, min(int(months or 6), 60))
     return db.query_all(
         "SELECT DATE_FORMAT(borrow_date, '%Y-%m') AS ym, COUNT(*) AS borrow_count "
         "FROM borrow_record "
-        "WHERE borrow_date >= DATE_SUB(CURDATE(), INTERVAL 6 MONTH) "
+        f"WHERE borrow_date >= DATE_SUB(CURDATE(), INTERVAL {months} MONTH) "
         "GROUP BY ym ORDER BY ym"
     )
 
 
 def overdue_list(limit=20):
-    return db.query_all(
+    rows = db.query_all(
         "SELECT reader_no, reader_name, book_title, due_date, overdue_days, "
         "       estimated_fine FROM v_overdue "
         "ORDER BY overdue_days DESC LIMIT %s",
         (limit,),
     )
+    # 视图里的 estimated_fine 是 0.20 元/天 的 SQL 基准值，而实际扣款跟随
+    # FINE_PER_DAY 配置。这里按同一口径重算，避免「预计」和「实收」对不上
+    # （视图本身保留不动，sql/04_queries.sql 的演示仍基于它）。
+    for row in rows:
+        row["estimated_fine"] = round(
+            int(row["overdue_days"] or 0) * settings.fine_per_day, 2
+        )
+    return rows
 
 
 def reader_stats(limit=10):

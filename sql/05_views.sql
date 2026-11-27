@@ -91,6 +91,9 @@ LEFT JOIN (
 CREATE OR REPLACE VIEW v_overdue AS
 SELECT borrow_id, reader_no, reader_name, book_title, category,
        due_date, overdue_days,
+       -- 0.20 是 SQL 侧的基准值，保证 04_queries.sql 的演示查询自洽。
+       -- 应用侧的「预计罚款」按 FINE_PER_DAY 配置重算（stats_service.overdue_list），
+       -- 两边口径不同时要以配置为准——启动日志会对不一致告警。
        ROUND(overdue_days * 0.20, 2) AS estimated_fine
 FROM v_borrow_summary
 WHERE active_flag = 1 AND overdue_days > 0;

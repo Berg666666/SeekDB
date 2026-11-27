@@ -22,6 +22,8 @@ if hasattr(sys.stdout, "reconfigure"):
 
 from fastapi.testclient import TestClient  # noqa: E402
 
+from regress_common import CSRFClient  # noqa: E402
+
 from app import db  # noqa: E402
 from app.config import settings  # noqa: E402
 from app.main import app  # noqa: E402
@@ -125,7 +127,7 @@ def main():
     check = Checker()
     cleanup()
 
-    with TestClient(app, raise_server_exceptions=False) as c:
+    with CSRFClient(app, raise_server_exceptions=False) as c:
         c.post("/login", data={"username": "admin", "password": "admin123"})
         c.get("/admin")                                       # 清掉登录提示
 

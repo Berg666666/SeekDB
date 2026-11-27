@@ -15,23 +15,23 @@ import sys
 import time
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, ROOT)
 sys.path.insert(0, os.path.join(ROOT, "labs"))
 
-import embedding  # noqa: E402
 from lab0_common import connect, setup_console  # noqa: E402
+from labs.embedding import (  # noqa: E402  与 app.services.embedding_service 共用同一实例
+    DIM,
+    MODEL_NAME,
+    embed_documents,
+    to_sql_vector,
+)
+
+# 语义文本的唯一构造入口。以前脚本与应用各写一份，两边对「截断到 900 字」
+# 的处理不同：脚本不截断，超长简介会让两边算出的 source_hash 永远对不上
+# （脚本反复重算，应用侧又因 VARCHAR(900) 严格模式插入失败）。
+from app.services.embedding_service import build_source_text  # noqa: E402
 
 DB = "library"
-
-
-def build_source_text(row):
-    """构造用于向量化的语义文本。
-
-    只依赖业务字段，保证可由数据库独立重建，不依赖外部素材库文件。
-    """
-    book_id, title, publisher, year, category, description, authors = row
-    author_str = authors or "佚名"
-    return (f"书名：{title}；作者：{author_str}；类别：{category}；"
-            f"出版社：{publisher}；出版年：{year}；简介：{description}")
 
 
 def main():
@@ -64,7 +64,11 @@ def main():
     todo = []
     for row in books:
         bid = row[0]
-        text = build_source_text(row)
+        text = build_source_text({
+            "book_id": row[0], "title": row[1], "publisher": row[2],
+            "publish_year": row[3], "category": row[4],
+            "description": row[5], "authors": row[6],
+        })
         h = hashlib.sha256(text.encode("utf-8")).hexdigest()
         if args.all or existing.get(bid) != h:
             todo.append((bid, text, h))
@@ -91,10 +95,10 @@ def main():
     written = 0
     for i in range(0, len(todo), args.batch):
         chunk = todo[i:i + args.batch]
-        vecs = embedding.embed_documents([c[1] for c in chunk])
+        vecs = embed_documents([c[1] for c in chunk])
         rows = [
-            (chunk[j][0], chunk[j][1], chunk[j][2], embedding.MODEL_NAME,
-             embedding.DIM, embedding.to_sql_vector(vecs[j]))
+            (chunk[j][0], chunk[j][1], chunk[j][2], MODEL_NAME,
+             DIM, to_sql_vector(vecs[j]))
             for j in range(len(chunk))
         ]
         cur.executemany(

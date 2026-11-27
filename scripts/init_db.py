@@ -69,7 +69,8 @@ def split_statements(sql):
 
 
 def run_file(cur, path, verbose=False):
-    sql = open(path, encoding="utf-8").read()
+    with open(path, encoding="utf-8") as fh:
+        sql = fh.read()
     stmts = split_statements(sql)
     ok = 0
     t0 = time.time()

@@ -56,7 +56,8 @@
   <div class="card-header bg-white d-flex flex-wrap justify-content-between gap-2">
     <span class="fw-semibold">读者列表</span>
     <span class="text-muted-small">
-      {{ rows|length }} 位 · 点表头可排序（再点一次切换升降序）
+      共 {{ result.total }} 位 · 本页 {{ rows|length }} 位 ·
+      点表头可排序（再点一次切换升降序）
     </span>
   </div>
   <div class="card-body p-0">
@@ -117,6 +118,7 @@
                  href="/admin/readers/{{ r.reader_id }}/edit">编辑</a>
               <form method="post" action="/admin/readers/{{ r.reader_id }}/reader-status"
                     class="d-inline">
+                {{ csrf_field(request) }}
                 <input type="hidden" name="status"
                        value="{{ 'FROZEN' if r.reader_status == 'NORMAL' else 'NORMAL' }}">
                 <button class="btn btn-sm btn-outline-secondary">
@@ -125,6 +127,7 @@
               </form>
               <form method="post" action="/admin/readers/{{ r.reader_id }}/user-status"
                     class="d-inline">
+                {{ csrf_field(request) }}
                 <input type="hidden" name="status"
                        value="{{ 'DISABLED' if r.user_status == 'ACTIVE' else 'ACTIVE' }}">
                 <button class="btn btn-sm btn-outline-secondary">
@@ -140,5 +143,6 @@
       </table>
     </div>
   </div>
+  {{ ui.pager('/admin/readers', params, result, '位') }}
 </div>
 {% endblock %}

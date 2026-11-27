@@ -13,7 +13,7 @@ from fastapi.responses import RedirectResponse
 
 from ..deps import CurrentUser, require_admin, require_reader, require_user
 from ..errors import BusinessError
-from ..security import flash
+from ..security import flash, safe_referer_path
 from ..services import borrow_service
 from ..templating import render
 
@@ -128,6 +128,20 @@ def mark_lost(request: Request, borrow_id: int, user: CurrentUser = Depends(requ
     return RedirectResponse(_back(request, "/admin/borrows"), status_code=303)
 
 
+@router.post("/borrow/{borrow_id}/damaged")
+def mark_damaged(request: Request, borrow_id: int,
+                 user: CurrentUser = Depends(require_admin)):
+    """损坏登记：与遗失一样属于馆员核实后的处分，读者不能自行触发。"""
+    result = borrow_service.mark_damaged(borrow_id, user.user_id, _ip(request))
+    flash(
+        request,
+        f"《{result['title']}》已登记损坏并归还，该册仍留在馆藏，"
+        f"赔偿金额 {result['fine_amount']:.2f} 元（需到柜台缴纳）",
+        "warning",
+    )
+    return RedirectResponse(_back(request, "/admin/borrows"), status_code=303)
+
+
 # ---------------------------------------------------------------------------
 # 罚款：读者自助缴纳
 # ---------------------------------------------------------------------------
@@ -198,11 +212,4 @@ def pay_borrow_fines(request: Request, borrow_id: int,
 
 def _back(request, default):
     """操作完成后回到来源页，兼顾「我的借阅」和「后台借阅管理」。"""
-    referer = request.headers.get("referer") or ""
-    if referer:
-        from urllib.parse import urlparse
-
-        parsed = urlparse(referer)
-        if parsed.netloc in ("", request.url.netloc) and parsed.path:
-            return parsed.path + (f"?{parsed.query}" if parsed.query else "")
-    return default
+    return safe_referer_path(request, default)

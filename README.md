@@ -58,7 +58,7 @@ powershell -ExecutionPolicy Bypass -File scripts\start_db.ps1
 # 8. 启动 Web 应用，浏览器打开 http://127.0.0.1:8000
 powershell -ExecutionPolicy Bypass -File scripts\run_app.ps1
 
-# 9. 回归验证（图书/作者/类别、读者、罚款缴纳、并发借还、界面交互，共 351 项）
+# 9. 回归验证（图书/作者/类别、读者、罚款缴纳、并发借还、界面交互/CSRF，共 383 项）
 .venv\Scripts\python.exe scripts\test_crud.py
 .venv\Scripts\python.exe scripts\test_reader_crud.py
 .venv\Scripts\python.exe scripts\test_fine_pay.py
@@ -87,7 +87,8 @@ SeekDB/
 │  ├─ main.py                           入口：中间件、路由注册、统一异常处理
 │  ├─ config.py                         配置（全部可用环境变量覆盖）
 │  ├─ db.py                             连接池 + 事务上下文 + 查询辅助
-│  ├─ security.py                       bcrypt 口令、会话、flash 提示
+│  ├─ security.py                       bcrypt 口令、会话、flash 提示、来源页解析
+│  ├─ csrf.py                           表单令牌签发/轮换/校验（路由依赖）
 │  ├─ deps.py                           current_user / require_admin / require_reader
 │  ├─ errors.py                         BusinessError / AuthRequired
 │  ├─ templating.py                     模板环境与统一 render()
@@ -101,7 +102,7 @@ SeekDB/
 │  │  ├─ stats_service.py               统计报表
 │  │  ├─ embedding_service.py           向量构造、编码、增量同步
 │  │  └─ log_service.py                 审计日志
-│  ├─ templates/                        23 个页面模板
+│  ├─ templates/                        27 个模板（含 base 与宏）
 │  └─ static/                           Bootstrap 5.3（本地）+ app.css
 ├─ assets/book_library/                图书素材库（100 本、9 类、100 张封面）
 ├─ docs/
@@ -134,9 +135,10 @@ SeekDB/
 │  ├─ sync_embeddings.py               增量同步语义向量
 │  ├─ test_crud.py                     图书/作者/类别 CRUD、库存调整、乐观锁回归
 │  ├─ test_reader_crud.py              读者 CRUD 与账号/档案一致性回归
-│  ├─ test_fine_pay.py                 罚款双渠道缴纳与越权防护回归
+│  ├─ test_fine_pay.py                 罚款双渠道缴纳、损坏赔偿与越权防护回归
 │  ├─ test_concurrency.py              并发与借还事务回归（8 线程 Barrier）
-│  ├─ test_ui_features.py              排序/筛选/维度页/返回键/错误页回归
+│  ├─ test_ui_features.py              排序/筛选/维度页/返回键/错误页/CSRF 回归
+│  ├─ regress_common.py                回归脚本共用：自动携带 CSRF 令牌的 TestClient
 │  ├─ validate_book_library.py         素材库自检 + 重新打包 book_library.zip
 │  └─ run_queries.py                   执行演示查询并格式化输出
 ├─ requirements.txt
@@ -163,6 +165,19 @@ SEEKDB_PORT=2881
 SEEKDB_USER=root
 SEEKDB_PASSWORD=
 ```
+
+安全相关的三项（同样在 `.env.example` 里）：
+
+| 变量 | 默认 | 说明 |
+|---|---|---|
+| `SESSION_SECRET` | `dev-only-please-change-me` | 保持默认值时启动日志会告警：拿到源码即可伪造会话 |
+| `SESSION_HTTPS_ONLY` | `0` | 走 HTTPS 时置 `1`，会话 Cookie 带 `Secure` |
+| `DEBUG_ERRORS` | `0` | 置 `1` 才把异常原文显示在错误页；默认只写服务端日志 |
+
+登录失败限流：同一用户名 10 分钟内失败 5 次即锁 60 秒（见 `app/services/auth_service.py`）。
+写操作另有表单令牌（CSRF）：每个 POST 表单带 `csrf_field`，服务端在路由依赖里校验，
+登录/登出会轮换令牌（见 `app/csrf.py`）。
+借阅规则里的 `MAX_RENEW` 受 `sql/01_schema.sql` 的 `ck_br_renew` 约束上限为 2，填更大只会被钳到 2 并在启动日志告警。
 
 ## 已知限制
 

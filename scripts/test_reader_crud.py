@@ -22,6 +22,8 @@ if hasattr(sys.stdout, "reconfigure"):
 
 from fastapi.testclient import TestClient  # noqa: E402
 
+from regress_common import CSRFClient  # noqa: E402
+
 from app import db  # noqa: E402
 from app.main import app  # noqa: E402
 
@@ -178,7 +180,7 @@ def main():
     check = Checker()
     cleanup()
 
-    with TestClient(app, raise_server_exceptions=False) as c:
+    with CSRFClient(app, raise_server_exceptions=False) as c:
         c.post("/login", data={"username": "admin", "password": "admin123"})
         c.get("/admin")
 
@@ -273,6 +275,7 @@ def main():
         check("被拒后上限未变", reader_row(PREFIX + "01")["max_borrow"] == 8)
 
         check.section("读者证冻结：能登录、不能借书")
+        log_start = db.query_value("SELECT COALESCE(MAX(log_id), 0) FROM operation_log")
         c.get("/admin/readers")
         msg = act(c, f"/admin/readers/{row['reader_id']}/reader-status",
                   {"status": "FROZEN"}, "/admin/readers")
@@ -323,6 +326,31 @@ def main():
                data={"status": "ACTIVE"}, follow_redirects=False)
         check("可启用", reader_row(PREFIX + "01")["user_status"] == "ACTIVE")
         check("启用后恢复登录", can_login(c, PREFIX + "01", "test1234"))
+
+        check.section("状态变更写入规范动作名")
+        since = {r["action"] for r in db.query_all(
+            "SELECT DISTINCT action FROM operation_log WHERE log_id > %s",
+            (log_start,))}
+        check("冻结/解冻写入 READER_STATUS", "READER_STATUS" in since,
+              f"→ {sorted(since)}")
+        check("启用/禁用写入 USER_STATUS", "USER_STATUS" in since,
+              f"→ {sorted(since)}")
+        legacy = {"READER_FROZEN", "READER_NORMAL",
+                  "ACCOUNT_ACTIVE", "ACCOUNT_DISABLED"}
+        check("没有把状态值拼进动作名", not (since & legacy),
+              f"→ {sorted(since & legacy)}")
+
+        check.section("登录失败限流")
+        ghost = PREFIX + "-nosuch"
+        for _ in range(5):
+            c.post("/login", data={"username": ghost, "password": "wrong"},
+                   follow_redirects=False)
+        c.post("/login", data={"username": ghost, "password": "wrong"},
+               follow_redirects=False)
+        msg = " ".join(flashes(c.get("/admin").text))
+        check("连续失败后提示暂时锁定", "登录失败次数过多" in msg,
+              f"→ {msg[:60]}")
+        check("正常账号不受影响", can_login(c, PREFIX + "01", "test1234"))
 
         check.section("重置密码")
         c.post("/login", data={"username": "admin", "password": "admin123"},

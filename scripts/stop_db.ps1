@@ -8,8 +8,12 @@
 
 $ErrorActionPreference = 'Continue'
 
+# 与 start_db.ps1 / status_db.ps1 保持一致：未设置环境变量时默认 Ubuntu，
+# 否则 `wsl -d ''` 会失败而 systemctl stop 静默不执行，只剩下一句「已停止」的假象。
+$Distro = $env:SEEKDB_WSL_DISTRO; if (-not $Distro) { $Distro = 'Ubuntu' }
+
 Write-Host "停止 seekdb 服务 ..."
-wsl -d $env:SEEKDB_WSL_DISTRO -u root -- systemctl stop seekdb 2>$null
+wsl -d $Distro -u root -- systemctl stop seekdb 2>$null
 
 Write-Host "关闭 WSL 虚拟机（同时结束保活进程） ..."
 wsl --shutdown

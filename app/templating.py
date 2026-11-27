@@ -5,13 +5,14 @@ render() 把每个页面都要的上下文（当前用户、一次性提示、�
 """
 
 from pathlib import Path
-from urllib.parse import urlencode, urlparse
+from urllib.parse import urlencode
 
 from fastapi.templating import Jinja2Templates
 
 from .config import settings
+from .csrf import get_token, hidden_field
 from .deps import get_current_user
-from .security import pop_flash
+from .security import pop_flash, safe_referer_path
 
 BASE_DIR = Path(__file__).resolve().parent
 templates = Jinja2Templates(directory=str(BASE_DIR / "templates"))
@@ -93,6 +94,9 @@ templates.env.globals["sort_url"] = sort_url
 templates.env.globals["sort_indicator"] = sort_indicator
 templates.env.globals["filter_url"] = _filter_url
 templates.env.globals["page_url"] = _page_url
+# 每个 POST 表单都要带令牌；暴露成全局函数，模板里写 {{ csrf_field(request) }}
+templates.env.globals["csrf_field"] = hidden_field
+templates.env.globals["csrf_token"] = get_token
 
 
 def _parent_of(path):
@@ -135,22 +139,16 @@ def _parent_of(path):
 def _back_target(request):
     """来源页；用于顶部「返回」键。
 
-    只认本站来源，且要排除三种情况，否则按钮会变成点了没反应的死键：
-      1. 登录页——「登录后返回」会把人送回登录页；
-      2. **与当前页相同的路径**——表单 POST 完是 303 重定向回本页，
-         此时 referer 就是本页自己，退回原地看着像没反应（实测踩到）；
-      3. 站外地址——开放重定向。
+    只有「本站、非当前页、不是登录/登出页」的来源才可用，
+    否则按钮会变成点了没反应的死键（或把人送回登录页）。
     来源页不可用时回落到父页面；父页面也没有就不渲染按钮。
     """
-    referer = request.headers.get("referer") or ""
-    if referer:
-        parsed = urlparse(referer)
-        same_site = not parsed.netloc or parsed.netloc == request.url.netloc
-        path = parsed.path or ""
-        if (same_site and path and path not in ("/login", "/logout")
-                and path != request.url.path):
-            return path + (f"?{parsed.query}" if parsed.query else "")
-    return _parent_of(request.url.path)
+    return (
+        safe_referer_path(
+            request, None, allow_self=False, block=("/login", "/logout")
+        )
+        or _parent_of(request.url.path)
+    )
 
 
 def render(request, template_name, status_code=200, back_default=None,

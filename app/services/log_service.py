@@ -29,6 +29,7 @@ ACTION_LABEL = {
     "RETURN": "还书",
     "RENEW": "续借",
     "MARK_LOST": "登记遗失",
+    "MARK_DAMAGED": "登记损坏",
     "PAY_FINE": "缴纳罚款",
     "BOOK_CREATE": "新增图书",
     "BOOK_UPDATE": "修改图书",
@@ -48,18 +49,28 @@ ACTION_LABEL = {
     "READER_STATUS": "读者证状态",
     "USER_STATUS": "账号状态",
     "RESET_PASSWORD": "重置密码",
+    # 历史数据兼容：早期版本把状态值拼进了动作名（READER_FROZEN 等），
+    # 新写入统一用 READER_STATUS / USER_STATUS + detail 里的状态值。
+    # 这几个键只为让旧日志仍然显示中文、仍能被「读者」分组筛到。
+    "READER_NORMAL": "解冻读者证",
+    "READER_FROZEN": "冻结读者证",
+    "ACCOUNT_ACTIVE": "启用账号",
+    "ACCOUNT_DISABLED": "禁用账号",
 }
 
 # 动作语义分组，用于「按类型筛选」，比让人记住 20 个常量友好
 ACTION_GROUP = {
-    "借还": ("BORROW", "RETURN", "RENEW", "MARK_LOST"),
+    "借还": ("BORROW", "RETURN", "RENEW", "MARK_LOST", "MARK_DAMAGED"),
     "罚款": ("PAY_FINE",),
     "图书": ("BOOK_CREATE", "BOOK_UPDATE", "BOOK_DELETE",
              "BOOK_ON_SHELF", "BOOK_OFF_SHELF", "STOCK_ADJUST"),
     "作者/类别": ("AUTHOR_CREATE", "AUTHOR_UPDATE", "AUTHOR_DELETE",
                   "CATEGORY_CREATE", "CATEGORY_UPDATE", "CATEGORY_DELETE"),
     "读者": ("READER_CREATE", "READER_UPDATE", "READER_DELETE",
-             "READER_STATUS", "USER_STATUS", "RESET_PASSWORD"),
+             "READER_STATUS", "USER_STATUS", "RESET_PASSWORD",
+             # 历史动作名，见 ACTION_LABEL 的说明
+             "READER_NORMAL", "READER_FROZEN",
+             "ACCOUNT_ACTIVE", "ACCOUNT_DISABLED"),
     "登录": ("LOGIN", "LOGIN_FAIL", "LOGOUT", "CHANGE_PASSWORD"),
     "系统": ("INIT",),
 }

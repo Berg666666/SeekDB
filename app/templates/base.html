@@ -3,6 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  {# 供脚本/回归测试取用：POST 时放进 X-CSRF-Token 头即可 #}
+  <meta name="csrf-token" content="{{ csrf_token(request) }}">
   <title>{% block title %}{{ app_name }}{% endblock %}</title>
   <link rel="icon" type="image/svg+xml" href="/static/favicon.svg">
   <link rel="stylesheet" href="/static/vendor/bootstrap.min.css">
@@ -68,6 +70,7 @@
         <li class="nav-item"><a class="nav-link" href="/password">修改密码</a></li>
         <li class="nav-item">
           <form method="post" action="/logout" class="d-inline">
+            {{ csrf_field(request) }}
             <button class="btn btn-sm btn-outline-light ms-lg-2">退出</button>
           </form>
         </li>

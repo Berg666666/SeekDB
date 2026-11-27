@@ -9,10 +9,11 @@
 
 from fastapi import APIRouter, Depends, Request
 from fastapi.responses import RedirectResponse
+from starlette.concurrency import run_in_threadpool
 
 from ..deps import CurrentUser, require_admin
 from ..errors import BusinessError
-from ..security import flash
+from ..security import flash, safe_referer_path
 from ..services import (
     book_service,
     borrow_service,
@@ -33,14 +34,7 @@ def _ip(request):
 
 def _back(request, default):
     """维护操作后回到来源页（保留筛选条件），只允许站内地址。"""
-    from urllib.parse import urlparse
-
-    referer = request.headers.get("referer") or ""
-    if referer:
-        parsed = urlparse(referer)
-        if parsed.netloc in ("", request.url.netloc) and parsed.path:
-            return parsed.path + (f"?{parsed.query}" if parsed.query else "")
-    return default
+    return safe_referer_path(request, default)
 
 
 @router.get("")
@@ -95,6 +89,7 @@ def readers(
     user_status: str = "",
     sort: str = "",
     dir: str = "",
+    page: int = 1,
     user: CurrentUser = Depends(require_admin),
 ):
     result = reader_service.search_readers(
@@ -103,10 +98,12 @@ def readers(
         user_status=user_status or None,
         sort=sort or None,
         dir=dir or None,
+        page=page,
     )
     return render(
         request,
         "admin/readers.html",
+        result=result,
         rows=result["rows"],
         kw=kw,
         status=status,
@@ -160,7 +157,9 @@ def reader_edit(
 @router.post("/readers/new")
 async def reader_create(request: Request, user: CurrentUser = Depends(require_admin)):
     form = await request.form()
-    created = reader_service.create_reader(form, user.user_id, _ip(request))
+    created = await run_in_threadpool(
+        reader_service.create_reader, form, user.user_id, _ip(request)
+    )
     flash(
         request,
         f"已新增读者「{created['real_name']}」（证号 {created['reader_no']}，"
@@ -176,7 +175,9 @@ async def reader_update(
     request: Request, reader_id: int, user: CurrentUser = Depends(require_admin)
 ):
     form = await request.form()
-    updated = reader_service.update_reader(reader_id, form, user.user_id, _ip(request))
+    updated = await run_in_threadpool(
+        reader_service.update_reader, reader_id, form, user.user_id, _ip(request)
+    )
     flash(request, f"已保存读者「{updated['real_name']}」", "success")
     if updated["changed"]:
         flash(request, "改动：" + "；".join(updated["changed"]), "info")
@@ -189,8 +190,10 @@ async def reader_status(
 ):
     form = await request.form()
     target = (form.get("status") or "").strip()
-    result = reader_service.set_reader_status(reader_id, target, user.user_id,
-                                              _ip(request))
+    result = await run_in_threadpool(
+        reader_service.set_reader_status, reader_id, target, user.user_id,
+        _ip(request),
+    )
     label = reader_service.READER_STATUS_LABEL[result["status"]]
     message = f"读者证 {result['reader_no']} 已设为「{label}」"
     if result["status"] == "FROZEN" and result["active_borrow"]:
@@ -205,8 +208,10 @@ async def user_status(
 ):
     form = await request.form()
     target = (form.get("status") or "").strip()
-    result = reader_service.set_user_status(reader_id, target, user.user_id,
-                                            _ip(request))
+    result = await run_in_threadpool(
+        reader_service.set_user_status, reader_id, target, user.user_id,
+        _ip(request),
+    )
     label = reader_service.USER_STATUS_LABEL[result["status"]]
     message = f"账号 {result['username']} 已设为「{label}」"
     if result["status"] == "DISABLED":
@@ -221,8 +226,10 @@ async def reader_reset_password(
 ):
     form = await request.form()
     password = (form.get("new_password") or "").strip()
-    result = reader_service.reset_password(reader_id, password, user.user_id,
-                                           _ip(request))
+    result = await run_in_threadpool(
+        reader_service.reset_password, reader_id, password, user.user_id,
+        _ip(request),
+    )
     flash(request, f"账号 {result['username']} 的密码已重置", "success")
     return RedirectResponse(f"/admin/readers/{reader_id}/edit", status_code=303)
 
@@ -364,10 +371,14 @@ def book_edit(
 @router.post("/books/new")
 async def book_create(request: Request, user: CurrentUser = Depends(require_admin)):
     form = await request.form()
-    created = book_service.create_book(form, user.user_id, _ip(request))
+    created = await run_in_threadpool(
+        book_service.create_book, form, user.user_id, _ip(request)
+    )
 
     # 事务已提交，再做耗时编码；失败不回滚图书，只提示
-    sync = embedding_service.sync_after_change(created["book_id"])
+    sync = await run_in_threadpool(
+        embedding_service.sync_after_change, created["book_id"]
+    )
     flash(request, f"已新增《{created['title']}》", "success")
     flash(request, sync["message"], "info" if sync["ok"] else "warning")
     return RedirectResponse(f"/admin/books/{created['book_id']}/edit", status_code=303)
@@ -378,9 +389,11 @@ async def book_update(
     request: Request, book_id: int, user: CurrentUser = Depends(require_admin)
 ):
     form = await request.form()
-    updated = book_service.update_book(book_id, form, user.user_id, _ip(request))
+    updated = await run_in_threadpool(
+        book_service.update_book, book_id, form, user.user_id, _ip(request)
+    )
 
-    sync = embedding_service.sync_after_change(book_id)
+    sync = await run_in_threadpool(embedding_service.sync_after_change, book_id)
     flash(request, f"已保存《{updated['title']}》", "success")
     flash(request, sync["message"], "info" if sync["ok"] else "warning")
     if updated["description_changed"] and sync["changed"]:
@@ -398,7 +411,9 @@ async def book_status(
 ):
     form = await request.form()
     target = (form.get("status") or "").strip()
-    result = book_service.set_book_status(book_id, target, user.user_id, _ip(request))
+    result = await run_in_threadpool(
+        book_service.set_book_status, book_id, target, user.user_id, _ip(request)
+    )
     flash(
         request,
         f"《{result['title']}》已{book_service.STATUS_ACTION[result['status']]}",
@@ -413,7 +428,8 @@ async def book_stock(
 ):
     """库存增减。只动册数，不碰书目字段，因此不需要提交整个编辑表单。"""
     form = await request.form()
-    result = book_service.adjust_stock(
+    result = await run_in_threadpool(
+        book_service.adjust_stock,
         book_id, form.get("delta"), (form.get("reason") or "").strip(),
         user.user_id, _ip(request),
     )
@@ -507,7 +523,9 @@ def author_edit(
 @router.post("/authors/new")
 async def author_create(request: Request, user: CurrentUser = Depends(require_admin)):
     form = await request.form()
-    created = catalog_service.create_author(form, user.user_id, _ip(request))
+    created = await run_in_threadpool(
+        catalog_service.create_author, form, user.user_id, _ip(request)
+    )
     flash(request, f"已新增作者「{created['name']}」", "success")
     return RedirectResponse("/admin/authors", status_code=303)
 
@@ -517,7 +535,9 @@ async def author_update(
     request: Request, author_id: int, user: CurrentUser = Depends(require_admin)
 ):
     form = await request.form()
-    updated = catalog_service.update_author(author_id, form, user.user_id, _ip(request))
+    updated = await run_in_threadpool(
+        catalog_service.update_author, author_id, form, user.user_id, _ip(request)
+    )
     flash(request, f"已保存作者「{updated['name']}」", "success")
     return RedirectResponse(f"/admin/authors/{author_id}/edit", status_code=303)
 
@@ -561,7 +581,9 @@ def category_edit(
 @router.post("/categories/new")
 async def category_create(request: Request, user: CurrentUser = Depends(require_admin)):
     form = await request.form()
-    created = catalog_service.create_category(form, user.user_id, _ip(request))
+    created = await run_in_threadpool(
+        catalog_service.create_category, form, user.user_id, _ip(request)
+    )
     flash(request, f"已新增类别「{created['name']}」", "success")
     return RedirectResponse("/admin/categories", status_code=303)
 
@@ -571,8 +593,9 @@ async def category_update(
     request: Request, category_id: int, user: CurrentUser = Depends(require_admin)
 ):
     form = await request.form()
-    updated = catalog_service.update_category(
-        category_id, form, user.user_id, _ip(request)
+    updated = await run_in_threadpool(
+        catalog_service.update_category,
+        category_id, form, user.user_id, _ip(request),
     )
     flash(request, f"已保存类别「{updated['name']}」", "success")
     return RedirectResponse("/admin/categories", status_code=303)

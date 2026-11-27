@@ -18,13 +18,17 @@
 from datetime import timedelta
 
 from .. import db
-from ..config import settings
+from ..config import SCHEMA_MAX_RENEW, settings
 from ..errors import BusinessError
 from ..sorting import BORROW_SORTER, page_window
 from . import log_service
 
 REASON_LABEL = {"OVERDUE": "逾期", "LOST": "遗失", "DAMAGED": "损坏"}
 STATUS_LABEL = {"BORROWED": "在借", "RETURNED": "已归还", "LOST": "遗失"}
+
+# sql/01_schema.sql 的 ck_br_renew 把 renew_count 限制在 0~2，配置填更大也只会撞 CHECK。
+# 这里统一收敛到数据库能接受的范围，启动日志会告警（见 main._check_config）。
+MAX_RENEW = max(1, min(settings.max_renew, SCHEMA_MAX_RENEW))
 
 
 def _today(cur):
@@ -43,6 +47,7 @@ def _price_of(cur, book_id):
 # ---------------------------------------------------------------------------
 # 借书
 # ---------------------------------------------------------------------------
+@db.retry_on_conflict
 def borrow_book(reader_id, book_id, operator_id, ip=None):
     with db.transaction() as cur:
         cur.execute(
@@ -151,6 +156,7 @@ def _load_borrow_for_update(cur, borrow_id, expect_reader_id=None):
 # ---------------------------------------------------------------------------
 # 还书
 # ---------------------------------------------------------------------------
+@db.retry_on_conflict
 def return_book(borrow_id, operator_id, ip=None, expect_reader_id=None):
     with db.transaction() as cur:
         rec = _load_borrow_for_update(cur, borrow_id, expect_reader_id)
@@ -200,13 +206,14 @@ def return_book(borrow_id, operator_id, ip=None, expect_reader_id=None):
 # ---------------------------------------------------------------------------
 # 续借
 # ---------------------------------------------------------------------------
+@db.retry_on_conflict
 def renew_book(borrow_id, operator_id, ip=None, expect_reader_id=None):
     with db.transaction() as cur:
         rec = _load_borrow_for_update(cur, borrow_id, expect_reader_id)
         if rec["status"] != "BORROWED" or rec["active_flag"] != 1:
             raise BusinessError("只有「在借」状态的记录可以续借")
-        if rec["renew_count"] >= settings.max_renew:
-            raise BusinessError(f"每册最多续借 {settings.max_renew} 次，已达上限")
+        if rec["renew_count"] >= MAX_RENEW:
+            raise BusinessError(f"每册最多续借 {MAX_RENEW} 次，已达上限")
 
         today = _today(cur)
         if rec["due_date"] < today:
@@ -239,6 +246,7 @@ def renew_book(borrow_id, operator_id, ip=None, expect_reader_id=None):
 # ---------------------------------------------------------------------------
 # 遗失
 # ---------------------------------------------------------------------------
+@db.retry_on_conflict
 def mark_lost(borrow_id, operator_id, ip=None):
     with db.transaction() as cur:
         rec = _load_borrow_for_update(cur, borrow_id)
@@ -281,6 +289,57 @@ def mark_lost(borrow_id, operator_id, ip=None):
     return {"borrow_id": borrow_id, "title": book["title"], "fine_amount": amount}
 
 
+@db.retry_on_conflict
+def mark_damaged(borrow_id, operator_id, ip=None):
+    """登记损坏：书留在馆藏继续流通，按书价比例收取赔偿。
+
+    与「遗失」的区别是这一册并没有消失，所以 total_copies 不变、
+    available_copies +1；库存不变量 available = total - 在借 依然成立。
+
+    赔偿金额按 DAMAGED_RATIO（默认 50%）计算，且属于「需馆员核实」的
+    罚款原因：读者不能自助缴纳（见 SELF_PAY_REASONS），只能柜台结算。
+    """
+    with db.transaction() as cur:
+        rec = _load_borrow_for_update(cur, borrow_id)
+        if rec["status"] != "BORROWED" or rec["active_flag"] != 1:
+            raise BusinessError("只有「在借」状态的记录可以登记损坏")
+
+        cur.execute(
+            "SELECT title, price FROM book WHERE book_id = %s FOR UPDATE",
+            (rec["book_id"],),
+        )
+        book = cur.fetchone()
+        price = (
+            float(book["price"]) if book["price"] is not None
+            else settings.fallback_price
+        )
+        amount = round(price * settings.damaged_ratio, 2)
+        today = _today(cur)
+
+        if amount > 0:
+            cur.execute(
+                "INSERT INTO fine_record (borrow_id, amount, reason, status) "
+                "VALUES (%s, %s, 'DAMAGED', 'UNPAID')",
+                (borrow_id, amount),
+            )
+        cur.execute(
+            "UPDATE borrow_record SET status = 'RETURNED', return_date = %s, "
+            "active_flag = NULL WHERE borrow_id = %s",
+            (today, borrow_id),
+        )
+        # 与还书一致：这一册回到可借库；total_copies 不动（书还在馆里）
+        cur.execute(
+            "UPDATE book SET available_copies = available_copies + 1 WHERE book_id = %s",
+            (rec["book_id"],),
+        )
+        log_service.write(
+            cur, operator_id, "MARK_DAMAGED", "borrow_record", borrow_id,
+            f"reader_id={rec['reader_id']} book_id={rec['book_id']} fine={amount}", ip,
+        )
+
+    return {"borrow_id": borrow_id, "title": book["title"], "fine_amount": amount}
+
+
 # ---------------------------------------------------------------------------
 # 罚款
 # ---------------------------------------------------------------------------
@@ -316,6 +375,7 @@ def _load_fine_for_update(cur, fine_id, expect_reader_id=None):
     return fine
 
 
+@db.retry_on_conflict
 def pay_fine(fine_id, operator_id, ip=None, channel="COUNTER", expect_reader_id=None):
     """结算单笔罚款。
 
@@ -373,6 +433,7 @@ def unpaid_fines(reader_id):
     return rows
 
 
+@db.retry_on_conflict
 def pay_all_fines(reader_id, operator_id, ip=None, channel="ONLINE",
                   expect_reader_id=None):
     """一次性结清该读者的全部「可自助缴纳」罚款。
@@ -426,6 +487,7 @@ def pay_all_fines(reader_id, operator_id, ip=None, channel="ONLINE",
     }
 
 
+@db.retry_on_conflict
 def pay_fines_of_borrow(borrow_id, operator_id, ip=None, channel="COUNTER"):
     """后台按「一次借阅」结清罚款。
 

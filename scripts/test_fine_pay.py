@@ -23,6 +23,8 @@ if hasattr(sys.stdout, "reconfigure"):
 
 from fastapi.testclient import TestClient  # noqa: E402
 
+from regress_common import CSRFClient  # noqa: E402
+
 from app import db  # noqa: E402
 from app.main import app  # noqa: E402
 
@@ -180,7 +182,7 @@ def main():
     cat_id = db.query_value(
         "SELECT category_id FROM category ORDER BY category_id LIMIT 1")
 
-    with TestClient(app, raise_server_exceptions=False) as c:
+    with CSRFClient(app, raise_server_exceptions=False) as c:
         a = make_reader(PREFIX + "01", "罚款测试甲", "RF0001")
         b = make_reader(PREFIX + "02", "罚款测试乙", "RF0002")
         book = make_book(cat_id)
@@ -313,6 +315,55 @@ def main():
                    "active_flag=NULL WHERE borrow_id = %s", (borrow_a,))
         db.execute("UPDATE book SET available_copies = available_copies + 1 "
                    "WHERE book_id = %s", (book,))
+
+        check.section("损坏登记：书留在馆藏，按书价 50% 计罚")
+        borrow_d, _ = make_borrow(a["reader_id"], book, "RETURNED")
+        db.execute("UPDATE borrow_record SET status='BORROWED', return_date=NULL, "
+                   "active_flag=1 WHERE borrow_id = %s", (borrow_d,))
+        db.execute("UPDATE book SET available_copies = available_copies - 1 "
+                   "WHERE book_id = %s", (book,))
+        total_before = db.query_value(
+            "SELECT total_copies FROM book WHERE book_id = %s", (book,))
+        avail_before = db.query_value(
+            "SELECT available_copies FROM book WHERE book_id = %s", (book,))
+
+        login(c, PREFIX + "01")
+        msg = act(c, f"/borrow/{borrow_d}/damaged", {}, "/my")
+        check("读者无权登记损坏", "仅管理员可用" in msg, f"→ {msg[:60]}")
+        check("该借阅仍为在借",
+              db.query_value("SELECT status FROM borrow_record WHERE borrow_id = %s",
+                             (borrow_d,)) == "BORROWED")
+
+        login(c, "admin", "admin123")
+        msg = act(c, f"/borrow/{borrow_d}/damaged", {}, "/admin/borrows")
+        check("管理员可登记损坏", "登记损坏" in msg, f"→ {msg[:60]}")
+        fine_dmg = db.query_value(
+            "SELECT MAX(fine_id) FROM fine_record WHERE borrow_id = %s", (borrow_d,))
+        dmg = fine_row(fine_dmg)
+        check("原因为 DAMAGED", dmg["reason"] == "DAMAGED", f"→ {dmg['reason']}")
+        check("金额为书价 50%（50→25）", float(dmg["amount"]) == 25.00,
+              f"→ {dmg['amount']}")
+        check("罚款未缴", dmg["status"] == "UNPAID")
+        check("借阅已结束",
+              db.query_value("SELECT status FROM borrow_record WHERE borrow_id = %s",
+                             (borrow_d,)) == "RETURNED")
+        check("馆藏总数不变",
+              db.query_value("SELECT total_copies FROM book WHERE book_id = %s",
+                             (book,)) == total_before)
+        check("可借数回到原值（书仍在馆）",
+              db.query_value("SELECT available_copies FROM book WHERE book_id = %s",
+                             (book,)) == avail_before + 1)
+
+        login(c, PREFIX + "01")
+        msg = act(c, f"/my/fines/{fine_dmg}/pay", {}, "/my?tab=fines")
+        check("损坏赔偿不能自助缴纳", "柜台" in msg, f"→ {msg[:60]}")
+        check("罚款仍为未缴", fine_row(fine_dmg)["status"] == "UNPAID")
+
+        login(c, "admin", "admin123")
+        msg = act(c, f"/fines/{fine_dmg}/pay", {}, "/admin/borrows")
+        check("柜台可结清损坏赔偿", "已代收" in msg, f"→ {msg[:60]}")
+        check("结清后状态为 PAID", fine_row(fine_dmg)["status"] == "PAID",
+              f"→ {fine_row(fine_dmg)['pay_channel']}")
 
         check.section("柜台代缴（管理员，可结清遗失赔偿）")
         login(c, "admin", "admin123")

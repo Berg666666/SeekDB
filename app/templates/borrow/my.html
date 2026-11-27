@@ -103,9 +103,11 @@
                 <td class="text-end text-nowrap">
                   {% if b.active_flag == 1 %}
                   <form method="post" action="/borrow/{{ b.borrow_id }}/renew" class="d-inline">
+                    {{ csrf_field(request) }}
                     <button class="btn btn-sm btn-outline-secondary">续借</button>
                   </form>
                   <form method="post" action="/borrow/{{ b.borrow_id }}/return" class="d-inline">
+                    {{ csrf_field(request) }}
                     <button class="btn btn-sm btn-primary">归还</button>
                   </form>
                   {% else %}—{% endif %}
@@ -140,6 +142,7 @@
       </div>
       {% if payable_count %}
       <form method="post" action="/my/fines/pay-all">
+        {{ csrf_field(request) }}
         <button class="btn btn-warning">全部缴纳（{{ payable_total|money }}）</button>
       </form>
       {% endif %}
@@ -181,6 +184,7 @@
                 <td class="text-end text-nowrap">
                   {% if f.status == 'UNPAID' and f.self_payable %}
                   <form method="post" action="/my/fines/{{ f.fine_id }}/pay" class="d-inline">
+                    {{ csrf_field(request) }}
                     <button class="btn btn-sm btn-warning">缴纳</button>
                   </form>
                   {% elif f.status == 'UNPAID' %}

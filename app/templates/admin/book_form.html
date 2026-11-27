@@ -20,6 +20,7 @@
   </div>
   <div class="d-flex gap-2">
     <form method="post" action="/admin/books/{{ book.book_id }}/resync">
+      {{ csrf_field(request) }}
       <button class="btn btn-sm btn-outline-primary">重建向量</button>
     </form>
     <a class="btn btn-sm btn-outline-secondary" href="/books/{{ book.book_id }}">查看读者端页面</a>
@@ -30,6 +31,7 @@
 
 <form method="post"
       action="{{ '/admin/books/new' if not book else '/admin/books/' ~ book.book_id ~ '/edit' }}">
+  {{ csrf_field(request) }}
   {% if book %}
   {# 乐观锁：带上打开页面时的版本，若他处已修改则拒绝覆盖 #}
   <input type="hidden" name="expected_updated_at"
@@ -205,6 +207,8 @@
 
 {% if book %}
 {# 库存调整的载体表单：控件在侧栏，通过 form="stock-form" 关联到这里 #}
-<form id="stock-form" method="post" action="/admin/books/{{ book.book_id }}/stock"></form>
+<form id="stock-form" method="post" action="/admin/books/{{ book.book_id }}/stock">
+  {{ csrf_field(request) }}
+</form>
 {% endif %}
 {% endblock %}

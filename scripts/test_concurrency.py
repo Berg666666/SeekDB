@@ -371,7 +371,7 @@ def test_max_borrow_boundary(check):
 def test_http_concurrent(check):
     check.section("场景 6：HTTP 层并发（完整链路）")
     # 不用 with：避免每次进入上下文都跑 lifespan 把共享连接池关掉
-    from fastapi.testclient import TestClient
+    from regress_common import CSRFClient
 
     from app.main import app
 
@@ -380,7 +380,7 @@ def test_http_concurrent(check):
     clients = []
     try:
         for i, reader in enumerate(readers):
-            client = TestClient(app, raise_server_exceptions=False)
+            client = CSRFClient(app, raise_server_exceptions=False)
             client.post("/login",
                         data={"username": f"{PREFIX}{60 + i:02d}",
                               "password": "reader123"},

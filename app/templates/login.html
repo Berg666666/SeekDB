@@ -14,6 +14,7 @@
     <div class="card shadow-sm">
       <div class="card-body p-4">
         <form method="post" action="/login">
+          {{ csrf_field(request) }}
           <input type="hidden" name="next" value="{{ next_url }}">
           <div class="mb-3">
             <label class="form-label" for="username">用户名</label>
@@ -36,8 +37,8 @@
         <div>管理员：<code>admin</code> / <code>admin123</code></div>
         <div>读者：<code>reader01</code> … <code>reader26</code> / <code>reader123</code></div>
         <div class="mt-2 text-warning-emphasis">
-          其中 reader23、reader24 为冻结读者证，reader25、reader26 为证件过期，
-          可用于演示借阅校验。
+          其中 reader23 为冻结读者证，reader24 为账号已禁用（同时冻结），
+          reader25、reader26 为证件过期，可用于演示登录与借阅校验。
         </div>
       </div>
     </div>

@@ -86,6 +86,7 @@
               {% if a.book_count == 0 %}
               <form method="post" action="/admin/authors/{{ a.author_id }}/delete" class="d-inline"
                     onsubmit="return confirm('确认删除作者「{{ a.name }}」？');">
+                {{ csrf_field(request) }}
                 <button class="btn btn-sm btn-outline-danger">删除</button>
               </form>
               {% endif %}

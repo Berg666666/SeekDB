@@ -78,6 +78,7 @@
         <div class="mt-3 d-flex flex-wrap gap-2">
           {% if user and not user.is_admin and book.status == 'ON_SHELF' %}
           <form method="post" action="/books/{{ book.book_id }}/borrow">
+            {{ csrf_field(request) }}
             <button class="btn btn-primary" {{ 'disabled' if book.available_copies <= 0 }}>
               {{ '立即借阅' if book.available_copies > 0 else '暂无可借复本' }}
             </button>

@@ -93,17 +93,26 @@
             <td class="text-end text-nowrap">
               {% if r.active_flag == 1 %}
               <form method="post" action="/borrow/{{ r.borrow_id }}/renew" class="d-inline">
+                {{ csrf_field(request) }}
                 <button class="btn btn-sm btn-outline-secondary">续借</button>
               </form>
               <form method="post" action="/borrow/{{ r.borrow_id }}/return" class="d-inline">
+                {{ csrf_field(request) }}
                 <button class="btn btn-sm btn-primary">还书</button>
               </form>
               <form method="post" action="/borrow/{{ r.borrow_id }}/lost" class="d-inline"
                     onsubmit="return confirm('确认将该借阅登记为遗失？该册将从馆藏中注销并按书价 2 倍计罚。');">
+                {{ csrf_field(request) }}
                 <button class="btn btn-sm btn-outline-danger">遗失</button>
+              </form>
+              <form method="post" action="/borrow/{{ r.borrow_id }}/damaged" class="d-inline"
+                    onsubmit="return confirm('确认将该借阅登记为损坏？图书仍留在馆藏，按书价 50% 计罚（需柜台缴纳）。');">
+                {{ csrf_field(request) }}
+                <button class="btn btn-sm btn-outline-warning">损坏</button>
               </form>
               {% elif r.fine_status == 'UNPAID' %}
               <form method="post" action="/borrow/{{ r.borrow_id }}/pay-fines" class="d-inline">
+                {{ csrf_field(request) }}
                 <button class="btn btn-sm btn-success">结清罚款</button>
               </form>
               {% else %}—{% endif %}

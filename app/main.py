@@ -3,10 +3,10 @@
 import logging
 import time
 from contextlib import asynccontextmanager
-from urllib.parse import quote, urlparse
+from urllib.parse import quote
 
 import pymysql
-from fastapi import FastAPI, Request
+from fastapi import Depends, FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
@@ -14,10 +14,16 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 from starlette.middleware.sessions import SessionMiddleware
 
 from . import db
-from .config import BASE_DIR, settings
+from .config import (
+    BASE_DIR,
+    SCHEMA_FINE_PER_DAY,
+    SCHEMA_MAX_RENEW,
+    settings,
+)
+from .csrf import require_csrf
 from .errors import AuthRequired, BusinessError
 from .routers import ROUTERS
-from .security import flash
+from .security import flash, safe_referer_path
 from .templating import render
 
 logging.basicConfig(
@@ -27,9 +33,43 @@ logging.basicConfig(
 )
 log = logging.getLogger("library")
 
+DEFAULT_SESSION_SECRET = "dev-only-please-change-me"
+
+# RequestValidationError 的 loc 首段是参数来源标记，不是参数名
+_LOC_SOURCES = ("query", "path", "body", "header", "cookie")
+
+
+def _check_config():
+    """启动自检：把「配置与数据库约束/默认安全值不一致」的问题显式说出来。
+
+    这些都是静默失败：配了不生效，或者一改就撞约束，用户只会看到
+    「数据库操作失败」。启动日志里说清楚，比事后排查便宜得多。
+    """
+    if settings.session_secret == DEFAULT_SESSION_SECRET:
+        log.warning(
+            "SESSION_SECRET 仍是默认值，任何拿到源码的人都能伪造会话 Cookie；"
+            "请设置环境变量 SESSION_SECRET"
+        )
+    if not settings.session_https_only:
+        log.info("SESSION_HTTPS_ONLY=0：Cookie 未加 Secure 标记（本地 HTTP 验证属正常）")
+    if settings.max_renew > SCHEMA_MAX_RENEW:
+        log.warning(
+            "MAX_RENEW=%s 超过数据库约束 ck_br_renew 的上限 %s，续借次数按 %s 生效",
+            settings.max_renew, SCHEMA_MAX_RENEW, SCHEMA_MAX_RENEW,
+        )
+    if abs(settings.fine_per_day - SCHEMA_FINE_PER_DAY) > 1e-9:
+        log.warning(
+            "FINE_PER_DAY=%.2f 与 v_overdue 的基准 %.2f 不同："
+            "逾期罚款与统计页的预计罚款按 %.2f 计算，"
+            "sql/04_queries.sql 里直接查视图时仍是 %.2f",
+            settings.fine_per_day, SCHEMA_FINE_PER_DAY,
+            settings.fine_per_day, SCHEMA_FINE_PER_DAY,
+        )
+
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
+    _check_config()
     if db.init_pool():
         log.info("数据库连通 %s:%s/%s", settings.db_host, settings.db_port, settings.db_name)
     else:
@@ -55,14 +95,16 @@ app.add_middleware(
     session_cookie="libsess",
     max_age=settings.session_max_age,
     same_site="lax",
-    https_only=False,
+    https_only=settings.session_https_only,
 )
 
 app.mount("/static", StaticFiles(directory=str(BASE_DIR / "static")), name="static")
 app.mount("/covers", StaticFiles(directory=str(settings.covers_dir)), name="covers")
 
 for _router in ROUTERS:
-    app.include_router(_router)
+    # CSRF 校验挂在装配处而不是每个路由上：新增路由不会再漏掉一行装饰器。
+    # 只对 POST/PUT/PATCH/DELETE 生效，GET 页面不受影响（见 app/csrf.py）。
+    app.include_router(_router, dependencies=[Depends(require_csrf)])
 
 
 @app.get("/favicon.ico", include_in_schema=False)
@@ -93,16 +135,8 @@ def _wants_json(request: Request):
 
 
 def _safe_referer(request: Request):
-    """只回跳本站地址，防止被拿来做开放重定向。"""
-    referer = request.headers.get("referer") or ""
-    if not referer:
-        return None
-    parsed = urlparse(referer)
-    if parsed.netloc not in ("", request.url.netloc):
-        return None
-    if not parsed.path:
-        return None
-    return parsed.path + (f"?{parsed.query}" if parsed.query else "")
+    """表单失败后的回跳目标：只回跳本站地址，防止被拿来做开放重定向。"""
+    return safe_referer_path(request, None)
 
 
 @app.exception_handler(AuthRequired)
@@ -187,8 +221,10 @@ async def handle_validation_error(request: Request, exc: RequestValidationError)
     """
     fields = []
     for err in exc.errors():
-        # loc 形如 ("query", "page")；跳过来源标记，只留参数名
-        name = ".".join(str(p) for p in err.get("loc", ()) if p != "query")
+        # loc 形如 ("query", "page") / ("path", "book_id")；跳过来源标记，只留参数名
+        name = ".".join(
+            str(p) for p in err.get("loc", ()) if str(p) not in _LOC_SOURCES
+        )
         if name and name not in fields:
             fields.append(name)
     message = "请求参数格式不正确"
@@ -221,9 +257,16 @@ async def handle_db_unavailable(request: Request, exc: Exception):
 
 @app.exception_handler(pymysql.err.MySQLError)
 async def handle_sql_error(request: Request, exc: Exception):
-    log.exception("SQL 执行失败")
-    message = "数据库操作失败"
-    hint = str(exc)
+    code = exc.args[0] if getattr(exc, "args", None) else None
+    if code in db.RETRYABLE_CODES:
+        # 死锁/锁等待：事务已回滚，重试也没成功，属于瞬时冲突，不是数据问题
+        log.warning("数据库并发冲突 %s：%s", code, exc)
+        message = "操作冲突，请稍后重试"
+        hint = "同一份数据正在被其他操作修改，请重新提交"
+    else:
+        log.exception("SQL 执行失败")
+        message = "数据库操作失败"
+        hint = str(exc) if settings.debug_errors else "详细原因已记录在服务端日志"
     if _wants_json(request):
         return JSONResponse({"ok": False, "message": message}, status_code=400)
     return render(
@@ -245,5 +288,5 @@ async def handle_unexpected(request: Request, exc: Exception):
         hide_back=True,
         code=500,
         message=message,
-        hint=f"{type(exc).__name__}: {exc}",
+        hint=f"{type(exc).__name__}: {exc}" if settings.debug_errors else None,
     )

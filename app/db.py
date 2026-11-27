@@ -6,8 +6,10 @@
 3. 连接归还前统一 rollback，避免上一位使用者的未提交事务污染下一位。
 """
 
+import functools
 import queue
 import threading
+import time
 from contextlib import contextmanager
 
 import pymysql
@@ -93,6 +95,35 @@ class _Pool:
 
 _pool = None
 _pool_lock = threading.Lock()
+
+# 并发写冲突：1213 死锁、1205 锁等待超时。
+# 这两类错误的共同点是**事务已被数据库整体回滚**，所以重试整个操作是安全的。
+RETRYABLE_CODES = (1213, 1205)
+
+
+def retry_on_conflict(func=None, *, attempts=2):
+    """数据库并发冲突时重试整个业务操作。
+
+    只包住「一个短事务」级别的函数（借书 / 还书 / 续借 / 登记遗失 / 缴罚款）：
+    这些函数每次调用都自己开事务，第一次失败时事务已回滚，重试不会留下半截数据。
+    重试仍失败则把异常抛给上层，由 main.py 翻译成友好提示。
+    """
+
+    def decorate(fn):
+        @functools.wraps(fn)
+        def wrapper(*args, **kwargs):
+            for attempt in range(attempts):
+                try:
+                    return fn(*args, **kwargs)
+                except pymysql.err.OperationalError as exc:
+                    code = exc.args[0] if exc.args else None
+                    if attempt + 1 >= attempts or code not in RETRYABLE_CODES:
+                        raise
+                    time.sleep(0.05 * (attempt + 1))
+
+        return wrapper
+
+    return decorate(func) if func is not None else decorate
 
 
 def _get_pool():

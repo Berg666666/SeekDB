@@ -23,6 +23,7 @@ from . import log_service
 
 DEFAULT_PASSWORD = "reader123"
 MAX_BORROW_MIN, MAX_BORROW_MAX = 1, 20
+READER_PAGE_SIZE = 20
 READER_STATUS_LABEL = {"NORMAL": "正常", "FROZEN": "已冻结"}
 USER_STATUS_LABEL = {"ACTIVE": "正常", "DISABLED": "已禁用"}
 
@@ -64,14 +65,18 @@ def get_reader(reader_id):
     return row
 
 
-def search_readers(keyword=None, status=None, user_status=None, sort=None, dir=None):
+def search_readers(keyword=None, status=None, user_status=None, sort=None, dir=None,
+                   page=1, page_size=READER_PAGE_SIZE):
     """维护列表：支持按证号/姓名/用户名搜索，按证件状态与账号状态筛选。
 
     排序走 `sorting.READER_SORTER` 白名单，默认按证号升序——
     读者证号是柜台找人时唯一能顺着念出来的键。
+
+    分页与其他列表一致：先按同一组筛选条件算总数，再取当前页；
+    否则「第 2 页」既没有总数也拿不到按钮状态。
     """
     from ..services.book_service import _escape_like
-    from ..sorting import READER_SORTER
+    from ..sorting import READER_SORTER, page_window
 
     where, params = [], {}
     if keyword:
@@ -88,18 +93,26 @@ def search_readers(keyword=None, status=None, user_status=None, sort=None, dir=N
         params["us"] = user_status
 
     key, dirn, order = READER_SORTER.resolve(sort, dir)
+    where_sql = (" WHERE " + " AND ".join(where)) if where else ""
+
+    total = db.query_value(
+        "SELECT COUNT(*) AS n FROM v_reader_admin" + where_sql, params, default=0
+    )
+    win = page_window(total, page, page_size)
 
     sql = (
         "SELECT reader_id, user_id, username, reader_no, reader_name, phone, "
         "       max_borrow, reader_status, user_status, register_date, expire_date, "
         "       active_borrow, total_borrow, overdue_borrow, unpaid_fine, "
         "       (expire_date < CURDATE()) AS is_expired "
-        "FROM v_reader_admin"
+        "FROM v_reader_admin" + where_sql +
+        " ORDER BY " + order +
+        " LIMIT %(limit)s OFFSET %(offset)s"
     )
-    if where:
-        sql += " WHERE " + " AND ".join(where)
-    sql += " ORDER BY " + order
-    return {"rows": db.query_all(sql, params), "sort": key, "dir": dirn}
+    rows = db.query_all(
+        sql, dict(params, limit=win["page_size"], offset=win["offset"])
+    )
+    return {"rows": rows, "sort": key, "dir": dirn, **win}
 
 
 # ---------------------------------------------------------------------------
@@ -141,7 +154,7 @@ def _parse_date(value, label):
         raise BusinessError(f"{label}格式应为 YYYY-MM-DD") from None
 
 
-def _check_username(username, exclude_user_id=None):
+def _check_username(username, exclude_user_id=None, cur=None):
     if not username:
         raise BusinessError("用户名不能为空")
     if len(username) < 3 or len(username) > 50:
@@ -153,7 +166,14 @@ def _check_username(username, exclude_user_id=None):
     if exclude_user_id:
         sql += " AND user_id <> %s"
         params.append(exclude_user_id)
-    if db.query_one(sql, tuple(params)):
+    if cur is not None:
+        # 在事务内必须复用调用方的游标：另取一条连接会多占一个池连接，
+        # 池很小时（SEEKDB_POOL_SIZE=1）直接把自己卡死到超时。
+        cur.execute(sql, tuple(params))
+        exists = cur.fetchone()
+    else:
+        exists = db.query_one(sql, tuple(params))
+    if exists:
         raise BusinessError(f"用户名「{username}」已被占用")
     return username
 
@@ -176,15 +196,19 @@ def _check_dates(register_date, expire_date):
     return register_date, expire_date
 
 
-def _generate_reader_no():
+def _generate_reader_no(cur=None):
     """读证号规则：R + 4 位年份 + 3 位序号，如 R2026027。
 
     取当年已有的最大序号 +1，不使用 COUNT(*)：删过中间记录后 COUNT 会重复。
+    cur 用于事务内复用调用方的连接（见 _check_username 的说明）。
     """
     prefix = f"R{date.today().year}"
-    rows = db.query_all(
-        "SELECT reader_no FROM reader WHERE reader_no LIKE %s", (prefix + "%",)
-    )
+    sql = "SELECT reader_no FROM reader WHERE reader_no LIKE %s"
+    if cur is not None:
+        cur.execute(sql, (prefix + "%",))
+        rows = cur.fetchall()
+    else:
+        rows = db.query_all(sql, (prefix + "%",))
     biggest = 0
     for row in rows:
         tail = row["reader_no"][len(prefix):]
@@ -232,7 +256,7 @@ def create_reader(form, operator_id, ip=None):
 
     with db.transaction() as cur:
         if not reader_no:
-            reader_no = _generate_reader_no()
+            reader_no = _generate_reader_no(cur)
         cur.execute("SELECT reader_id FROM reader WHERE reader_no = %s", (reader_no,))
         if cur.fetchone():
             raise BusinessError(f"读者证号「{reader_no}」已存在")
@@ -296,7 +320,7 @@ def update_reader(reader_id, form, operator_id, ip=None):
         if not old:
             raise BusinessError("读者不存在", status=404)
 
-        _check_username(username, exclude_user_id=old["user_id"])
+        _check_username(username, exclude_user_id=old["user_id"], cur=cur)
         if reader_no != old["reader_no"]:
             cur.execute(
                 "SELECT reader_id FROM reader WHERE reader_no = %s AND reader_id <> %s",
@@ -373,7 +397,7 @@ def set_reader_status(reader_id, status, operator_id, ip=None):
         )
         active = cur.fetchone()["n"]
         log_service.write(
-            cur, operator_id, f"READER_{status}", "reader", reader_id,
+            cur, operator_id, "READER_STATUS", "reader", reader_id,
             f"reader_no={row['reader_no']} {row['status']}→{status} active={active}", ip,
         )
 
@@ -408,7 +432,7 @@ def set_user_status(reader_id, status, operator_id, ip=None):
             (status, row["user_id"]),
         )
         log_service.write(
-            cur, operator_id, f"ACCOUNT_{status}", "sys_user", row["user_id"],
+            cur, operator_id, "USER_STATUS", "sys_user", row["user_id"],
             f"username={row['username']} {row['status']}→{status}", ip,
         )
 
