@@ -64,9 +64,14 @@ def get_reader(reader_id):
     return row
 
 
-def search_readers(keyword=None, status=None, user_status=None):
-    """维护列表：支持按证号/姓名/用户名搜索，按证件状态与账号状态筛选。"""
+def search_readers(keyword=None, status=None, user_status=None, sort=None, dir=None):
+    """维护列表：支持按证号/姓名/用户名搜索，按证件状态与账号状态筛选。
+
+    排序走 `sorting.READER_SORTER` 白名单，默认按证号升序——
+    读者证号是柜台找人时唯一能顺着念出来的键。
+    """
     from ..services.book_service import _escape_like
+    from ..sorting import READER_SORTER
 
     where, params = [], {}
     if keyword:
@@ -82,6 +87,8 @@ def search_readers(keyword=None, status=None, user_status=None):
         where.append("user_status = %(us)s")
         params["us"] = user_status
 
+    key, dirn, order = READER_SORTER.resolve(sort, dir)
+
     sql = (
         "SELECT reader_id, user_id, username, reader_no, reader_name, phone, "
         "       max_borrow, reader_status, user_status, register_date, expire_date, "
@@ -91,8 +98,8 @@ def search_readers(keyword=None, status=None, user_status=None):
     )
     if where:
         sql += " WHERE " + " AND ".join(where)
-    sql += " ORDER BY reader_no"
-    return db.query_all(sql, params)
+    sql += " ORDER BY " + order
+    return {"rows": db.query_all(sql, params), "sort": key, "dir": dirn}
 
 
 # ---------------------------------------------------------------------------

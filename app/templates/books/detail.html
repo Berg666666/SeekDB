@@ -50,13 +50,18 @@
           <dt class="col-sm-2 text-body-secondary">作者</dt>
           <dd class="col-sm-10">
             {% for a in book.author_list %}
-            <a href="/authors?kw={{ a.name|urlencode }}" class="text-decoration-none">{{ a.name }}</a>
+            <a href="/authors/{{ a.author_id }}" class="text-decoration-none"
+               title="查看该作者的作品库">{{ a.name }}</a>
             {% if a.country %}<span class="text-muted-small">（{{ a.country }}）</span>{% endif %}
             {% if not loop.last %}、{% endif %}
             {% else %}佚名{% endfor %}
           </dd>
           <dt class="col-sm-2 text-body-secondary">出版社</dt>
-          <dd class="col-sm-10">{{ book.publisher }}（{{ book.publish_year }}）</dd>
+          <dd class="col-sm-10">
+            <a href="/publishers/{{ book.publisher|urlencode }}" class="text-decoration-none"
+               title="查看该出版社的书目">{{ book.publisher }}</a>
+            （{{ book.publish_year }}）
+          </dd>
           <dt class="col-sm-2 text-body-secondary">ISBN</dt>
           <dd class="col-sm-10"><code>{{ book.isbn }}</code></dd>
           <dt class="col-sm-2 text-body-secondary">定价</dt>

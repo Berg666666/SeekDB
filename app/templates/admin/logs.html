@@ -1,35 +1,97 @@
 {% extends "base.html" %}
+{% import "_macros.html" as ui %}
 {% block title %}操作日志 · {{ app_name }}{% endblock %}
 
 {% block content %}
 <h1 class="h4 mb-3">操作日志</h1>
-<p class="text-body-secondary small">
+<p class="text-body-secondary small mb-3">
   关键业务操作与业务数据同事务写入 <code>operation_log</code>：业务回滚则日志一并回滚。
+  「对象」列给出可读名称与跳转链接，「详情」列把原始 <code>k=v</code> 串拆成分段标签。
 </p>
+
+<form class="card shadow-sm mb-3" method="get" action="/admin/logs">
+  {# 提交筛选时保留当前排序 #}
+  <input type="hidden" name="sort" value="{{ sort }}">
+  <input type="hidden" name="dir" value="{{ dir }}">
+  <div class="card-body">
+    <div class="row g-2 align-items-end">
+      <div class="col-12 col-lg-4">
+        <label class="form-label small mb-1">关键字</label>
+        <input class="form-control" name="kw" value="{{ kw }}"
+               placeholder="详情 / 对象编号 / 账号">
+      </div>
+      <div class="col-6 col-lg-2">
+        <label class="form-label small mb-1">操作类型</label>
+        <select class="form-select" name="group">
+          <option value="">全部</option>
+          {% for g in options.groups %}
+          <option value="{{ g.value }}" {{ 'selected' if group == g.value }}>
+            {{ g.label }}{% if g.count %}（{{ g.count }}）{% endif %}
+          </option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-6 col-lg-2">
+        <label class="form-label small mb-1">对象类型</label>
+        <select class="form-select" name="target">
+          <option value="">全部</option>
+          {% for t in options.targets %}
+          <option value="{{ t.value }}" {{ 'selected' if target == t.value }}>
+            {{ t.label }}（{{ t.count }}）
+          </option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-6 col-lg-2">
+        <label class="form-label small mb-1">起始日期</label>
+        <input class="form-control" type="date" name="date_from" value="{{ date_from }}">
+      </div>
+      <div class="col-6 col-lg-2">
+        <label class="form-label small mb-1">截止日期</label>
+        <input class="form-control" type="date" name="date_to" value="{{ date_to }}">
+      </div>
+      <div class="col-6 d-grid"><button class="btn btn-primary">筛选</button></div>
+      <div class="col-6 d-grid">
+        <a class="btn btn-outline-secondary" href="/admin/logs">重置</a>
+      </div>
+    </div>
+  </div>
+</form>
+
 <div class="card shadow-sm">
+  <div class="card-header bg-white d-flex flex-wrap justify-content-between gap-2">
+    <span class="fw-semibold">日志明细</span>
+    <span class="text-muted-small">
+      共 {{ result.total }} 条 · 点表头可排序（再点一次切换升降序）
+    </span>
+  </div>
   <div class="card-body p-0">
-    <div class="table-responsive" style="max-height: 70vh; overflow-y: auto;">
+    <div class="table-responsive" style="max-height: 68vh; overflow-y: auto;">
       <table class="table table-sm table-hover align-middle mb-0 table-sticky">
         <thead class="table-light">
-          <tr><th style="width:150px;">时间</th><th style="width:150px;">操作</th>
-              <th style="width:140px;">账号</th><th style="width:180px;">对象</th><th>详情</th><th style="width:120px;">IP</th></tr>
+          <tr>
+            {{ ui.sort_th('时间', 'time', '/admin/logs', params, width='150px') }}
+            {{ ui.sort_th('操作', 'action', '/admin/logs', params, width='160px') }}
+            {{ ui.sort_th('账号', 'user', '/admin/logs', params, width='140px') }}
+            {{ ui.sort_th('对象', 'target', '/admin/logs', params, width='180px') }}
+            {{ ui.plain_th('详情') }}
+            {{ ui.plain_th('IP', width='120px') }}
+          </tr>
         </thead>
         <tbody>
           {% for l in rows %}
           <tr>
             <td class="small text-nowrap">{{ l.created_at }}</td>
-            <td><span class="badge text-bg-light text-body">{{ l.action }}</span></td>
-            <td class="small">{{ l.real_name or l.username or '—' }}</td>
-            <td class="small text-body-secondary">{{ l.target_type or '—' }} {{ ('#' ~ l.target_id) if l.target_id }}</td>
-            <td class="small text-body-secondary">{{ l.detail or '' }}</td>
+            {{ ui.log_cells(l) }}
             <td class="small text-body-secondary">{{ l.ip or '—' }}</td>
           </tr>
           {% else %}
-          <tr><td colspan="6" class="text-center text-body-secondary py-4">暂无日志</td></tr>
+          {{ ui.empty_row(6, '没有符合条件的日志') }}
           {% endfor %}
         </tbody>
       </table>
     </div>
   </div>
+  {{ ui.pager('/admin/logs', params, result, '条') }}
 </div>
 {% endblock %}

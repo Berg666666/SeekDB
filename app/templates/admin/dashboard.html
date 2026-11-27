@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% import "_macros.html" as ui %}
 {% block title %}统计看板 · {{ app_name }}{% endblock %}
 
 {% block content %}
@@ -154,10 +155,7 @@
               {% for l in logs %}
               <tr>
                 <td class="small text-nowrap">{{ l.created_at }}</td>
-                <td><span class="badge text-bg-light text-body">{{ l.action }}</span></td>
-                <td class="small">{{ l.real_name or l.username or '—' }}</td>
-                <td class="small text-body-secondary">{{ l.target_type }} #{{ l.target_id }}</td>
-                <td class="small text-body-secondary text-truncate" style="max-width:320px;">{{ l.detail or '' }}</td>
+                {{ ui.log_cells(l) }}
               </tr>
               {% else %}
               <tr><td colspan="5" class="text-center text-body-secondary py-4">暂无日志</td></tr>

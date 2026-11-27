@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% import "_macros.html" as ui %}
 {% block title %}读者管理 · {{ app_name }}{% endblock %}
 
 {% block content %}
@@ -15,6 +16,9 @@
 </div>
 
 <form class="card shadow-sm mb-3" method="get" action="/admin/readers">
+  {# 提交筛选时保留当前排序 #}
+  <input type="hidden" name="sort" value="{{ sort }}">
+  <input type="hidden" name="dir" value="{{ dir }}">
   <div class="card-body">
     <div class="row g-2 align-items-end">
       <div class="col-12 col-lg-4">
@@ -49,20 +53,28 @@
 </form>
 
 <div class="card shadow-sm">
-  <div class="card-header bg-white d-flex justify-content-between">
+  <div class="card-header bg-white d-flex flex-wrap justify-content-between gap-2">
     <span class="fw-semibold">读者列表</span>
-    <span class="text-muted-small">{{ rows|length }} 位（数据来自 v_reader_admin）</span>
+    <span class="text-muted-small">
+      {{ rows|length }} 位 · 点表头可排序（再点一次切换升降序）
+    </span>
   </div>
   <div class="card-body p-0">
     <div class="table-responsive">
       <table class="table table-hover align-middle mb-0">
         <thead class="table-light">
           <tr>
-            <th>证号 / 登录名</th><th>姓名</th><th>联系方式</th>
-            <th>读者证</th><th>账号</th><th>有效期</th>
-            <th class="text-end">在借/上限</th><th class="text-end">累计</th>
-            <th class="text-end">逾期</th><th class="text-end">未缴罚款</th>
-            <th class="text-end">操作</th>
+            {{ ui.sort_th('证号 / 登录名', 'reader_no', '/admin/readers', params) }}
+            {{ ui.sort_th('姓名', 'name', '/admin/readers', params) }}
+            {{ ui.plain_th('联系方式') }}
+            {{ ui.plain_th('读者证') }}
+            {{ ui.plain_th('账号') }}
+            {{ ui.sort_th('有效期', 'expire', '/admin/readers', params) }}
+            {{ ui.sort_th('在借/上限', 'active', '/admin/readers', params, align='end') }}
+            {{ ui.sort_th('累计', 'total', '/admin/readers', params, align='end') }}
+            {{ ui.sort_th('逾期', 'overdue', '/admin/readers', params, align='end') }}
+            {{ ui.sort_th('未缴罚款', 'fine', '/admin/readers', params, align='end') }}
+            {{ ui.plain_th('操作', align='end') }}
           </tr>
         </thead>
         <tbody>
@@ -122,7 +134,7 @@
             </td>
           </tr>
           {% else %}
-          <tr><td colspan="11" class="text-center text-body-secondary py-4">没有符合条件的读者</td></tr>
+          {{ ui.empty_row(11, '没有符合条件的读者') }}
           {% endfor %}
         </tbody>
       </table>

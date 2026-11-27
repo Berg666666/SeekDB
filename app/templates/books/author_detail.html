@@ -1,0 +1,134 @@
+{% extends "base.html" %}
+{% import "_macros.html" as ui %}
+{% block title %}{{ author.name }} · 作品库 · {{ app_name }}{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-end mb-3 gap-2">
+  <div>
+    <h1 class="h4 mb-1">{{ author.name }}</h1>
+    <p class="text-body-secondary small mb-0">
+      {{ author.country or '国别未登记' }}
+      {% if author.categories %} · 涉及类别：{{ author.categories }}{% endif %}
+      {% if author.first_year %}
+      · 出版年跨度 {{ author.first_year }}{% if author.last_year and author.last_year != author.first_year %}–{{ author.last_year }}{% endif %}
+      {% endif %}
+    </p>
+  </div>
+  <div class="d-flex gap-2">
+    {{ ui.back('/authors', '返回作者列表') }}
+    <a class="btn btn-sm btn-outline-secondary" href="/authors?kw={{ author.name|urlencode }}">在作者列表中查看</a>
+  </div>
+</div>
+
+<div class="row g-3 mb-3">
+  <div class="col-6 col-lg-3">
+    <div class="card shadow-sm h-100 stat-card">
+      <div class="card-body">
+        <div class="stat-value">{{ author.title_total }}</div>
+        <div class="stat-label">作品品种</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="card shadow-sm h-100 stat-card">
+      <div class="card-body">
+        <div class="stat-value">{{ author.title_on_shelf }}</div>
+        <div class="stat-label">其中在架</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="card shadow-sm h-100 stat-card">
+      <div class="card-body">
+        <div class="stat-value">{{ author.copy_total }}</div>
+        <div class="stat-label">馆藏总册</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="card shadow-sm h-100 stat-card">
+      <div class="card-body">
+        <div class="stat-value">{{ author.copy_available }}</div>
+        <div class="stat-label">当前可借</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% if author.bio %}
+<div class="card shadow-sm mb-3">
+  <div class="card-header bg-white fw-semibold">作者简介</div>
+  <div class="card-body">
+    <p class="mb-0 text-body-secondary" style="white-space: pre-wrap;">{{ author.bio }}</p>
+  </div>
+</div>
+{% endif %}
+
+<div class="card shadow-sm">
+  <div class="card-header bg-white d-flex flex-wrap justify-content-between gap-2">
+    <span class="fw-semibold">作品库</span>
+    <span class="text-muted-small">
+      {{ works|length }} 种
+      {% if not include_off_shelf %}（仅显示在架图书）{% endif %}
+    </span>
+  </div>
+  <div class="card-body p-0">
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <thead class="table-light">
+          <tr>
+            <th style="width:64px;">封面</th>
+            <th>书名</th>
+            <th>类别</th>
+            <th>出版社</th>
+            <th class="text-end">出版年</th>
+            <th>合作者</th>
+            <th class="text-end">可借 / 馆藏</th>
+            <th>状态</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for b in works %}
+          <tr class="work-row">
+            <td>
+              {% set cover = b.cover_path|cover_url %}
+              {% if cover %}
+              <img src="{{ cover }}" class="cover-thumb-sm" alt="{{ b.title }} 封面" loading="lazy">
+              {% else %}
+              <div class="cover-thumb-sm d-flex align-items-center justify-content-center text-muted-small">无</div>
+              {% endif %}
+            </td>
+            <td class="small">
+              <a href="/books/{{ b.book_id }}" class="text-decoration-none fw-semibold">{{ b.title }}</a>
+              <div class="text-muted-small">ISBN {{ b.isbn }} · {{ b.price|money }}</div>
+            </td>
+            <td class="small text-body-secondary">{{ b.category }}</td>
+            <td class="small">
+              <a href="/publishers/{{ b.publisher|urlencode }}" class="text-decoration-none">
+                {{ b.publisher }}
+              </a>
+            </td>
+            <td class="text-end small">{{ b.publish_year }}</td>
+            <td class="small text-body-secondary">{{ b.all_authors or '—' }}</td>
+            <td class="text-end small">
+              <span class="{{ 'text-success fw-semibold' if b.available_copies else 'text-body-secondary' }}">
+                {{ b.available_copies }}
+              </span>/{{ b.total_copies }}
+            </td>
+            <td>
+              {% if b.status == 'ON_SHELF' %}
+              <span class="badge text-bg-success">在架</span>
+              {% else %}
+              <span class="badge text-bg-warning">已下架</span>
+              {% endif %}
+            </td>
+          </tr>
+          {% else %}
+          {{ ui.empty_row(8, '该作者暂无符合条件的作品') }}
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

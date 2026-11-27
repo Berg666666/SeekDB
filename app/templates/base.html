@@ -4,6 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}{{ app_name }}{% endblock %}</title>
+  <link rel="icon" type="image/svg+xml" href="/static/favicon.svg">
   <link rel="stylesheet" href="/static/vendor/bootstrap.min.css">
   <link rel="stylesheet" href="/static/css/app.css">
 </head>
@@ -30,6 +31,9 @@
         </li>
         <li class="nav-item">
           <a class="nav-link {{ 'active' if path == '/authors' }}" href="/authors">作者</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link {{ 'active' if path.startswith('/publishers') }}" href="/publishers">出版社</a>
         </li>
         {% if not current_user.is_admin %}
         <li class="nav-item">
@@ -74,6 +78,15 @@
 {% endif %}
 
 <main class="container py-4 flex-grow-1">
+  {% if back_target %}
+  {# 用轻量链接样式：返回键几乎每页都有，做成实心按钮会抢走标题的视觉重心 #}
+  <div class="mb-2">
+    <button type="button" class="btn btn-link btn-sm p-0 text-decoration-none back-btn"
+            data-fallback="{{ back_target }}">
+      <span aria-hidden="true">←</span> 返回
+    </button>
+  </div>
+  {% endif %}
   {% for f in flashes %}
   <div class="alert alert-{{ f.category }} alert-dismissible fade show shadow-sm" role="alert">
     {{ f.message }}
@@ -88,5 +101,32 @@
 </footer>
 
 <script src="/static/vendor/bootstrap.bundle.min.js"></script>
+<script>
+// 返回键的取舍逻辑：
+//   1. 有本站来源页且不是「本页自己」→ 走浏览器历史，保留原筛选条件与滚动位置；
+//   2. referrer 就是本页（表单 POST 后 303 重定向回本页）→ 必须走 data-fallback。
+//      这种情况调 history.back() 会让浏览器尝试重新提交表单，被拦下后页面
+//      原地不动，按钮看起来失效（实测踩到）；
+//   3. 从书签/外部链接直接进入 → 走 data-fallback。
+document.addEventListener('click', function (ev) {
+  const btn = ev.target.closest('.back-btn');
+  if (!btn) return;
+  const fallback = btn.dataset.fallback || '/';
+  let sameOrigin = false;
+  let isSelf = false;
+  if (document.referrer) {
+    try {
+      const ref = new URL(document.referrer);
+      sameOrigin = ref.origin === location.origin;
+      isSelf = sameOrigin && ref.pathname === location.pathname;
+    } catch (e) { sameOrigin = false; }
+  }
+  if (sameOrigin && !isSelf && history.length > 1) {
+    history.back();
+  } else {
+    location.href = fallback;
+  }
+});
+</script>
 </body>
 </html>

@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- 与导航栏 brand-mark 同一视觉：圆角底 + 「书」 -->
+  <rect width="64" height="64" rx="14" fill="#1f5f8b"/>
+  <text x="32" y="45" font-size="38" text-anchor="middle"
+        font-family="Microsoft YaHei, PingFang SC, sans-serif" fill="#ffffff">书</text>
+</svg>

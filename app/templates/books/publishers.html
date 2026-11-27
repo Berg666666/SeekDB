@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+{% import "_macros.html" as ui %}
+{% block title %}出版社 · {{ app_name }}{% endblock %}
+
+{% block content %}
+<h1 class="h4 mb-3">出版社</h1>
+<p class="text-body-secondary small mb-3">
+  按出版社聚合馆藏：品种数、册数、类别覆盖与出版年跨度。
+  点击社名可查看该社的书目清单。
+  <br>
+  说明：出版社信息由 <code>book.publisher</code> 聚合得出，没有独立的出版社表——
+  素材库中出版社只是书目属性，没有地址、联系人等可录入信息，
+  单建一张只有名字的表并不能带来约束收益。
+</p>
+
+<form class="card shadow-sm mb-3" method="get" action="/publishers">
+  {# 提交筛选时保留当前排序 #}
+  <input type="hidden" name="sort" value="{{ sort }}">
+  <input type="hidden" name="dir" value="{{ dir }}">
+  <div class="card-body">
+    <div class="row g-2 align-items-end">
+      <div class="col-12 col-lg-4">
+        <label class="form-label small mb-1">出版社名称</label>
+        <input class="form-control" name="kw" value="{{ kw }}" placeholder="按社名筛选">
+      </div>
+      <div class="col-6 col-lg-3">
+        <label class="form-label small mb-1">出版该类别的书</label>
+        <select class="form-select" name="cat">
+          <option value="0">全部</option>
+          {% for c in categories %}
+          <option value="{{ c.category_id }}" {{ 'selected' if cat == c.category_id }}>
+            {{ c.name }}（{{ c.book_count }}）
+          </option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-6 col-lg-2">
+        <div class="form-check mt-4">
+          <input class="form-check-input" type="checkbox" name="on_shelf" value="1"
+                 id="on_shelf" {{ 'checked' if on_shelf }}>
+          <label class="form-check-label small" for="on_shelf">仅看在架</label>
+        </div>
+      </div>
+      <div class="col-6 col-lg-1 d-grid"><button class="btn btn-primary">筛选</button></div>
+      <div class="col-6 col-lg-1 d-grid">
+        <a class="btn btn-outline-secondary" href="/publishers">重置</a>
+      </div>
+    </div>
+  </div>
+</form>
+
+<div class="card shadow-sm">
+  <div class="card-header bg-white d-flex flex-wrap justify-content-between gap-2">
+    <span class="fw-semibold">出版社信息库</span>
+    <span class="text-muted-small">共 {{ result.total }} 家 · 点表头可排序</span>
+  </div>
+  <div class="card-body p-0">
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <thead class="table-light">
+          <tr>
+            {{ ui.sort_th('出版社', 'name', '/publishers', params) }}
+            {{ ui.sort_th('品种（上架/总）', 'titles', '/publishers', params, align='end') }}
+            {{ ui.sort_th('馆藏总册', 'copies', '/publishers', params, align='end') }}
+            {{ ui.plain_th('类别覆盖', align='end') }}
+            {{ ui.sort_th('出版年跨度', 'year', '/publishers', params, align='end') }}
+            {{ ui.plain_th('涉及类别') }}
+          </tr>
+        </thead>
+        <tbody>
+          {% for p in rows %}
+          <tr>
+            <td class="small">
+              <a href="/publishers/{{ p.publisher|urlencode }}"
+                 class="text-decoration-none fw-semibold">{{ p.publisher }}</a>
+            </td>
+            <td class="text-end small">
+              {{ p.title_on_shelf }} / {{ p.title_total }}
+            </td>
+            <td class="text-end small">
+              {{ p.copy_total }}
+              <span class="text-muted-small">（可借 {{ p.copy_available }}）</span>
+            </td>
+            <td class="text-end small">{{ p.category_count }} 类</td>
+            <td class="text-end small text-nowrap">
+              {{ p.first_year }}{% if p.last_year and p.last_year != p.first_year %}–{{ p.last_year }}{% endif %}
+            </td>
+            <td class="small text-body-secondary">{{ p.categories or '—' }}</td>
+          </tr>
+          {% else %}
+          {{ ui.empty_row(6, '没有匹配的出版社') }}
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  {{ ui.pager('/publishers', params, result, '家') }}
+</div>
+{% endblock %}

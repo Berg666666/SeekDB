@@ -246,3 +246,167 @@ def list_categories_with_usage():
         "FROM category c LEFT JOIN book b ON b.category_id = c.category_id "
         "GROUP BY c.category_id, c.name, c.description ORDER BY c.category_id"
     )
+
+
+# ---------------------------------------------------------------------------
+# 作者作品库
+# ---------------------------------------------------------------------------
+def author_profile(author_id):
+    """作者详情：档案 + 作品统计。"""
+    row = db.query_one(
+        """
+        SELECT a.author_id, a.name, a.country, a.bio,
+               COUNT(ba.book_id)                                   AS title_total,
+               COALESCE(SUM(CASE WHEN b.status = 'ON_SHELF'
+                                 THEN 1 ELSE 0 END), 0)            AS title_on_shelf,
+               COALESCE(SUM(b.total_copies), 0)                    AS copy_total,
+               COALESCE(SUM(b.available_copies), 0)                AS copy_available,
+               MIN(b.publish_year)                                 AS first_year,
+               MAX(b.publish_year)                                 AS last_year,
+               (SELECT GROUP_CONCAT(DISTINCT c2.name ORDER BY c2.name SEPARATOR '、')
+                  FROM book_author x2 JOIN book b2 ON b2.book_id = x2.book_id
+                  JOIN category c2 ON c2.category_id = b2.category_id
+                 WHERE x2.author_id = a.author_id)                 AS categories
+        FROM author a
+        LEFT JOIN book_author ba ON ba.author_id = a.author_id
+        LEFT JOIN book b ON b.book_id = ba.book_id
+        WHERE a.author_id = %s
+        GROUP BY a.author_id, a.name, a.country, a.bio
+        """,
+        (author_id,),
+    )
+    return row
+
+
+def author_works(author_id, include_off_shelf=True):
+    """作者作品清单（含署名顺序、库存、封面、类别）。"""
+    where = "" if include_off_shelf else " AND b.status = 'ON_SHELF'"
+    return db.query_all(
+        """
+        SELECT b.book_id, b.title, b.isbn, b.publisher, b.publish_year, b.price,
+               b.description, b.status, b.total_copies, b.available_copies,
+               b.cover_path, c.name AS category, ba.author_order,
+               GROUP_CONCAT(a2.name ORDER BY ba2.author_order SEPARATOR '、')
+                   AS all_authors
+        FROM book_author ba
+        JOIN book b ON b.book_id = ba.book_id
+        JOIN category c ON c.category_id = b.category_id
+        LEFT JOIN book_author ba2 ON ba2.book_id = b.book_id
+        LEFT JOIN author a2 ON a2.author_id = ba2.author_id
+        WHERE ba.author_id = %s""" + where +
+        """
+        GROUP BY b.book_id, b.title, b.isbn, b.publisher, b.publish_year, b.price,
+                 b.description, b.status, b.total_copies, b.available_copies,
+                 b.cover_path, c.name, ba.author_order
+        ORDER BY b.publish_year DESC, b.title
+        """,
+        (author_id,),
+    )
+
+
+# ---------------------------------------------------------------------------
+# 出版社（由 book.publisher 聚合，没有独立表）
+# ---------------------------------------------------------------------------
+# 为什么不做 publisher 表：
+#   素材库（assets/book_library/books.json）里出版社只是书目上的一个属性，
+#   没有出版社的地址、联系方式等可录入信息。凭空建一张只有名字的表，
+#   再让 book.publisher_id 外键指向它，并不能带来任何约束收益
+#   （名字规范化可以在导入期做），反而要为 100 本书补一次数据迁移。
+#   因此这里按「统计视图 + 聚合查询」的方式提供出版社维度，
+#   口径与作者页一致：统计全部图书，展示时标注上架状态。
+
+_PUBLISHER_BASE = """
+    SELECT b.publisher AS publisher,
+           COUNT(*)                                        AS title_total,
+           SUM(CASE WHEN b.status = 'ON_SHELF' THEN 1 ELSE 0 END) AS title_on_shelf,
+           COALESCE(SUM(b.total_copies), 0)                AS copy_total,
+           COALESCE(SUM(b.available_copies), 0)            AS copy_available,
+           COUNT(DISTINCT b.category_id)                   AS category_count,
+           MIN(b.publish_year)                             AS first_year,
+           MAX(b.publish_year)                             AS last_year,
+           (SELECT GROUP_CONCAT(DISTINCT c2.name ORDER BY c2.name SEPARATOR '、')
+              FROM book b2 JOIN category c2 ON c2.category_id = b2.category_id
+             WHERE b2.publisher = b.publisher)             AS categories
+    FROM book b
+"""
+
+
+def list_publishers(keyword=None, category_id=None, sort=None, dir=None,
+                    only_on_shelf=False, page=1, page_size=20):
+    """出版社信息库：按出版社聚合品种、册数、类别覆盖与出版年跨度。
+
+    `only_on_shelf` 用来只看「还有在架图书」的出版社，
+    否则读者点进去可能看到空列表。
+
+    分页放在聚合之后：`page_window` 拿到的必须是「出版社家数」，
+    不能是 book 表行数，否则页码会多出一大截空白页。
+    """
+    from ..sorting import PUBLISHER_SORTER, page_window
+    from .book_service import _escape_like
+
+    where, params = [], {}
+    if keyword:
+        where.append("b.publisher LIKE %(kw)s")
+        params["kw"] = f"%{_escape_like(keyword)}%"
+    if category_id:
+        where.append("b.category_id = %(cat)s")
+        params["cat"] = category_id
+    where_sql = (" WHERE " + " AND ".join(where)) if where else ""
+
+    having = " HAVING title_on_shelf > 0" if only_on_shelf else ""
+    total = db.query_value(
+        "SELECT COUNT(*) AS n FROM (SELECT b.publisher FROM book b" + where_sql +
+        " GROUP BY b.publisher" + having + ") t",
+        params, default=0,
+    )
+    win = page_window(total, page, page_size)
+
+    key, dirn, order = PUBLISHER_SORTER.resolve(sort, dir)
+    rows = db.query_all(
+        _PUBLISHER_BASE + where_sql + " GROUP BY b.publisher" + having +
+        " ORDER BY " + order +
+        " LIMIT %(limit)s OFFSET %(offset)s",
+        dict(params, limit=win["page_size"], offset=win["offset"]),
+    )
+    return {"rows": rows, "sort": key, "dir": dirn, **win}
+
+
+def publisher_profile(publisher):
+    """单个出版社的汇总。"""
+    return db.query_one(
+        _PUBLISHER_BASE + " WHERE b.publisher = %s GROUP BY b.publisher",
+        (publisher,),
+    )
+
+
+def publisher_books(publisher):
+    """该出版社的书目清单。"""
+    return db.query_all(
+        """
+        SELECT b.book_id, b.title, b.isbn, b.publish_year, b.price, b.description,
+               b.status, b.total_copies, b.available_copies, b.cover_path,
+               c.name AS category,
+               GROUP_CONCAT(a.name ORDER BY ba.author_order SEPARATOR '、') AS authors
+        FROM book b
+        JOIN category c ON c.category_id = b.category_id
+        LEFT JOIN book_author ba ON ba.book_id = b.book_id
+        LEFT JOIN author a ON a.author_id = ba.author_id
+        WHERE b.publisher = %s
+        GROUP BY b.book_id, b.title, b.isbn, b.publish_year, b.price, b.description,
+                 b.status, b.total_copies, b.available_copies, b.cover_path, c.name
+        ORDER BY b.publish_year DESC, b.title
+        """,
+        (publisher,),
+    )
+
+
+def publisher_overview():
+    """首页/看板用的总量：出版社家数、品种最多的若干家。"""
+    total = db.query_value(
+        "SELECT COUNT(DISTINCT publisher) FROM book", default=0
+    )
+    top = db.query_all(
+        _PUBLISHER_BASE + " GROUP BY b.publisher"
+        " ORDER BY title_total DESC, publisher LIMIT 6"
+    )
+    return {"total": total, "top": top}

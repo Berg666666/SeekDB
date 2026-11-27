@@ -31,6 +31,16 @@ STATUS_LABEL = {"ON_SHELF": "在架", "OFF_SHELF": "已下架"}
 STATUS_ACTION = {"ON_SHELF": "上架", "OFF_SHELF": "下架"}
 DESCRIPTION_MAX = 600
 
+# 图书列表排序键 → 下拉展示文案（与 sorting.BOOK_SORTER 的键一一对应）
+BOOK_FIELD_LABEL = {
+    "id": "入库顺序",
+    "title": "书名",
+    "year": "出版年",
+    "price": "定价",
+    "available": "可借册数",
+    "publisher": "出版社",
+}
+
 
 def _escape_like(keyword):
     return (
@@ -61,7 +71,16 @@ def _filters(keyword, category_id, only_available, include_off_shelf):
 
 
 def list_books(keyword=None, category_id=None, only_available=False,
-               page=1, page_size=None, include_off_shelf=False):
+               page=1, page_size=None, include_off_shelf=False,
+               sort=None, dir=None):
+    """读者端图书列表。
+
+    `sort` 走 `BOOK_SORTER` 白名单。价格有 NULL（素材库缺定价），
+    升序时 MySQL 会把 NULL 排在最前，看起来像"0 元"；所以价格列单独
+    用 `price IS NULL` 先兜一次，把未知价格沉到最后。
+    """
+    from ..sorting import BOOK_SORTER
+
     page_size = page_size or settings.page_size
     page = max(1, int(page or 1))
     keyword = (keyword or "").strip() or None
@@ -74,6 +93,10 @@ def list_books(keyword=None, category_id=None, only_available=False,
     pages = max(1, math.ceil(total / page_size))
     page = min(page, pages)
 
+    key, dirn, order = BOOK_SORTER.resolve(sort, dir)
+    if key == "price":
+        order = f"b.price IS NULL, {order}"
+
     rows = db.query_all(
         "SELECT " + _LIST_COLUMNS +
         " FROM book b"
@@ -81,7 +104,8 @@ def list_books(keyword=None, category_id=None, only_available=False,
         " LEFT JOIN book_author ba ON ba.book_id = b.book_id"
         " LEFT JOIN author a ON a.author_id = ba.author_id" +
         where_sql + _LIST_GROUP_BY +
-        " ORDER BY b.book_id LIMIT %(limit)s OFFSET %(offset)s",
+        " ORDER BY " + order +
+        " LIMIT %(limit)s OFFSET %(offset)s",
         dict(params, limit=page_size, offset=(page - 1) * page_size),
     )
 
@@ -93,6 +117,8 @@ def list_books(keyword=None, category_id=None, only_available=False,
         "page_size": page_size,
         "has_prev": page > 1,
         "has_next": page < pages,
+        "sort": key,
+        "dir": dirn,
     }
 
 
@@ -133,20 +159,69 @@ def list_categories():
     )
 
 
-def list_authors(keyword=None):
+def list_authors(keyword=None, country=None, category_id=None, sort=None, dir=None,
+                 page=1, page_size=24):
+    """作者列表：支持按国别、类别筛选与排序，分页。
+
+    `book_count` 统计的是该作者关联的全部图书（含已下架）。
+    「下架」只是不可借阅，不影响作者维度的事实统计。
+
+    作者有 112 位，一次全量渲染会让页面很长且首屏变慢，因此分页。
+    页大小取 24（4 列 × 6 行的整数倍），比 10/20 更接近一屏能扫完的量。
+    """
+    from ..sorting import AUTHOR_SORTER, page_window
+
+    where, params = [], {}
     if keyword:
-        return db.query_all(
-            "SELECT a.author_id, a.name, a.country, COUNT(ba.book_id) AS book_count "
-            "FROM author a LEFT JOIN book_author ba ON ba.author_id = a.author_id "
-            "WHERE a.name LIKE %s "
-            "GROUP BY a.author_id, a.name, a.country ORDER BY a.name",
-            (f"%{_escape_like(keyword)}%",),
+        where.append("a.name LIKE %(kw)s")
+        params["kw"] = f"%{_escape_like(keyword)}%"
+    if country:
+        # 空国别（未登记）单独用 country IS NULL 表达，不能靠 = ''
+        if country == "__none__":
+            where.append("(a.country IS NULL OR a.country = '')")
+        else:
+            where.append("a.country = %(country)s")
+            params["country"] = country
+    if category_id:
+        where.append(
+            "EXISTS (SELECT 1 FROM book_author x JOIN book bx ON bx.book_id = x.book_id"
+            "        WHERE x.author_id = a.author_id AND bx.category_id = %(cat)s)"
         )
-    return db.query_all(
-        "SELECT a.author_id, a.name, a.country, COUNT(ba.book_id) AS book_count "
-        "FROM author a LEFT JOIN book_author ba ON ba.author_id = a.author_id "
-        "GROUP BY a.author_id, a.name, a.country ORDER BY a.name"
+        params["cat"] = category_id
+
+    where_sql = (" WHERE " + " AND ".join(where)) if where else ""
+
+    # 总数要单独查：分组后的行数不能直接用原表的 COUNT(*)
+    total = db.query_value(
+        "SELECT COUNT(*) AS n FROM author a" + where_sql, params, default=0
     )
+    win = page_window(total, page, page_size)
+
+    key, dirn, order = AUTHOR_SORTER.resolve(sort, dir)
+    rows = db.query_all(
+        "SELECT a.author_id, a.name, a.country, COUNT(ba.book_id) AS book_count "
+        "FROM author a LEFT JOIN book_author ba ON ba.author_id = a.author_id" +
+        where_sql +
+        " GROUP BY a.author_id, a.name, a.country"
+        " ORDER BY " + order +
+        " LIMIT %(limit)s OFFSET %(offset)s",
+        dict(params, limit=win["page_size"], offset=win["offset"]),
+    )
+    return {"rows": rows, "sort": key, "dir": dirn, **win}
+
+
+def author_filter_options():
+    """筛选下拉的可选值：国别列表（附人数）与类别列表。"""
+    countries = db.query_all(
+        "SELECT COALESCE(NULLIF(country, ''), '__none__') AS value, COUNT(*) AS count "
+        "FROM author GROUP BY value ORDER BY count DESC, value"
+    )
+    for c in countries:
+        c["label"] = "未登记" if c["value"] == "__none__" else c["value"]
+    return {
+        "countries": countries,
+        "categories": list_category_options(),
+    }
 
 
 def hot_books(limit=8):
@@ -501,8 +576,8 @@ def update_book(book_id, form, operator_id, ip=None):
         new_available = payload["total_copies"] - on_loan
         if new_available != old["available_copies"]:
             changed.append(
-                f"total {old['total_copies']}→{payload['total_copies']} "
-                f"available {old['available_copies']}→{new_available}"
+                f"total={old['total_copies']}→{payload['total_copies']} "
+                f"available={old['available_copies']}→{new_available}"
             )
 
         cur.execute(
@@ -610,8 +685,8 @@ def adjust_stock(book_id, delta, reason, operator_id, ip=None):
         log_service.write(
             cur, operator_id, "STOCK_ADJUST", "book", book_id,
             f"title={book['title']} "
-            f"total {book['total_copies']}→{new_total} "
-            f"available {book['available_copies']}→{new_available} "
+            f"total={book['total_copies']}→{new_total} "
+            f"available={book['available_copies']}→{new_available} "
             f"delta={delta:+d} reason={reason}", ip,
         )
 
@@ -649,7 +724,7 @@ def set_book_status(book_id, status, operator_id, ip=None):
         cur.execute("UPDATE book SET status = %s WHERE book_id = %s", (status, book_id))
         log_service.write(
             cur, operator_id, f"BOOK_{status}", "book", book_id,
-            f"title={book['title']} {book['status']}→{status}", ip,
+            f"title={book['title']} from={book['status']} to={status}", ip,
         )
 
     return {"book_id": book_id, "title": book["title"], "status": status}
@@ -696,7 +771,10 @@ def delete_book(book_id, operator_id, ip=None):
 # 管理员用：含下架书的列表（带借阅/在借统计）
 # ---------------------------------------------------------------------------
 def admin_list_books(keyword=None, category_id=None, status=None,
-                     page=1, page_size=20):
+                     page=1, page_size=20, sort=None, dir=None):
+    """后台图书列表：可按书名/出版年/库存/品种排序。"""
+    from ..sorting import BOOK_SORTER
+
     page_size = page_size or settings.page_size
     page = max(1, int(page or 1))
     keyword = (keyword or "").strip() or None
@@ -725,6 +803,10 @@ def admin_list_books(keyword=None, category_id=None, status=None,
     pages = max(1, math.ceil(total / page_size))
     page = min(page, pages)
 
+    key, dirn, order = BOOK_SORTER.resolve(sort, dir)
+    if key == "price":
+        order = f"b.price IS NULL, {order}"
+
     rows = db.query_all(
         "SELECT b.book_id, b.isbn, b.title, c.name AS category, b.publisher, "
         "       b.publish_year, b.price, b.total_copies, b.available_copies, "
@@ -741,11 +823,13 @@ def admin_list_books(keyword=None, category_id=None, status=None,
         where_sql +
         " GROUP BY b.book_id, b.isbn, b.title, c.name, b.publisher, b.publish_year, "
         "          b.price, b.total_copies, b.available_copies, b.status, b.updated_at "
-        " ORDER BY b.book_id LIMIT %(limit)s OFFSET %(offset)s",
+        " ORDER BY " + order +
+        " LIMIT %(limit)s OFFSET %(offset)s",
         dict(params, limit=page_size, offset=(page - 1) * page_size),
     )
 
     return {
         "books": rows, "total": total, "page": page, "pages": pages,
         "has_prev": page > 1, "has_next": page < pages,
+        "sort": key, "dir": dirn,
     }

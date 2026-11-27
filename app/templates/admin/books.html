@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% import "_macros.html" as ui %}
 {% block title %}图书维护 · {{ app_name }}{% endblock %}
 
 {% block content %}
@@ -17,6 +18,9 @@
 </div>
 
 <form class="card shadow-sm mb-3" method="get" action="/admin/books">
+  {# 提交筛选时保留当前排序 #}
+  <input type="hidden" name="sort" value="{{ sort }}">
+  <input type="hidden" name="dir" value="{{ dir }}">
   <div class="card-body">
     <div class="row g-2 align-items-end">
       <div class="col-12 col-lg-4">
@@ -57,9 +61,15 @@
       <table class="table table-hover align-middle mb-0">
         <thead class="table-light">
           <tr>
-            <th>#</th><th>书名 / 作者</th><th>类别</th><th>ISBN</th>
-            <th class="text-end">可借/总</th><th class="text-end">借阅</th>
-            <th>向量</th><th>状态</th><th class="text-end">操作</th>
+            {{ ui.plain_th('编号', width='64px') }}
+            {{ ui.sort_th('书名 / 作者', 'title', '/admin/books', params) }}
+            {{ ui.plain_th('类别') }}
+            {{ ui.plain_th('ISBN') }}
+            {{ ui.sort_th('可借/总', 'available', '/admin/books', params, align='end') }}
+            {{ ui.sort_th('出版年', 'year', '/admin/books', params, align='end') }}
+            {{ ui.plain_th('向量') }}
+            {{ ui.plain_th('状态') }}
+            {{ ui.plain_th('操作', align='end') }}
           </tr>
         </thead>
         <tbody>
@@ -76,7 +86,10 @@
               {{ b.available_copies }}/{{ b.total_copies }}
               {% if b.available_copies == 0 %}<span class="badge text-bg-secondary">借完</span>{% endif %}
             </td>
-            <td class="text-end small">{{ b.borrow_total }}</td>
+            <td class="text-end small">
+              {{ b.publish_year }}
+              <div class="text-muted-small">借阅 {{ b.borrow_total }} 次</div>
+            </td>
             <td>
               {% if b.has_embedding %}
               <span class="badge text-bg-info">已建</span>
@@ -114,27 +127,12 @@
             </td>
           </tr>
           {% else %}
-          <tr><td colspan="9" class="text-center text-body-secondary py-4">没有符合条件的图书</td></tr>
+          {{ ui.empty_row(9, '没有符合条件的图书') }}
           {% endfor %}
         </tbody>
       </table>
     </div>
   </div>
-  {% if result.pages > 1 %}
-  <div class="card-footer bg-white">
-    <ul class="pagination pagination-sm justify-content-center mb-0">
-      {% set base = '/admin/books?kw=' ~ (kw|urlencode) ~ '&cat=' ~ cat ~ '&status=' ~ status %}
-      <li class="page-item {{ 'disabled' if not result.has_prev }}">
-        <a class="page-link" href="{{ base }}&page={{ result.page - 1 }}">上一页</a>
-      </li>
-      <li class="page-item disabled">
-        <span class="page-link">{{ result.page }} / {{ result.pages }}</span>
-      </li>
-      <li class="page-item {{ 'disabled' if not result.has_next }}">
-        <a class="page-link" href="{{ base }}&page={{ result.page + 1 }}">下一页</a>
-      </li>
-    </ul>
-  </div>
-  {% endif %}
+  {{ ui.pager('/admin/books', params, result, '种') }}
 </div>
 {% endblock %}

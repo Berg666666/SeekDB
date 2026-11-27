@@ -1,0 +1,556 @@
+"""列表排序 / 筛选 / 作者作品库 / 出版社信息库 / 返回键的回归验证。
+
+覆盖六项界面增强，重点验证「看不见的正确性」：
+  1. 排序真的改变了结果顺序（不是只把表头画成可点）；
+  2. 非法排序键/方向不会拼进 SQL，也不会 500（ORDER BY 只能用白名单）；
+  3. 日志详情能被拆成分段标签，含空格的取值不被切碎；
+  4. 读者在出版社页看不到下架图书（权限边界不因新增页面而松掉）；
+  5. 返回键只在有本站来源页时出现，避免死键。
+
+运行：.venv\\Scripts\\python.exe scripts\\test_ui_features.py
+"""
+
+import logging
+import os
+import re
+import sys
+from urllib.parse import quote
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, ROOT)
+
+logging.disable(logging.INFO)
+if hasattr(sys.stdout, "reconfigure"):
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+
+from fastapi.testclient import TestClient  # noqa: E402
+
+from app import db  # noqa: E402
+from app.main import app  # noqa: E402
+from app.services import log_service  # noqa: E402
+
+
+class Checker:
+    def __init__(self):
+        self.ok = 0
+        self.fail = 0
+        self.failures = []
+
+    def __call__(self, label, cond, extra=""):
+        if cond:
+            self.ok += 1
+            print(f"  PASS {label}" + (f"  {extra}" if extra else ""))
+        else:
+            self.fail += 1
+            self.failures.append(label)
+            print(f"  FAIL {label}" + (f"  {extra}" if extra else ""))
+
+    def section(self, title):
+        print(f"\n=== {title} ===")
+
+    def summary(self):
+        print(f"\n结果：PASS {self.ok} / FAIL {self.fail}")
+        if self.failures:
+            print("失败项：")
+            for name in self.failures:
+                print(f"  - {name}")
+        return self.fail == 0
+
+
+def borrow_ids(html):
+    return [int(m) for m in re.findall(
+        r'<td class="text-body-secondary small">(\d+)</td>', html)]
+
+
+def money_values(html):
+    return [float(x) for x in re.findall(r"¥([\d.]+)", html)]
+
+
+def reader_names(html):
+    return re.findall(r'<td class="small fw-semibold">([^<]+)</td>', html)
+
+
+def main():
+    check = Checker()
+
+    with TestClient(app, raise_server_exceptions=False) as c:
+        c.post("/login", data={"username": "admin", "password": "admin123"})
+
+        # ------------------------------------------------------------------
+        check.section("借阅管理：排序")
+        expected = db.query_all(
+            "SELECT borrow_id FROM v_borrow_summary "
+            "ORDER BY active_flag DESC, due_date, borrow_id DESC LIMIT 25")
+        got = borrow_ids(c.get("/admin/borrows").text)
+        check("默认序 = 在借优先 + 应还日期",
+              got == [r["borrow_id"] for r in expected], f"前 3 {got[:3]}")
+
+        asc = borrow_ids(c.get("/admin/borrows?sort=id&dir=asc").text)
+        check("按编号升序", asc == sorted(asc), f"前 3 {asc[:3]}")
+        desc = borrow_ids(c.get("/admin/borrows?sort=id&dir=desc").text)
+        check("按编号降序", desc == sorted(desc, reverse=True), f"前 3 {desc[:3]}")
+        min_id = db.query_value("SELECT MIN(borrow_id) FROM borrow_record")
+        max_id = db.query_value("SELECT MAX(borrow_id) FROM borrow_record")
+        check("升序首页是最小号、降序首页是最大号",
+              asc[0] == min_id and desc[0] == max_id,
+              f"asc[0]={asc[0]} / max={max_id}")
+
+        fines = money_values(c.get("/admin/borrows?sort=fine&dir=desc").text)
+        check("按罚款降序单调不增",
+              all(a >= b for a, b in zip(fines, fines[1:])), f"前 5 {fines[:5]}")
+
+        p3 = borrow_ids(c.get("/admin/borrows?page=3").text)
+        p1 = borrow_ids(c.get("/admin/borrows?page=1").text)
+        check("翻页换了一页数据", bool(p3) and p3 != p1, f"第3页前 3 {p3[:3]}")
+
+        # 排序键必须走白名单：乱传既不能报错，也不能拼进 SQL
+        bogus = c.get("/admin/borrows?sort=;DROP TABLE book;--&dir=x")
+        check("非法排序键不导致错误", bogus.status_code == 200, f"→ {bogus.status_code}")
+        check("非法排序键回落为默认序",
+              borrow_ids(bogus.text) == got)
+        check("数据表仍存在",
+              db.query_value("SELECT COUNT(*) FROM book", default=-1) > 0)
+
+        # ------------------------------------------------------------------
+        check.section("借阅管理：筛选与排序共存")
+        html = c.get("/admin/borrows?status=ACTIVE&sort=fine&dir=desc").text
+        check("筛选后仍按罚款排序",
+              "sort=fine" in html and "dir=desc" in html)
+        # 只看表格单元格，不能看整页——筛选下拉里本来就写着「已归还」这个选项
+        check("筛选生效（列表里没有已归还行）",
+              '<span class="badge text-bg-secondary">已归还</span>' not in html)
+
+        # ------------------------------------------------------------------
+        check.section("读者管理：排序")
+        money_desc = money_values(c.get("/admin/readers?sort=fine&dir=desc").text)
+        check("按未缴罚款降序单调不增",
+              all(a >= b for a, b in zip(money_desc, money_desc[1:])),
+              f"前 5 {money_desc[:5]}")
+        names = reader_names(c.get("/admin/readers?sort=name&dir=asc").text)
+        check("按姓名升序", names == sorted(names), f"前 3 {names[:3]}")
+        names_desc = reader_names(c.get("/admin/readers?sort=name&dir=desc").text)
+        check("按姓名降序", names_desc == sorted(names_desc, reverse=True),
+              f"前 3 {names_desc[:3]}")
+
+        # ------------------------------------------------------------------
+        check.section("操作日志：排序与筛选")
+        first = log_service.search(page=1, page_size=10)
+        check("默认按时间倒序",
+              first["rows"][0]["log_id"] >= first["rows"][-1]["log_id"])
+
+        by_action = log_service.search(sort="action", dir="asc")
+        acts = [r["action"] for r in by_action["rows"]]
+        check("按动作升序", acts == sorted(acts), f"前 3 {acts[:3]}")
+
+        grouped = log_service.search(group="借还")
+        check("按分组筛选只出借还类",
+              all(r["action"] in log_service.ACTION_GROUP["借还"]
+                  for r in grouped["rows"]),
+              f"{len(grouped['rows'])} 条")
+
+        targeted = log_service.search(target_type="book")
+        check("按对象类型筛选",
+              all(r["target_type"] == "book" for r in targeted["rows"]),
+              f"{len(targeted['rows'])} 条")
+
+        day = db.query_value(
+            "SELECT DATE(created_at) FROM operation_log ORDER BY log_id DESC LIMIT 1")
+        dated = log_service.search(date_from=str(day), date_to=str(day))
+        check("按日期区间筛选",
+              all(str(r["created_at"]).startswith(str(day)) for r in dated["rows"]),
+              f"{len(dated['rows'])} 条（{day}）")
+
+        empty = log_service.search(date_from="2000-01-01", date_to="2000-01-02")
+        check("无结果时返回空列表而非报错", empty["rows"] == [] and empty["total"] == 0)
+
+        # ------------------------------------------------------------------
+        check.section("操作日志：对象与详情列的展示")
+        page = log_service.search(page=1, page_size=30)
+        check("动作已翻译为中文",
+              all(r["action_label"] for r in page["rows"]),
+              f"例 {page['rows'][0]['action']} → {page['rows'][0]['action_label']}")
+        with_target = [r for r in page["rows"] if r["target_type"]]
+        check("对象类型已翻译为中文",
+              all(r["target_label"] != r["target_type"] for r in with_target),
+              f"例 {with_target[0]['target_type']} → {with_target[0]['target_label']}"
+              if with_target else "")
+
+        pairs = log_service.parse_detail(
+            "title=三体 total=4→6 available=3→5 delta=+3 reason=PURCHASE")
+        check("详情拆成 5 段", len(pairs) == 5,
+              f"{[p['key'] for p in pairs]}")
+        check("枚举值已翻译",
+              any(p["label"] == "新购入库" for p in pairs),
+              f"{[p['label'] for p in pairs]}")
+        json_pairs = log_service.parse_detail('{"books": 100, "readers": 26}')
+        check("JSON 形式的详情也能拆开",
+              [p["key"] for p in json_pairs] == ["books", "readers"],
+              f"{[(p['key'], p['label']) for p in json_pairs]}")
+        check("种子脚本的 INIT 已翻译",
+              log_service.ACTION_LABEL.get("INIT") == "初始化数据")
+        check("DATABASE 对象已翻译",
+              log_service.TARGET_LABEL.get("DATABASE") == "数据库")
+        spaced = log_service.parse_detail("title=The C Programming Language copies=3")
+        check("取值含空格不被切碎",
+              spaced[0]["value"] == "The C Programming Language",
+              f"→ {spaced[0]['value']!r}")
+        legacy = log_service.parse_detail("title=三体 total 4→6 delta=+3")
+        check("旧格式不丢内容",
+              len(legacy) >= 2 and "+3" in legacy[-1]["value"],
+              f"{[(p['key'], p['value']) for p in legacy]}")
+        check("空详情返回空列表", log_service.parse_detail(None) == [])
+
+        log_html = c.get("/admin/logs").text
+        check("页面出现详情键名", "class=\"detail-key\"" in log_html)
+        book_links = re.findall(r'href="/books/(\d+)"', c.get("/admin/logs?target=book").text)
+        check("图书类日志的对象可跳转", bool(book_links), f"例 #{book_links[:2]}")
+
+        # 统计看板的「最近操作日志」与日志页共用 ui.log_cells 宏。
+        # 实测曾出现看板仍显示 LOGIN / sys_user #1 的原始英文，而日志页已翻译——
+        # 两处各写一遍必然分叉，所以这里锁死两边都要用同一套标签。
+        dash = c.get("/admin").text
+        dash_logs = dash.split("最近操作日志", 1)[-1]
+        dash_body = "".join(re.findall(r"<tr>(.*?)</tr>", dash_logs, re.S)[1:])
+        raw_actions = re.findall(
+            r">\s*(LOGIN|LOGOUT|BORROW|RETURN|RENEW|PAY_FINE|STOCK_ADJUST)\s*<",
+            dash_body)
+        check("看板日志不再显示原始英文动作", not raw_actions,
+              f"残留 {raw_actions[:3]}")
+        raw_targets = re.findall(
+            r">\s*(sys_user|borrow_record|book|reader|fine_record)\s+#", dash_body)
+        check("看板日志对象类型已翻译", not raw_targets, f"残留 {raw_targets[:3]}")
+        check("看板日志与日志页用同一渲染（detail-key）",
+              'class="detail-key"' in dash_body or "—" in dash_body)
+
+        # ------------------------------------------------------------------
+        check.section("框架级错误：给页面而不是裸 JSON")
+        # 用户手输地址、点旧书签、或用 GET 打一个只剩 POST 的接口时，
+        # 会看到一屏 JSON。这些都必须是 HTML 错误页。
+        for method, path, want in [
+            ("GET", "/no-such-page", 404),
+            ("GET", "/logout-old", 404),
+            ("PUT", "/login", 405),
+            ("DELETE", "/books", 405),
+        ]:
+            r = c.request(method, path, follow_redirects=False)
+            ctype = r.headers.get("content-type", "")
+            check(f"{method} {path} 返回 {want} 且为 HTML",
+                  r.status_code == want and "json" not in ctype,
+                  f"→ {r.status_code} {ctype[:24]}")
+
+        # 机器可读端点保持 JSON：健康检查与 OpenAPI 的调用方需要结构化结果
+        for method, path, want in [("POST", "/healthz", 405), ("GET", "/api/nope", 404)]:
+            r = c.request(method, path, follow_redirects=False)
+            check(f"{method} {path} 保持 JSON（机器端点）",
+                  r.status_code == want
+                  and "json" in r.headers.get("content-type", ""),
+                  f"→ {r.status_code}")
+
+        # ------------------------------------------------------------------
+        check.section("登出：GET 与 POST 都可用")
+        # 退出是幂等的无害操作（攻击者让用户登出毫无收益），
+        # 而用户常直接在地址栏输入 /logout，只留 POST 会得到裸 405。
+        c.post("/login", data={"username": "admin", "password": "admin123"})
+        check("登录后 /admin 可访问", c.get("/admin").status_code == 200)
+        out = c.get("/logout", follow_redirects=False)
+        check("GET /logout 返回 303", out.status_code == 303, f"→ {out.status_code}")
+        check("GET /logout 跳登录页", "/login" in out.headers.get("location", ""))
+        check("登出后 /admin 需重新登录",
+              c.get("/admin", follow_redirects=False).status_code == 303)
+        c.post("/login", data={"username": "admin", "password": "admin123"})
+        for path, expect in [("/admin", 0), ("/admin/logs", 1), ("/admin/books", 1),
+                             ("/books", 1), ("/authors", 1)]:
+            n = len(re.findall(r'class="[^"]*back-btn"', c.get(path).text))
+            check(f"{path} 返回键 {n} 个（期望 {expect}）", n == expect)
+
+        # ------------------------------------------------------------------
+        check.section("作者：筛选、排序、作品库")
+        by_books = c.get("/authors?sort=books&dir=desc").text
+        counts = [int(x) for x in re.findall(
+            r'<td class="text-end small">\s*(?:<a[^>]*>)?(\d+)', by_books)]
+        check("按作品数降序单调不增",
+              all(a >= b for a, b in zip(counts, counts[1:])), f"前 5 {counts[:5]}")
+
+        cn = c.get("/authors?country=" + quote("中国")).text
+        cn_total = db.query_value(
+            "SELECT COUNT(*) FROM author WHERE country = %s", ("中国",))
+        check("按国别筛选生效",
+              len(re.findall(r'href="/authors/\d+"', cn)) >= cn_total,
+              f"中国作者 {cn_total} 位")
+
+        author = db.query_one(
+            "SELECT a.author_id, a.name, COUNT(ba.book_id) AS n FROM author a "
+            "JOIN book_author ba ON ba.author_id = a.author_id "
+            "GROUP BY a.author_id, a.name ORDER BY n DESC LIMIT 1")
+        detail = c.get(f"/authors/{author['author_id']}")
+        check("作者作品库可访问", detail.status_code == 200)
+        check("作者名出现在作品库页", author["name"] in detail.text)
+        check("作品数量与库一致",
+              f"{author['n']} 种" in detail.text
+              or detail.text.count('class="work-row"') == author["n"],
+              f"{author['name']} 应有 {author['n']} 种")
+        missing = c.get("/authors/999999")
+        check("不存在的作者返回 404", missing.status_code == 404,
+              f"→ {missing.status_code}")
+
+        # ------------------------------------------------------------------
+        check.section("出版社：信息库")
+        pub_total = db.query_value("SELECT COUNT(DISTINCT publisher) FROM book")
+        listing = c.get("/publishers").text
+        shown = len(re.findall(r'href="/publishers/', listing))
+        check("出版社列表可访问且分页",
+              shown == min(20, pub_total) and f"共 {pub_total} 家" in listing,
+              f"库中 {pub_total} 家，本页 {shown} 家")
+
+        sorted_pubs = c.get("/publishers?sort=titles&dir=desc").text
+        # 只从 tbody 里取，避免把分页条「第 1 / 2 页」误当成品种数
+        body = sorted_pubs.split("<tbody>", 1)[-1].split("</tbody>", 1)[0]
+        totals = [int(b) for b in re.findall(r"\d+ / (\d+)", body)]
+        check("按品种数降序单调不增",
+              all(a >= b for a, b in zip(totals, totals[1:])), f"前 5 {totals[:5]}")
+        first_page = c.get("/publishers?sort=titles&dir=desc&page=1").text
+        second_page = c.get("/publishers?sort=titles&dir=desc&page=2").text
+        first_links = set(re.findall(r'href="/publishers/([^"?]+)"', first_page))
+        second_links = set(re.findall(r'href="/publishers/([^"?]+)"', second_page))
+        check("翻页内容不重叠", bool(second_links) and not (first_links & second_links),
+              f"第1页 {len(first_links)} 家 / 第2页 {len(second_links)} 家")
+
+        on_shelf_only = c.get("/publishers?on_shelf=1").text
+        body_on = on_shelf_only.split("<tbody>", 1)[-1].split("</tbody>", 1)[0]
+        zero_rows = re.findall(r'<td class="text-end small">\s*0 / \d+', body_on)
+        check("「仅看在架」过滤掉无在架图书的社", not zero_rows,
+              f"残留 {len(zero_rows)} 行")
+
+        top = db.query_one(
+            "SELECT publisher, COUNT(*) AS n FROM book GROUP BY publisher "
+            "ORDER BY n DESC, publisher LIMIT 1")
+        pub_detail = c.get("/publishers/" + quote(top["publisher"]))
+        check("出版社详情可访问", pub_detail.status_code == 200)
+        check("详情列出该书目",
+              pub_detail.text.count('class="work-row"') == top["n"],
+              f"{top['publisher']} 应有 {top['n']} 种")
+        check("不存在的出版社返回 404",
+              c.get("/publishers/" + quote("不存在的出版社")).status_code == 404)
+
+        # ------------------------------------------------------------------
+        check.section("权限边界：新增页面不放宽可见性")
+        off = db.query_one(
+            "SELECT book_id, title, publisher FROM book "
+            "WHERE status = 'OFF_SHELF' LIMIT 1")
+        c.post("/logout")
+        c.post("/login", data={"username": "reader01", "password": "reader123"})
+        reader_view = c.get("/publishers/" + quote(off["publisher"])).text
+        check(f"读者看不到下架书《{off['title']}》",
+              f'href="/books/{off["book_id"]}"' not in reader_view)
+        reader_author = c.get("/authors/" + str(author["author_id"])).text
+        check("读者在作者页也不会出现下架标记",
+              "已下架" not in reader_author or reader_author.count("已下架") == 0)
+        c.post("/logout")
+        c.post("/login", data={"username": "admin", "password": "admin123"})
+        admin_view = c.get("/publishers/" + quote(off["publisher"])).text
+        check("管理员能看到下架书",
+              f'href="/books/{off["book_id"]}"' in admin_view)
+
+        # ------------------------------------------------------------------
+        check.section("图书列表：排序（读者端与后台）")
+        html = c.get("/books?sort=title&dir=asc").text
+        titles = re.findall(r'title="([^"]+)">', html)
+        check("按书名升序", titles == sorted(titles), f"前 3 {titles[:3]}")
+        check("排序下拉存在", 'name="sort"' in html)
+
+        years = [int(y) for y in re.findall(r"· (\d{4})\s*</div>", 
+                                            c.get("/books?sort=year&dir=desc").text)]
+        check("按出版年降序", years == sorted(years, reverse=True), f"前 5 {years[:5]}")
+
+        # 定价有 NULL（素材库缺定价）。升序时 MySQL 默认把 NULL 排最前，
+        # 看起来像「0 元」，所以服务层专门用 price IS NULL 沉底。
+        # 卡片列表不展示价格，因此直接查服务层结果。
+        from app.services import book_service
+        rows = book_service.list_books(sort="price", dir="asc", page_size=100)["books"]
+        null_at = [i for i, r in enumerate(rows) if r["price"] is None]
+        priced = [float(r["price"]) for r in rows if r["price"] is not None]
+        check("定价升序时未知价格沉底（不排最前）",
+              not null_at or min(null_at) >= len(rows) - len(null_at),
+              f"NULL 位于 {null_at[:3]}…（共 {len(null_at)} 条 / {len(rows)} 条）")
+        check("已定价的部分确实升序", priced == sorted(priced), f"前 5 {priced[:5]}")
+
+        bad = c.get("/books?sort=;DROP TABLE book;--&dir=x")
+        check("非法排序键不报错也不注入", bad.status_code == 200,
+              f"→ {bad.status_code}")
+
+        avail = [int(a) for a in re.findall(
+            r"(\d+)/\d+\s*(?:<span|</td>)",
+            c.get("/admin/books?sort=available&dir=asc").text)]
+        check("后台按可借册数升序", avail == sorted(avail), f"前 5 {avail[:5]}")
+        check("后台图书列表有可排序表头",
+              "sort=title" in c.get("/admin/books").text)
+
+        # ------------------------------------------------------------------
+        check.section("分页：越界回落与首末页按钮")
+
+        def pager_of(html):
+            m = re.search(r"共 (\d+) \S+　第 (\d+) / (\d+) 页", html)
+            nav = html.split('<ul class="pagination', 1)
+            nav = nav[1].split("</ul>", 1)[0] if len(nav) > 1 else ""
+            return {
+                "page": int(m.group(2)) if m else None,
+                "pages": int(m.group(3)) if m else None,
+                "prev_disabled": 'disabled"><span class="page-link">上一页' in nav,
+                "next_disabled": 'disabled"><span class="page-link">下一页' in nav,
+            }
+
+        author_total = db.query_value("SELECT COUNT(*) FROM author")
+        author_last = -(-author_total // 24)
+        first = pager_of(c.get("/authors").text)
+        last = pager_of(c.get(f"/authors?page={author_last}").text)
+        check("第 1 页「上一页」为禁用 span",
+              first["prev_disabled"] and not first["next_disabled"], str(first))
+        check("末页「下一页」为禁用 span",
+              last["next_disabled"] and not last["prev_disabled"], str(last))
+        check("页码越界回落到末页",
+              pager_of(c.get("/authors?page=99").text)["page"] == author_last)
+        check("负页码回落到第 1 页",
+              pager_of(c.get("/authors?page=-5").text)["page"] == 1)
+
+        pub_last = -(-db.query_value(
+            "SELECT COUNT(DISTINCT publisher) FROM book") // 20)
+        check("出版社页码越界回落",
+              pager_of(c.get("/publishers?page=999").text)["page"] == pub_last)
+        book_last = -(-db.query_value(
+            "SELECT COUNT(*) FROM book WHERE status = 'ON_SHELF'") // 12)
+        check("读者端图书页码越界回落",
+              pager_of(c.get("/books?page=999").text)["page"] == book_last)
+
+        # ------------------------------------------------------------------
+        check.section("参数校验：给页面而不是裸 JSON")
+        for path in ["/authors?page=abc", "/books?cat=x", "/admin/borrows?page=zz"]:
+            r = c.get(path)
+            check(f"{path} 返回 HTML 400",
+                  r.status_code == 400
+                  and "text/html" in r.headers.get("content-type", ""),
+                  f"→ {r.status_code}")
+        err = c.get("/authors?page=abc")
+        check("错误页点名有问题的参数", "page" in err.text or "参数" in err.text)
+        check("错误页返回键不是 javascript:history.back",
+              "back-btn" in err.text and "javascript:history.back" not in err.text)
+
+        # ------------------------------------------------------------------
+        check.section("框架级错误：给页面而不是裸 JSON")
+        # FastAPI 默认对 404/405 返回 {"detail": "Not Found"}，用户会看到一屏 JSON
+        for method, path, want in [
+            ("GET", "/no-such-page", 404),
+            ("GET", "/logout-old", 404),
+            ("PUT", "/login", 405),
+            ("DELETE", "/books", 405),
+        ]:
+            r = c.request(method, path, follow_redirects=False)
+            ctype = r.headers.get("content-type", "")
+            check(f"{method} {path} 返回 {want} 且为 HTML",
+                  r.status_code == want and "json" not in ctype,
+                  f"→ {r.status_code} {ctype[:24]}")
+
+        # 机器端点必须保持 JSON：健康检查、OpenAPI 的调用方要结构化结果
+        for method, path, want in [("POST", "/healthz", 405), ("GET", "/api/nope", 404)]:
+            r = c.request(method, path, follow_redirects=False)
+            check(f"{method} {path} 保持 JSON（机器端点）",
+                  r.status_code == want
+                  and "json" in r.headers.get("content-type", ""),
+                  f"→ {r.status_code}")
+
+        # ------------------------------------------------------------------
+        check.section("登出：GET 与 POST 都可用")
+        # 退出是幂等的无害操作（让人登出毫无攻击收益），
+        # 而用户常直接在地址栏输入 /logout，只留 POST 会得到裸 405
+        c.post("/login", data={"username": "admin", "password": "admin123"})
+        check("登录后 /admin 可访问", c.get("/admin").status_code == 200)
+        out = c.get("/logout", follow_redirects=False)
+        check("GET /logout 返回 303", out.status_code == 303, f"→ {out.status_code}")
+        check("GET /logout 跳登录页", "/login" in out.headers.get("location", ""))
+        check("登出后 /admin 需重新登录",
+              c.get("/admin", follow_redirects=False).status_code == 303)
+        c.post("/login", data={"username": "admin", "password": "admin123"})
+
+        # ------------------------------------------------------------------
+        check.section("作者：国别「未登记」筛选")
+        check("未登记选项有独立取值 __none__",
+              'value="__none__"' in c.get("/authors").text)
+        none_total = db.query_value(
+            "SELECT COUNT(*) FROM author WHERE country IS NULL OR country = ''")
+        body = c.get("/authors?country=__none__").text.split(
+            "<tbody>", 1)[-1].split("</tbody>", 1)[0]
+        check("筛选结果数量正确", body.count("<tr>") == min(24, none_total),
+              f"页内 {body.count('<tr>')} 行 / 共 {none_total} 位")
+
+        # ------------------------------------------------------------------
+        same = c.get("/books", headers={"referer": "http://testserver/admin"})
+        check("本站来源渲染返回键", 'data-fallback="/admin"' in same.text)
+        query_ref = c.get(
+            "/books",
+            headers={"referer": "http://testserver/admin/borrows?status=ACTIVE"})
+        check("保留来源页的筛选条件",
+              'data-fallback="/admin/borrows?status=ACTIVE"' in query_ref.text)
+        cross = c.get("/books", headers={"referer": "http://evil.example/x"})
+        check("站外来源不引用外站地址",
+              "evil.example" not in cross.text)
+        check("站外来源回落到父页面（首页）",
+              'data-fallback="/"' in cross.text)
+        login_ref = c.get("/books", headers={"referer": "http://testserver/login"})
+        check("登录页不当来源（避免返回又回登录页）",
+              "login" not in (re.search(r'data-fallback="([^"]*)"',
+                                        login_ref.text) or [None, ""])[1])
+
+        # POST 后 303 回到本页时，referer 就是本页；此时必须回落到父页面。
+        # 否则 history.back() 会触发浏览器「重新提交表单」拦截，按钮等于失效。
+        self_ref = c.get("/admin/books/1/edit",
+                         headers={"referer": "http://testserver/admin/books/1/edit"})
+        check("referrer 等于本页时回落到父页面",
+              'data-fallback="/admin/books"' in self_ref.text,
+              f"→ {self_ref.text.count('/admin/books')} 处")
+
+        # 首页与后台看板不渲染（它们的上一级是首页，而首页对管理员又重定向回看板）
+        home = c.get("/admin")
+        check("后台看板不渲染返回键（避免环路）", 'data-fallback=' not in home.text)
+        check("列表页有返回键", 'data-fallback=' in c.get("/admin/books").text)
+        check("详情页有返回键", 'data-fallback=' in c.get("/books/1").text)
+        check("子页面回落到自己的上一级",
+              'data-fallback="/authors"' in c.get("/authors/1").text
+              and 'data-fallback="/publishers"' in c.get(
+                  "/publishers/" + quote("人民邮电出版社")).text)
+
+        # 登录页/登出/改密页的「上一级」是首页，而首页对未登录用户又重定向回
+        # 登录页——指过去就是个点不动的环。实测曾在登录页出现「← 返回」，
+        # 点了回到登录页同一屏。
+        for path in ["/login", "/logout", "/password"]:
+            r = c.get(path, follow_redirects=False)
+            if r.status_code == 200:
+                check(f"{path} 不渲染返回键（避免环）",
+                      "back-btn" not in r.text,
+                      f"→ {r.status_code}")
+
+    # ------------------------------------------------------------------
+    # 全站扫一遍：不该再有 href="javascript:..." 这种死链
+    # （注释里提到该字符串是允许的，要匹配真正的 href 属性）
+    check.section("全站无 javascript: 伪链接")
+    import pathlib
+    tpl_dir = pathlib.Path(ROOT) / "app" / "templates"
+    offenders = []
+    for p in tpl_dir.rglob("*.html"):
+        text = p.read_text(encoding="utf-8")
+        # 先剥掉 Jinja 注释块（可能跨多行），否则注释里提到这个字符串会误报
+        text = re.sub(r"\{#.*?#\}", "", text, flags=re.S)
+        if re.search(r'href\s*=\s*["\']javascript:', text):
+            offenders.append(str(p.relative_to(tpl_dir)))
+    check("模板里没有 href=\"javascript:\" 伪链接", not offenders, f"→ {offenders}")
+
+    # 线上页面也不该出现（渲染后的最终 HTML）
+    rendered_offenders = [
+        path for path in ["/login", "/books", "/authors", "/admin"]
+        if 'href="javascript:' in c.get(path).text
+    ]
+    check("渲染结果里也没有伪链接", not rendered_offenders, f"→ {rendered_offenders}")
+
+    return check.summary()
+
+
+if __name__ == "__main__":
+    sys.exit(0 if main() else 1)

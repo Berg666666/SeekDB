@@ -7,8 +7,10 @@ from urllib.parse import quote, urlparse
 
 import pymysql
 from fastapi import FastAPI, Request
+from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
+from starlette.exceptions import HTTPException as StarletteHTTPException
 from starlette.middleware.sessions import SessionMiddleware
 
 from . import db
@@ -61,6 +63,12 @@ app.mount("/covers", StaticFiles(directory=str(settings.covers_dir)), name="cove
 
 for _router in ROUTERS:
     app.include_router(_router)
+
+
+@app.get("/favicon.ico", include_in_schema=False)
+def favicon():
+    """浏览器会无条件请求 /favicon.ico；给它 302 到 SVG，避免每次加载都留一条 404。"""
+    return RedirectResponse("/static/favicon.svg", status_code=307)
 
 
 @app.middleware("http")
@@ -121,9 +129,80 @@ async def handle_business_error(request: Request, exc: BusinessError):
         request,
         "error.html",
         status_code=exc.status,
+        hide_back=True,
         code=exc.status,
         message=exc.message,
         hint=exc.hint,
+    )
+
+
+@app.exception_handler(StarletteHTTPException)
+async def handle_http_error(request: Request, exc: StarletteHTTPException):
+    """把框架级 HTTP 错误（404/405 等）也渲染成页面。
+
+    FastAPI 默认对 404/405 返回 `{"detail": "Not Found"}` 这类裸 JSON。
+    用户手输错误地址、点旧书签、或从历史记录打开一个只剩 POST 的接口时，
+    会看到一屏 JSON 而无从下手。这里统一转成错误页，并给出可读的说明与
+    出路（返回/回首页）。
+    """
+    hints = {
+        404: "这个地址不存在。可能是链接过期，或者内容已被删除。",
+        405: "该地址不支持这种请求方式。如果你是直接在地址栏输入的，"
+             "请从页面上的按钮/链接进入。",
+        403: "没有访问该页面的权限，请确认当前账号的角色。",
+    }
+    message = {
+        404: "页面不存在",
+        405: "请求方式不被支持",
+        403: "没有访问权限",
+    }.get(exc.status_code, "请求无法完成")
+
+    if _wants_json(request):
+        return JSONResponse(
+            {"ok": False, "message": message, "detail": str(exc.detail)},
+            status_code=exc.status_code,
+            headers=getattr(exc, "headers", None),
+        )
+    hint = hints.get(exc.status_code)
+    if hint is None and exc.detail:
+        hint = str(exc.detail)
+    return render(
+        request,
+        "error.html",
+        status_code=exc.status_code,
+        hide_back=True,
+        code=exc.status_code,
+        message=message,
+        hint=hint,
+    )
+
+
+@app.exception_handler(RequestValidationError)
+async def handle_validation_error(request: Request, exc: RequestValidationError):
+    """参数类型错误给页面而不是裸 JSON。
+
+    FastAPI 默认对 `?page=abc`、`?cat=x` 返回 422 的 JSON 体。这是个服务端
+    渲染的站点，用户手改 URL 或点到拼错的链接时会看到一屏 JSON 而无从下手。
+    这里统一转成错误页，并点名是哪个参数出了问题。
+    """
+    fields = []
+    for err in exc.errors():
+        # loc 形如 ("query", "page")；跳过来源标记，只留参数名
+        name = ".".join(str(p) for p in err.get("loc", ()) if p != "query")
+        if name and name not in fields:
+            fields.append(name)
+    message = "请求参数格式不正确"
+    hint = (
+        f"参数 {'、'.join(fields)} 的取值不合法，请检查链接中的数字或日期。"
+        if fields else "请检查链接中的参数取值。"
+    )
+    if _wants_json(request):
+        return JSONResponse(
+            {"ok": False, "message": message, "fields": fields}, status_code=400
+        )
+    return render(
+        request, "error.html", status_code=400, hide_back=True,
+        code=400, message=message, hint=hint
     )
 
 
@@ -135,7 +214,8 @@ async def handle_db_unavailable(request: Request, exc: Exception):
     if _wants_json(request):
         return JSONResponse({"ok": False, "message": message}, status_code=503)
     return render(
-        request, "error.html", status_code=503, code=503, message=message, hint=hint
+        request, "error.html", status_code=503, hide_back=True,
+        code=503, message=message, hint=hint
     )
 
 
@@ -147,7 +227,8 @@ async def handle_sql_error(request: Request, exc: Exception):
     if _wants_json(request):
         return JSONResponse({"ok": False, "message": message}, status_code=400)
     return render(
-        request, "error.html", status_code=400, code=400, message=message, hint=hint
+        request, "error.html", status_code=400, hide_back=True,
+        code=400, message=message, hint=hint
     )
 
 
@@ -161,6 +242,7 @@ async def handle_unexpected(request: Request, exc: Exception):
         request,
         "error.html",
         status_code=500,
+        hide_back=True,
         code=500,
         message=message,
         hint=f"{type(exc).__name__}: {exc}",

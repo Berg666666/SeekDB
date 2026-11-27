@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% import "_macros.html" as ui %}
 {% block title %}作者维护 · {{ app_name }}{% endblock %}
 
 {% block content %}
@@ -7,41 +8,80 @@
     <h1 class="h4 mb-1">作者维护</h1>
     <p class="text-body-secondary small mb-0">
       作者与图书是多对多（<code>book_author</code> 带署名顺序）。被图书引用的作者不能删除。
+      点作者名可查看作品库。
     </p>
   </div>
   <a class="btn btn-primary" href="/admin/authors/new">新增作者</a>
 </div>
 
-<form class="row g-2 mb-3" method="get" action="/admin/authors">
-  <div class="col-8 col-lg-4">
-    <input class="form-control" name="kw" value="{{ kw }}" placeholder="按作者名筛选">
+<form class="card shadow-sm mb-3" method="get" action="/admin/authors">
+  <input type="hidden" name="sort" value="{{ sort }}">
+  <input type="hidden" name="dir" value="{{ dir }}">
+  <div class="card-body">
+    <div class="row g-2 align-items-end">
+      <div class="col-12 col-lg-4">
+        <label class="form-label small mb-1">作者姓名</label>
+        <input class="form-control" name="kw" value="{{ kw }}" placeholder="按作者名筛选">
+      </div>
+      <div class="col-6 col-lg-3">
+        <label class="form-label small mb-1">国别</label>
+        <select class="form-select" name="country">
+          <option value="">全部</option>
+          {% for c in options.countries %}
+          <option value="{{ c.value }}" {{ 'selected' if country == c.value }}>
+            {{ c.label }}（{{ c.count }}）
+          </option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-6 col-lg-3">
+        <label class="form-label small mb-1">有该类别的作品</label>
+        <select class="form-select" name="cat">
+          <option value="0">全部</option>
+          {% for c in options.categories %}
+          <option value="{{ c.category_id }}" {{ 'selected' if cat == c.category_id }}>
+            {{ c.name }}
+          </option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-6 col-lg-1 d-grid"><button class="btn btn-primary">筛选</button></div>
+      <div class="col-6 col-lg-1 d-grid">
+        <a class="btn btn-outline-secondary" href="/admin/authors">重置</a>
+      </div>
+    </div>
   </div>
-  <div class="col-auto"><button class="btn btn-primary">筛选</button></div>
-  <div class="col-auto"><a class="btn btn-outline-secondary" href="/admin/authors">重置</a></div>
 </form>
 
 <div class="card shadow-sm">
-  <div class="card-header bg-white d-flex justify-content-between">
+  <div class="card-header bg-white d-flex flex-wrap justify-content-between gap-2">
     <span class="fw-semibold">作者列表</span>
-    <span class="text-muted-small">{{ rows|length }} 位</span>
+    <span class="text-muted-small">共 {{ result.total }} 位 · 点表头可排序</span>
   </div>
   <div class="card-body p-0">
     <div class="table-responsive" style="max-height: 65vh; overflow-y: auto;">
       <table class="table table-hover align-middle mb-0 table-sticky">
         <thead class="table-light">
           <tr>
-            <th style="width:70px;">#</th><th>作者</th><th>国别</th>
-            <th class="text-end">作品数</th><th class="text-end" style="width:130px;">操作</th>
+            {{ ui.plain_th('编号', width='80px') }}
+            {{ ui.sort_th('作者', 'name', '/admin/authors', params) }}
+            {{ ui.sort_th('国别', 'country', '/admin/authors', params) }}
+            {{ ui.sort_th('作品数', 'books', '/admin/authors', params, align='end') }}
+            {{ ui.plain_th('操作', align='end', width='190px') }}
           </tr>
         </thead>
         <tbody>
           {% for a in rows %}
           <tr>
             <td class="text-body-secondary small">{{ a.author_id }}</td>
-            <td class="small fw-semibold">{{ a.name }}</td>
+            <td class="small fw-semibold">
+              <a href="/authors/{{ a.author_id }}" class="text-decoration-none"
+                 title="查看作品库">{{ a.name }}</a>
+            </td>
             <td class="small text-body-secondary">{{ a.country or '—' }}</td>
             <td class="text-end small">{{ a.book_count }}</td>
             <td class="text-end text-nowrap">
+              <a class="btn btn-sm btn-outline-secondary" href="/authors/{{ a.author_id }}">作品库</a>
               <a class="btn btn-sm btn-outline-primary" href="/admin/authors/{{ a.author_id }}/edit">编辑</a>
               {% if a.book_count == 0 %}
               <form method="post" action="/admin/authors/{{ a.author_id }}/delete" class="d-inline"
@@ -52,11 +92,12 @@
             </td>
           </tr>
           {% else %}
-          <tr><td colspan="5" class="text-center text-body-secondary py-4">没有匹配的作者</td></tr>
+          {{ ui.empty_row(5, '没有匹配的作者') }}
           {% endfor %}
         </tbody>
       </table>
     </div>
   </div>
+  {{ ui.pager('/admin/authors', params, result, '位') }}
 </div>
 {% endblock %}

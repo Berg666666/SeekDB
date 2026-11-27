@@ -110,3 +110,53 @@ pre.sql-hint {
   font-size: .8rem;
   margin-bottom: 0;
 }
+
+/* --- 可排序表头 ---------------------------------------------------------- */
+/* 未排序时箭头占位保持宽度，避免点击后整列文字抖动 */
+.sort-link {
+  color: inherit;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: .2rem;
+  white-space: nowrap;
+}
+
+.sort-link:hover {
+  color: var(--brand);
+  text-decoration: underline;
+}
+
+.sort-ind {
+  display: inline-block;
+  min-width: .8rem;
+  font-size: .7rem;
+  color: var(--brand);
+}
+
+/* --- 日志详情：k=v 拆成分段小标签 ---------------------------------------- */
+.detail-pair {
+  display: inline-flex;
+  align-items: baseline;
+  gap: .25rem;
+  margin-right: .5rem;
+}
+
+.detail-key {
+  font-size: .72rem;
+  color: var(--bs-secondary-color);
+}
+
+.detail-val {
+  font-size: .8rem;
+}
+
+/* --- 返回键 -------------------------------------------------------------- */
+.back-btn {
+  white-space: nowrap;
+}
+
+/* --- 书架式列表（作者/出版社作品页） ------------------------------------ */
+.work-row td {
+  vertical-align: middle;
+}

@@ -58,11 +58,12 @@ powershell -ExecutionPolicy Bypass -File scripts\start_db.ps1
 # 8. 启动 Web 应用，浏览器打开 http://127.0.0.1:8000
 powershell -ExecutionPolicy Bypass -File scripts\run_app.ps1
 
-# 9. 回归验证（图书/作者/类别 + 库存调整、读者、罚款缴纳、并发借还，共 242 项）
+# 9. 回归验证（图书/作者/类别、读者、罚款缴纳、并发借还、界面交互，共 351 项）
 .venv\Scripts\python.exe scripts\test_crud.py
 .venv\Scripts\python.exe scripts\test_reader_crud.py
 .venv\Scripts\python.exe scripts\test_fine_pay.py
 .venv\Scripts\python.exe scripts\test_concurrency.py
+.venv\Scripts\python.exe scripts\test_ui_features.py
 
 # 10. 停止数据库
 powershell -ExecutionPolicy Bypass -File scripts\stop_db.ps1
@@ -135,6 +136,7 @@ SeekDB/
 │  ├─ test_reader_crud.py              读者 CRUD 与账号/档案一致性回归
 │  ├─ test_fine_pay.py                 罚款双渠道缴纳与越权防护回归
 │  ├─ test_concurrency.py              并发与借还事务回归（8 线程 Barrier）
+│  ├─ test_ui_features.py              排序/筛选/维度页/返回键/错误页回归
 │  ├─ validate_book_library.py         素材库自检 + 重新打包 book_library.zip
 │  └─ run_queries.py                   执行演示查询并格式化输出
 ├─ requirements.txt

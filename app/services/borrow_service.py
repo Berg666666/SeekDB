@@ -20,6 +20,7 @@ from datetime import timedelta
 from .. import db
 from ..config import settings
 from ..errors import BusinessError
+from ..sorting import BORROW_SORTER, page_window
 from . import log_service
 
 REASON_LABEL = {"OVERDUE": "逾期", "LOST": "遗失", "DAMAGED": "损坏"}
@@ -519,8 +520,17 @@ def my_fines(reader_id):
     return rows
 
 
-def all_borrows(keyword=None, status=None, limit=100):
-    """管理员用的全量借阅列表。"""
+def all_borrows(keyword=None, status=None, sort=None, dir=None,
+                page=1, page_size=25):
+    """管理员用的全量借阅列表。
+
+    排序走 `sorting.BORROW_SORTER` 白名单：前端只传字段键，
+    SQL 片段由服务端给出，`ORDER BY` 不拼接任何用户输入。
+
+    未指定排序时保持「在借优先，再按应还日期」——这是柜台最常用的视角；
+    一旦显式点了某一列，就按该列整体排序（不再把在借记录单独提到最前），
+    否则"按读者名排序"看起来会像只排了在借那一部分。
+    """
     where = []
     params = {}
     if keyword:
@@ -535,12 +545,26 @@ def all_borrows(keyword=None, status=None, limit=100):
         where.append("status = %(st)s")
         params["st"] = status
 
-    sql = ("SELECT borrow_id, reader_id, book_id, reader_no, reader_name, book_title, "
-           "       category, borrow_date, due_date, return_date, renew_count, status, "
-           "       active_flag, overdue_days, fine_amount, fine_status "
-           "FROM v_borrow_summary")
-    if where:
-        sql += " WHERE " + " AND ".join(where)
-    sql += " ORDER BY active_flag DESC, due_date, borrow_id DESC LIMIT %(limit)s"
-    params["limit"] = limit
-    return db.query_all(sql, params)
+    where_sql = (" WHERE " + " AND ".join(where)) if where else ""
+    total = db.query_value(
+        "SELECT COUNT(*) AS n FROM v_borrow_summary" + where_sql, params, default=0
+    )
+    win = page_window(total, page, page_size)
+
+    key, dirn, order = BORROW_SORTER.resolve(sort, dir)
+    if not BORROW_SORTER.is_valid(sort):
+        # 没传排序、或传了非法键：都用「在借优先，再按应还日期」这个复合序。
+        # 非法键必须与「没传」表现一致，否则改一下 URL 就能让列表跳到
+        # 另一个默认次序（看着像数据错乱）。
+        order = "active_flag DESC, due_date, borrow_id DESC"
+
+    rows = db.query_all(
+        "SELECT borrow_id, reader_id, book_id, reader_no, reader_name, book_title, "
+        "       category, borrow_date, due_date, return_date, renew_count, status, "
+        "       active_flag, overdue_days, fine_amount, fine_status "
+        "FROM v_borrow_summary" + where_sql +
+        " ORDER BY " + order +
+        " LIMIT %(limit)s OFFSET %(offset)s",
+        dict(params, limit=win["page_size"], offset=win["offset"]),
+    )
+    return {"rows": rows, "sort": key, "dir": dirn, **win}

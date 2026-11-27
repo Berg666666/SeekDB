@@ -43,6 +43,17 @@ def logout(request: Request):
     return RedirectResponse("/login", status_code=303)
 
 
+@router.get("/logout")
+def logout_by_get(request: Request):
+    """允许用 GET 退出。
+
+    退出是幂等的无害操作，不存在 CSRF 风险（攻击者让用户退出登录毫无收益）。
+    而用户常会直接在地址栏输入 /logout 或点历史记录里的旧链接，
+    只保留 POST 会得到一个裸的 405 JSON 页面。
+    """
+    return logout(request)
+
+
 @router.get("/password")
 def password_form(request: Request, user: CurrentUser = Depends(require_user)):
     return render(request, "password.html", target_user=user)

@@ -1,38 +1,92 @@
 {% extends "base.html" %}
+{% import "_macros.html" as ui %}
 {% block title %}作者 · {{ app_name }}{% endblock %}
 
 {% block content %}
 <h1 class="h4 mb-3">作者</h1>
+<p class="text-body-secondary small mb-3">
+  点击作者名可进入作品库。支持按姓名筛选、按国别与类别过滤，点表头可排序。
+</p>
 
-<form class="row g-2 mb-4" method="get" action="/authors">
-  <div class="col-8 col-lg-4">
-    <input class="form-control" name="kw" value="{{ kw }}" placeholder="按作者名筛选">
+<form class="card shadow-sm mb-3" method="get" action="/authors">
+  {# 提交筛选时保留当前排序 #}
+  <input type="hidden" name="sort" value="{{ sort }}">
+  <input type="hidden" name="dir" value="{{ dir }}">
+  <div class="card-body">
+    <div class="row g-2 align-items-end">
+      <div class="col-12 col-lg-4">
+        <label class="form-label small mb-1">作者姓名</label>
+        <input class="form-control" name="kw" value="{{ kw }}" placeholder="按作者名筛选">
+      </div>
+      <div class="col-6 col-lg-3">
+        <label class="form-label small mb-1">国别</label>
+        <select class="form-select" name="country">
+          <option value="">全部</option>
+          {% for c in options.countries %}
+          <option value="{{ c.value }}" {{ 'selected' if country == c.value }}>
+            {{ c.label }}（{{ c.count }}）
+          </option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-6 col-lg-3">
+        <label class="form-label small mb-1">有该类别的作品</label>
+        <select class="form-select" name="cat">
+          <option value="0">全部</option>
+          {% for c in options.categories %}
+          <option value="{{ c.category_id }}" {{ 'selected' if cat == c.category_id }}>
+            {{ c.name }}
+          </option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-6 col-lg-1 d-grid"><button class="btn btn-primary">筛选</button></div>
+      <div class="col-6 col-lg-1 d-grid">
+        <a class="btn btn-outline-secondary" href="/authors">重置</a>
+      </div>
+    </div>
   </div>
-  <div class="col-auto"><button class="btn btn-primary">筛选</button></div>
-  <div class="col-auto"><a class="btn btn-outline-secondary" href="/authors">重置</a></div>
 </form>
 
 <div class="card shadow-sm">
+  <div class="card-header bg-white d-flex flex-wrap justify-content-between gap-2">
+    <span class="fw-semibold">作者列表</span>
+    <span class="text-muted-small">共 {{ result.total }} 位 · 点表头可排序</span>
+  </div>
   <div class="card-body p-0">
     <div class="table-responsive">
       <table class="table table-hover align-middle mb-0">
         <thead class="table-light">
-          <tr><th style="width:70px;">#</th><th>作者</th><th>国别</th><th class="text-end">馆藏作品数</th></tr>
+          <tr>
+            {{ ui.plain_th('编号', width='80px') }}
+            {{ ui.sort_th('作者', 'name', '/authors', params) }}
+            {{ ui.sort_th('国别', 'country', '/authors', params) }}
+            {{ ui.sort_th('馆藏作品数', 'books', '/authors', params, align='end') }}
+          </tr>
         </thead>
         <tbody>
           {% for a in authors %}
           <tr>
-            <td class="text-body-secondary">{{ a.author_id }}</td>
-            <td>{{ a.name }}</td>
-            <td class="text-body-secondary">{{ a.country or '—' }}</td>
-            <td class="text-end">{{ a.book_count }}</td>
+            <td class="text-body-secondary small">{{ a.author_id }}</td>
+            <td class="small">
+              <a href="/authors/{{ a.author_id }}" class="text-decoration-none fw-semibold">
+                {{ a.name }}
+              </a>
+            </td>
+            <td class="small text-body-secondary">{{ a.country or '—' }}</td>
+            <td class="text-end small">
+              {% if a.book_count %}
+              <a href="/authors/{{ a.author_id }}" class="text-decoration-none">{{ a.book_count }}</a>
+              {% else %}0{% endif %}
+            </td>
           </tr>
           {% else %}
-          <tr><td colspan="4" class="text-center text-body-secondary py-4">没有匹配的作者</td></tr>
+          {{ ui.empty_row(4, '没有匹配的作者') }}
           {% endfor %}
         </tbody>
       </table>
     </div>
   </div>
+  {{ ui.pager('/authors', params, result, '位') }}
 </div>
 {% endblock %}

@@ -1,10 +1,14 @@
 {% extends "base.html" %}
+{% import "_macros.html" as ui %}
 {% block title %}借阅管理 · {{ app_name }}{% endblock %}
 
 {% block content %}
 <h1 class="h4 mb-3">借阅管理</h1>
 
 <form class="card shadow-sm mb-3" method="get" action="/admin/borrows">
+  {# 提交筛选时保留当前排序，否则一筛选就回到默认次序 #}
+  <input type="hidden" name="sort" value="{{ sort }}">
+  <input type="hidden" name="dir" value="{{ dir }}">
   <div class="card-body">
     <div class="row g-2 align-items-end">
       <div class="col-12 col-lg-4">
@@ -32,17 +36,26 @@
 </form>
 
 <div class="card shadow-sm">
-  <div class="card-header bg-white d-flex justify-content-between">
+  <div class="card-header bg-white d-flex flex-wrap justify-content-between gap-2">
     <span class="fw-semibold">借阅记录</span>
-    <span class="text-muted-small">{{ rows|length }} 条（最多显示 100 条）</span>
+    <span class="text-muted-small">
+      共 {{ result.total }} 条 · 点表头可排序（再点一次切换升降序）
+      {% if not sort %}· 当前为「在借优先，再按应还日期」{% endif %}
+    </span>
   </div>
   <div class="card-body p-0">
     <div class="table-responsive">
       <table class="table table-hover align-middle mb-0">
         <thead class="table-light">
           <tr>
-            <th>#</th><th>读者</th><th>书名</th><th>借出</th><th>应还</th>
-            <th>状态</th><th>罚款</th><th class="text-end">操作</th>
+            {{ ui.sort_th('编号', 'id', '/admin/borrows', params, width='80px') }}
+            {{ ui.sort_th('读者', 'reader', '/admin/borrows', params) }}
+            {{ ui.sort_th('书名', 'book', '/admin/borrows', params) }}
+            {{ ui.sort_th('借出', 'borrow_date', '/admin/borrows', params) }}
+            {{ ui.sort_th('应还', 'due_date', '/admin/borrows', params) }}
+            {{ ui.sort_th('状态', 'status', '/admin/borrows', params) }}
+            {{ ui.sort_th('罚款', 'fine', '/admin/borrows', params, align='end') }}
+            {{ ui.plain_th('操作', align='end') }}
           </tr>
         </thead>
         <tbody>
@@ -69,7 +82,7 @@
               {% elif r.status == 'RETURNED' %}<span class="badge text-bg-secondary">已归还</span>
               {% else %}<span class="badge text-bg-warning">遗失</span>{% endif %}
             </td>
-            <td class="small">
+            <td class="text-end small">
               {% if r.fine_amount %}
               {{ r.fine_amount|money }}
               {% if r.fine_status == 'UNPAID' %}
@@ -97,11 +110,12 @@
             </td>
           </tr>
           {% else %}
-          <tr><td colspan="8" class="text-center text-body-secondary py-4">没有符合条件的记录</td></tr>
+          {{ ui.empty_row(8) }}
           {% endfor %}
         </tbody>
       </table>
     </div>
   </div>
+  {{ ui.pager('/admin/borrows', params, result, '条') }}
 </div>
 {% endblock %}

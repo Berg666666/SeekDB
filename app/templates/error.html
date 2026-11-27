@@ -1,6 +1,8 @@
 {% extends "base.html" %}
 {% block title %}{{ code }} · {{ app_name }}{% endblock %}
 
+{# 错误页自带返回/首页按钮，服务端统一传 hide_back=True，
+   避免 base.html 再叠一个顶部返回键（否则同屏两个「返回」）。 #}
 {% block content %}
 <div class="row justify-content-center">
   <div class="col-md-8 col-lg-6">
@@ -15,8 +17,13 @@
         </div>
         {% endif %}
       </div>
-      <div class="card-footer bg-white text-center">
-        <a class="btn btn-outline-secondary btn-sm" href="javascript:history.back()">返回上一页</a>
+      <div class="card-footer bg-white text-center d-flex justify-content-center gap-2">
+        {# 不用 javascript:history.back()：从书签/外部链接直接进入时历史为空，
+           点了毫无反应。走统一的 back-btn 逻辑，无历史时回落到首页。 #}
+        <button type="button" class="btn btn-outline-secondary btn-sm back-btn"
+                data-fallback="/">
+          <span aria-hidden="true">←</span> 返回上一页
+        </button>
         <a class="btn btn-primary btn-sm" href="/">回到首页</a>
       </div>
     </div>

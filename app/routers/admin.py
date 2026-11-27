@@ -18,6 +18,7 @@ from ..services import (
     borrow_service,
     catalog_service,
     embedding_service,
+    log_service,
     reader_service,
     stats_service,
 )
@@ -61,14 +62,28 @@ def borrows(
     request: Request,
     kw: str = "",
     status: str = "",
+    sort: str = "",
+    dir: str = "",
+    page: int = 1,
     user: CurrentUser = Depends(require_admin),
 ):
+    result = borrow_service.all_borrows(
+        keyword=kw or None,
+        status=status or None,
+        sort=sort or None,
+        dir=dir or None,
+        page=page,
+    )
     return render(
         request,
         "admin/borrows.html",
-        rows=borrow_service.all_borrows(kw or None, status or None),
+        result=result,
+        rows=result["rows"],
         kw=kw,
         status=status,
+        sort=result["sort"],
+        dir=result["dir"],
+        params={"kw": kw, "status": status, "sort": sort, "dir": dir},
     )
 
 
@@ -78,19 +93,28 @@ def readers(
     kw: str = "",
     status: str = "",
     user_status: str = "",
+    sort: str = "",
+    dir: str = "",
     user: CurrentUser = Depends(require_admin),
 ):
+    result = reader_service.search_readers(
+        keyword=kw or None,
+        status=status or None,
+        user_status=user_status or None,
+        sort=sort or None,
+        dir=dir or None,
+    )
     return render(
         request,
         "admin/readers.html",
-        rows=reader_service.search_readers(
-            keyword=kw or None,
-            status=status or None,
-            user_status=user_status or None,
-        ),
+        rows=result["rows"],
         kw=kw,
         status=status,
         user_status=user_status,
+        sort=result["sort"],
+        dir=result["dir"],
+        params={"kw": kw, "status": status, "user_status": user_status,
+                "sort": sort, "dir": dir},
         reader_status_labels=reader_service.READER_STATUS_LABEL,
         user_status_labels=reader_service.USER_STATUS_LABEL,
     )
@@ -217,8 +241,45 @@ def reader_delete(
 
 
 @router.get("/logs")
-def logs(request: Request, user: CurrentUser = Depends(require_admin)):
-    return render(request, "admin/logs.html", rows=stats_service.recent_logs(100))
+def logs(
+    request: Request,
+    kw: str = "",
+    group: str = "",
+    target: str = "",
+    date_from: str = "",
+    date_to: str = "",
+    sort: str = "",
+    dir: str = "",
+    page: int = 1,
+    user: CurrentUser = Depends(require_admin),
+):
+    result = log_service.search(
+        keyword=kw or None,
+        group=group or None,
+        target_type=target or None,
+        date_from=date_from or None,
+        date_to=date_to or None,
+        sort=sort or None,
+        dir=dir or None,
+        page=page,
+    )
+    return render(
+        request,
+        "admin/logs.html",
+        result=result,
+        rows=result["rows"],
+        options=log_service.filter_options(),
+        kw=kw,
+        group=group,
+        target=target,
+        date_from=date_from,
+        date_to=date_to,
+        sort=result["sort"],
+        dir=result["dir"],
+        params={"kw": kw, "group": group, "target": target,
+                "date_from": date_from, "date_to": date_to,
+                "sort": sort, "dir": dir},
+    )
 
 
 @router.get("/stats")
@@ -244,20 +305,28 @@ def book_list(
     kw: str = "",
     cat: int = 0,
     status: str = "",
+    sort: str = "",
+    dir: str = "",
     page: int = 1,
     user: CurrentUser = Depends(require_admin),
 ):
+    result = book_service.admin_list_books(
+        keyword=kw, category_id=cat or None, status=status or None,
+        page=page, sort=sort or None, dir=dir or None,
+    )
     return render(
         request,
         "admin/books.html",
-        result=book_service.admin_list_books(
-            keyword=kw, category_id=cat or None, status=status or None, page=page
-        ),
+        result=result,
         categories=book_service.list_category_options(),
         kw=kw,
         cat=cat,
         status=status,
         status_labels=book_service.STATUS_LABEL,
+        sort=result["sort"],
+        dir=result["dir"],
+        params={"kw": kw, "cat": cat or "", "status": status,
+                "sort": sort, "dir": dir},
     )
 
 
@@ -382,10 +451,36 @@ def book_resync(
 # ---------------------------------------------------------------------------
 @router.get("/authors")
 def author_list(
-    request: Request, kw: str = "", user: CurrentUser = Depends(require_admin)
+    request: Request,
+    kw: str = "",
+    country: str = "",
+    cat: int = 0,
+    sort: str = "",
+    dir: str = "",
+    page: int = 1,
+    user: CurrentUser = Depends(require_admin),
 ):
+    result = book_service.list_authors(
+        keyword=kw or None,
+        country=country or None,
+        category_id=cat or None,
+        sort=sort or None,
+        dir=dir or None,
+        page=page,
+    )
     return render(
-        request, "admin/authors.html", rows=book_service.list_authors(kw or None), kw=kw
+        request,
+        "admin/authors.html",
+        result=result,
+        rows=result["rows"],
+        options=book_service.author_filter_options(),
+        kw=kw,
+        country=country,
+        cat=cat,
+        sort=result["sort"],
+        dir=result["dir"],
+        params={"kw": kw, "country": country, "cat": cat or "",
+                "sort": sort, "dir": dir},
     )
 
 

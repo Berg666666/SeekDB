@@ -1,0 +1,96 @@
+{# 共用 UI 片段：可排序表头、分页条、返回键。
+
+   为什么要抽成宏：五个列表页（借阅/读者/日志/作者/出版社）都需要
+   「保留筛选条件的可排序表头」和「一致的返回按钮」，各写一遍必然走样。
+#}
+
+{% macro sort_th(label, field, path, params, align='start', width=None) -%}
+<th class="text-{{ align }} text-nowrap{% if width %} col-w{% endif %}"{% if width %} style="width:{{ width }}"{% endif %}>
+  <a class="sort-link" href="{{ sort_url(path, params, field) }}"
+     title="按「{{ label }}」排序（再次点击切换升降序）">{{ label }}<span class="sort-ind">{{ sort_indicator(params, field) }}</span></a>
+</th>
+{%- endmacro %}
+
+
+{% macro plain_th(label, align='start', width=None) -%}
+<th class="text-{{ align }} text-nowrap"{% if width %} style="width:{{ width }}"{% endif %}>{{ label }}</th>
+{%- endmacro %}
+
+
+{% macro pager(path, params, result, label='条') -%}
+{% if result.pages > 1 %}
+<nav class="d-flex flex-wrap justify-content-between align-items-center gap-2 px-3 py-2 border-top">
+  <span class="text-muted-small">
+    共 {{ result.total }} {{ label }}　第 {{ result.page }} / {{ result.pages }} 页
+  </span>
+  <ul class="pagination pagination-sm mb-0">
+    {# 首尾页把「上一页/下一页」渲染成 disabled 的 span，不要给 href：
+       给 href 的话鼠标仍显示成可点，点了也只会绕回来，像坏了。 #}
+    {% if result.has_prev %}
+    <li class="page-item"><a class="page-link" href="{{ page_url(path, params, result.page - 1) }}">上一页</a></li>
+    {% else %}
+    <li class="page-item disabled"><span class="page-link">上一页</span></li>
+    {% endif %}
+    {% set start = [1, result.page - 2]|max %}
+    {% set end = [result.pages, start + 4]|min %}
+    {% for n in range(start, end + 1) %}
+    <li class="page-item {{ 'active' if n == result.page }}">
+      <a class="page-link" href="{{ page_url(path, params, n) }}">{{ n }}</a>
+    </li>
+    {% endfor %}
+    {% if result.has_next %}
+    <li class="page-item"><a class="page-link" href="{{ page_url(path, params, result.page + 1) }}">下一页</a></li>
+    {% else %}
+    <li class="page-item disabled"><span class="page-link">下一页</span></li>
+    {% endif %}
+  </ul>
+</nav>
+{% endif %}
+{%- endmacro %}
+
+
+{# 返回键：优先走浏览器历史，没有可用历史时退到 fallback。
+
+   不用 <a href="javascript:history.back()">，因为从书签/搜索结果直接进入时
+   history 里没有上一页，点了会毫无反应。脚本里做了两级兜底。 #}
+{% macro back(fallback='/', label='返回') -%}
+<button type="button" class="btn btn-sm btn-outline-secondary back-btn"
+        data-fallback="{{ fallback }}">
+  <span aria-hidden="true">←</span> {{ label }}
+</button>
+{%- endmacro %}
+
+{# 日志的「操作 / 账号 / 对象 / 详情」四个单元格。
+
+   抽成宏的原因：统计看板与操作日志页都展示同一份日志，各写一遍必然走样——
+   实测就出现过看板仍显示 LOGIN / sys_user #1 / reader_id=119 这种原始英文，
+   而日志页已经是「登录 / 账号 #1 / 分段标签」。两处共用才不会再分叉。
+   期望外部用 {% for l in rows %}<tr>...{{ ui.log_cells(l) }}</tr>{% endfor %} 调用。 #}
+{% macro log_cells(l, with_target_link=True) -%}
+<td>
+  <span class="badge text-bg-light text-body" title="{{ l.action }}">{{ l.action_label }}</span>
+</td>
+<td class="small">{{ l.real_name or l.username or '—' }}</td>
+<td class="small text-body-secondary">
+  {% if with_target_link and l.target_url %}
+  <a href="{{ l.target_url }}" class="text-decoration-none">{{ l.target_label }} #{{ l.target_id }}</a>
+  {% elif l.target_label %}
+  {{ l.target_label }}{% if l.target_id %} #{{ l.target_id }}{% endif %}
+  {% else %}—{% endif %}
+</td>
+<td class="small">
+  {% for p in l.detail_pairs %}
+  <span class="detail-pair">
+    {% if p.key %}<span class="detail-key">{{ p.key }}</span>{% endif %}
+    <span class="detail-val">{{ p.label }}</span>
+  </span>
+  {% else %}
+  <span class="text-body-secondary">—</span>
+  {% endfor %}
+</td>
+{%- endmacro %}
+
+
+{% macro empty_row(colspan, text='没有符合条件的记录') -%}
+<tr><td colspan="{{ colspan }}" class="text-center text-body-secondary py-4">{{ text }}</td></tr>
+{%- endmacro %}
