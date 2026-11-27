@@ -25,5 +25,6 @@ $uvArgs = @("-m", "uvicorn", "app.main:app", "--host", $HostAddr, "--port", $Por
 if (-not $NoReload) { $uvArgs += "--reload" }
 
 Write-Host "启动 Web 应用 http://${HostAddr}:${Port}" -ForegroundColor Green
+Write-Host "首次访问（或应用重启后）会先进入登录页 http://${HostAddr}:${Port}/login" -ForegroundColor DarkGray
 Write-Host "按 Ctrl+C 停止" -ForegroundColor DarkGray
 & $python @uvArgs

@@ -1,5 +1,6 @@
 """口令哈希、会话读写、一次性提示（flash）与来源页解析。"""
 
+import secrets
 from urllib.parse import urlparse
 
 import bcrypt
@@ -7,7 +8,16 @@ import bcrypt
 from .errors import BusinessError
 
 SESSION_USER_KEY = "uid"
+SESSION_BOOT_KEY = "_boot"
 FLASH_KEY = "_flash"
+
+# 进程启动标识：会话绑定到「本次运行」，应用一重启旧 Cookie 全部作废。
+#
+# 会话本身是签名 Cookie，不依赖服务端内存，因此默认会跨进程存活 8 小时；
+# 共享电脑/演示机上重启应用后浏览器仍停在登录态，等于没做隐私隔离。
+# 这里在登录时把标识一并写进会话，取会话时比对；uvicorn --reload 改代码重启
+# 也算一次新启动，同样要求重新登录。
+SESSION_EPOCH = secrets.token_urlsafe(16)
 
 # bcrypt 只取前 72 字节，超长会直接抛 ValueError，这里显式拦截并给出可读提示
 BCRYPT_MAX_BYTES = 72
@@ -33,6 +43,8 @@ def login_session(request, user_id):
     # 先清空：防止会话固定攻击（攻击者预置的 session 不应延续到登录后）
     request.session.clear()
     request.session[SESSION_USER_KEY] = user_id
+    # 绑定本次进程：应用重启后旧的签名 Cookie 依然能验签，但没有这个标识就作废
+    request.session[SESSION_BOOT_KEY] = SESSION_EPOCH
     # 会话内容变了，CSRF 令牌一并轮换（旧令牌随旧会话作废）
     from .csrf import rotate_token
 

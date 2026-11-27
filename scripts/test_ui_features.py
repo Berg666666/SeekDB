@@ -666,6 +666,42 @@ def main():
               "data-fallback=" not in kicked.text)
 
     # ------------------------------------------------------------------
+    # 隐私：未登录只能看到登录页；会话绑定进程，重启应用即失效
+    check.section("隐私：未登录只能看到登录页")
+    anon = TestClient(app, raise_server_exceptions=False)
+    probes = ["/", "/books", "/books/1", "/search?q=%E4%B8%89%E4%BD%93",
+              "/authors", "/authors/1", "/publishers", "/about", "/my", "/admin"]
+    leaked = []
+    for path in probes:
+        r = anon.get(path, follow_redirects=False)
+        location = r.headers.get("location", "")
+        if r.status_code != 303 or not location.startswith("/login"):
+            leaked.append(f"{path} → {r.status_code} {location}")
+    check("内容页一律 303 到登录页", not leaked, f"→ {leaked}")
+    check("登录页本身可直接打开", anon.get("/login").status_code == 200)
+    check("机器端点 /healthz 仍公开",
+          anon.get("/healthz").status_code == 200)
+
+    check.section("隐私：会话不跨应用重启")
+    from app import security as security_mod
+    with CSRFClient(app, raise_server_exceptions=False) as solo:
+        solo.post("/login", data={"username": "admin", "password": "admin123"})
+        check("登录后可访问图书列表", solo.get("/books").status_code == 200)
+        epoch = security_mod.SESSION_EPOCH
+        try:
+            # 模拟进程重启：新进程的启动标识不同，旧的签名 Cookie 应当作废
+            security_mod.SESSION_EPOCH = epoch + "-restarted"
+            r = solo.get("/books", follow_redirects=False)
+            check("重启后旧会话被送去登录页",
+                  r.status_code == 303
+                  and r.headers.get("location", "").startswith("/login"),
+                  f"→ {r.status_code} {r.headers.get('location')}")
+            check("重启后不会自动回到登录态",
+                  solo.get("/admin", follow_redirects=False).status_code == 303)
+        finally:
+            security_mod.SESSION_EPOCH = epoch
+
+    # ------------------------------------------------------------------
     # 全站扫一遍：不该再有 href="javascript:..." 这种死链
     # （注释里提到该字符串是允许的，要匹配真正的 href 属性）
     check.section("全站无 javascript: 伪链接")
@@ -732,7 +768,7 @@ def main():
     check("旧令牌登录后失效（不能用来登出）",
           clean.get("/admin", follow_redirects=False).status_code == 200)
 
-    check("GET 页面不受 CSRF 影响", clean.get("/books").status_code == 200)
+    check("GET 页面不受 CSRF 影响", clean.get("/login").status_code == 200)
 
     # 静态检查：新增表单时忘了加令牌，这里会直接失败
     missing = []

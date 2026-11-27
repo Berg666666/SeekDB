@@ -1,13 +1,17 @@
-"""图书列表与详情、作者维度、出版社维度。"""
+"""图书列表与详情、作者维度、出版社维度。
 
-from fastapi import APIRouter, Request
+整个路由挂 require_user：未登录只能看到登录页，馆藏/作者/出版社信息
+不对外匿名开放（与设计文档「权限=登录」一致）。
+"""
 
-from ..deps import get_current_user
+from fastapi import APIRouter, Depends, Request
+
+from ..deps import get_current_user, require_user
 from ..errors import BusinessError
 from ..services import book_service, catalog_service, search_service
 from ..templating import render
 
-router = APIRouter()
+router = APIRouter(dependencies=[Depends(require_user)])
 
 
 @router.get("/books")

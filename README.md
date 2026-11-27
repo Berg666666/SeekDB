@@ -58,7 +58,7 @@ powershell -ExecutionPolicy Bypass -File scripts\start_db.ps1
 # 8. 启动 Web 应用，浏览器打开 http://127.0.0.1:8000
 powershell -ExecutionPolicy Bypass -File scripts\run_app.ps1
 
-# 9. 回归验证（图书/作者/类别、读者、罚款缴纳、并发借还、界面交互/CSRF，共 400 项）
+# 9. 回归验证（图书/作者/类别、读者、罚款缴纳、并发借还、界面交互/CSRF，共 411 项）
 .venv\Scripts\python.exe scripts\test_crud.py
 .venv\Scripts\python.exe scripts\test_reader_crud.py
 .venv\Scripts\python.exe scripts\test_fine_pay.py
@@ -137,7 +137,7 @@ SeekDB/
 │  ├─ test_reader_crud.py              读者 CRUD 与账号/档案一致性回归
 │  ├─ test_fine_pay.py                 罚款双渠道缴纳、损坏赔偿与越权防护回归
 │  ├─ test_concurrency.py              并发与借还事务回归（8 线程 Barrier）
-│  ├─ test_ui_features.py              排序/筛选/维度页/返回键/错误页/CSRF 回归
+│  ├─ test_ui_features.py              排序/筛选/维度页/返回键/错误页/CSRF/隐私回归
 │  ├─ regress_common.py                回归脚本共用：自动携带 CSRF 令牌的 TestClient
 │  ├─ validate_book_library.py         素材库自检 + 重新打包 book_library.zip
 │  └─ run_queries.py                   执行演示查询并格式化输出
@@ -177,6 +177,9 @@ SEEKDB_PASSWORD=
 登录失败限流：同一用户名 10 分钟内失败 5 次即锁 60 秒（见 `app/services/auth_service.py`）。
 写操作另有表单令牌（CSRF）：每个 POST 表单带 `csrf_field`，服务端在路由依赖里校验，
 登录/登出会轮换令牌（见 `app/csrf.py`）。
+未登录只能看到登录页：图书/检索/作者/出版社/关于都在路由层要求登录；
+会话绑定本次进程启动，**应用重启后旧会话自动作废，需要重新登录**
+（共享电脑上的隐私边界，见 `app/security.py` 的 `SESSION_EPOCH`）。
 借阅规则里的 `MAX_RENEW` 受 `sql/01_schema.sql` 的 `ck_br_renew` 约束上限为 2，填更大只会被钳到 2 并在启动日志告警。
 
 ## 已知限制

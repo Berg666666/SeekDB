@@ -9,9 +9,9 @@ from dataclasses import dataclass
 
 from fastapi import Request
 
-from . import db
+from . import db, security
 from .errors import AuthRequired, BusinessError
-from .security import SESSION_USER_KEY
+from .security import SESSION_BOOT_KEY, SESSION_USER_KEY
 
 _USER_SQL = """
     SELECT u.user_id, u.username, u.role, u.real_name, u.status,
@@ -56,6 +56,12 @@ def get_current_user(request: Request):
 
     user = None
     uid = request.session.get(SESSION_USER_KEY)
+    if uid:
+        # 会话属于上一次进程（应用重启过）：当作未登录，回登录页重新认证。
+        # 用模块属性而不是 from-import 的常量，重启语义才能被测试替换验证。
+        if request.session.get(SESSION_BOOT_KEY) != security.SESSION_EPOCH:
+            request.session.clear()
+            uid = None
     if uid:
         row = db.query_one(_USER_SQL, (uid,))
         if row and row["status"] == "ACTIVE":

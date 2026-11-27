@@ -1,9 +1,9 @@
 """首页：按角色分流。"""
 
-from fastapi import APIRouter, Request
+from fastapi import APIRouter, Depends, Request
 from fastapi.responses import RedirectResponse
 
-from ..deps import get_current_user
+from ..deps import CurrentUser, get_current_user, require_user
 from ..services import book_service, borrow_service, stats_service
 from ..templating import render
 
@@ -39,5 +39,6 @@ def healthz():
 
 
 @router.get("/about")
-def about(request: Request):
+def about(request: Request, user: CurrentUser = Depends(require_user)):
+    """关于页展示馆藏统计，登录后才可见。"""
     return render(request, "about.html", stats=stats_service.dashboard())

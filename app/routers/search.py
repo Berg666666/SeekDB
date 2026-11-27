@@ -1,12 +1,16 @@
-"""智能找书：中文语义检索 + 结构化过滤。"""
+"""智能找书：中文语义检索 + 结构化过滤。
 
-from fastapi import APIRouter, Request
+检索同样需要登录：查询文本与命中的馆藏都属于读者隐私。
+"""
 
+from fastapi import APIRouter, Depends, Request
+
+from ..deps import require_user
 from ..errors import BusinessError
 from ..services import book_service, search_service
 from ..templating import render
 
-router = APIRouter()
+router = APIRouter(dependencies=[Depends(require_user)])
 
 
 @router.get("/search")
