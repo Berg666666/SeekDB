@@ -26,6 +26,10 @@ _*.txt
 Thumbs.db
 desktop.ini
 
+# 课程下发的报告模板/样例（体积大且与代码无关，本地保留即可）
+*.docx
+*.pdf
+
 # WSL / 数据库导出（按需保留）
 dump/
 *.sql.gz
