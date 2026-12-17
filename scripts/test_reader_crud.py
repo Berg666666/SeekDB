@@ -248,6 +248,29 @@ def main():
         msg = " ".join(flashes(c.get(f"/admin/readers/{row['reader_id']}/edit").text))
         check("界面列出改动字段", "max_borrow 5→8" in msg, f"→ {msg[:70]}")
 
+        check.section("已过期读者编辑：不改有效期可保存，改成另一个过去日期仍被拒")
+        with db.transaction() as cur:
+            cur.execute(
+                "UPDATE reader SET expire_date = DATE_SUB(CURDATE(), INTERVAL 10 DAY) "
+                "WHERE reader_id = %s", (row["reader_id"],))
+        msg = act(c, f"/admin/readers/{row['reader_id']}/edit",
+                  base_form(PREFIX + "01", real_name="过期读者改"),
+                  f"/admin/readers/{row['reader_id']}/edit")
+        check("不改有效期可保存其他字段",
+              reader_row(PREFIX + "01")["real_name"] == "过期读者改", f"→ {msg[:56]}")
+        other_past = db.query_value(
+            "SELECT DATE_SUB(CURDATE(), INTERVAL 5 DAY) AS d")
+        msg = act(c, f"/admin/readers/{row['reader_id']}/edit",
+                  base_form(PREFIX + "01", expire_date=other_past.isoformat()),
+                  f"/admin/readers/{row['reader_id']}/edit")
+        check("主动改到过去日期被拒", "必须是将来日期" in msg, f"→ {msg[:56]}")
+        check("被拒后姓名未变", reader_row(PREFIX + "01")["real_name"] == "过期读者改")
+        act(c, f"/admin/readers/{row['reader_id']}/edit",
+            base_form(PREFIX + "01", expire_date="2029-11-27"),
+            f"/admin/readers/{row['reader_id']}/edit")
+        check("可续期到将来日期",
+              reader_row(PREFIX + "01")["expire_date"].year == 2029)
+
         # 造 3 条在借，再把上限调到 2 应该被拒
         active_readers = db.query_all(
             "SELECT reader_id FROM reader WHERE status='NORMAL' AND expire_date>=CURDATE() "

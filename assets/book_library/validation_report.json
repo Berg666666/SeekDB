@@ -1,8 +1,8 @@
 {
-  "status": "FAIL",
+  "status": "PASS",
   "book_count": 100,
   "category_count": 9,
-  "cover_count": 106,
+  "cover_count": 100,
   "category_counts": {
     "中国文学": 14,
     "人工智能": 8,
@@ -22,7 +22,7 @@
     "category_set_matches_declared": true,
     "raw_record_count_matches": true,
     "book_ids_are_contiguous": true,
-    "cover_file_count_matches": false,
+    "cover_file_count_matches": true,
     "unique_book_ids": true,
     "unique_isbns": true,
     "all_isbn13_checksums_valid": true,

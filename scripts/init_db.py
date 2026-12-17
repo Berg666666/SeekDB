@@ -99,7 +99,8 @@ def main():
     files = ["01_schema.sql", "02_index.sql"]
     if not args.skip_seed:
         files.append("03_seed.sql")
-        files.append("05_views.sql")
+    # 视图只依赖表结构，不依赖种子数据；--skip-seed 也必须创建
+    files.append("05_views.sql")
 
     # 建库/建表/授权使用管理员账号；应用运行账号（最小权限 libapp）由脚本创建
     admin_user = os.getenv("SEEKDB_ADMIN_USER", "root")

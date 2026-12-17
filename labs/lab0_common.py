@@ -7,14 +7,40 @@
 import os
 import subprocess
 import sys
+from pathlib import Path
 
 import pymysql
+
+
+def _load_dotenv():
+    """读取项目根目录 .env；已存在的环境变量优先（与 app.config 一致）。"""
+    path = Path(__file__).resolve().parents[1] / ".env"
+    if not path.exists():
+        return
+    for raw in path.read_text(encoding="utf-8").splitlines():
+        line = raw.strip()
+        if not line or line.startswith("#") or "=" not in line:
+            continue
+        key, _, value = line.partition("=")
+        os.environ.setdefault(key.strip(), value.strip().strip('"').strip("'"))
+
+
+_load_dotenv()
+
+# 实验与建库脚本需要 DDL 权限，优先使用 .env 中的管理员账号；
+# 应用运行账号（SEEKDB_USER=libapp）只有 DML 权限，不能用于建库/建表。
+if os.getenv("SEEKDB_ADMIN_USER"):
+    _user = os.getenv("SEEKDB_ADMIN_USER")
+    _password = os.getenv("SEEKDB_ADMIN_PASSWORD", "")
+else:
+    _user = os.getenv("SEEKDB_USER", "root")
+    _password = os.getenv("SEEKDB_PASSWORD", "")
 
 DB_CONF = dict(
     host=os.getenv("SEEKDB_HOST", "127.0.0.1"),
     port=int(os.getenv("SEEKDB_PORT", "2881")),
-    user=os.getenv("SEEKDB_USER", "root"),
-    password=os.getenv("SEEKDB_PASSWORD", ""),
+    user=_user,
+    password=_password,
     charset="utf8mb4",
 )
 

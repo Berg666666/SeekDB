@@ -193,11 +193,13 @@ def db_today():
     return db.query_value("SELECT CURDATE() AS today")
 
 
-def _check_dates(register_date, expire_date, today=None):
+def _check_dates(register_date, expire_date, today=None, unchanged_expire=None):
     if expire_date <= register_date:
         raise BusinessError("证件有效期必须晚于注册日期")
     today = today or db_today()
-    if expire_date <= today:
+    # 编辑已过期读者时，不改动原有效期应允许保存其他字段；
+    # 主动把有效期改到过去仍然拒绝。
+    if expire_date <= today and expire_date != unchanged_expire:
         raise BusinessError("证件有效期必须是将来日期，否则读者立刻无法借书")
     return register_date, expire_date
 
@@ -306,7 +308,6 @@ def update_reader(reader_id, form, operator_id, ip=None):
                          MAX_BORROW_MIN, MAX_BORROW_MAX)
     register_date = _parse_date(form.get("register_date"), "注册日期")
     expire_date = _parse_date(form.get("expire_date"), "证件有效期")
-    _check_dates(register_date, expire_date, db_today())
     reader_no = _text(form.get("reader_no"), "读者证号", 20)
     reader_status = (form.get("status") or "").strip()
     user_status = (form.get("user_status") or "").strip()
@@ -327,6 +328,11 @@ def update_reader(reader_id, form, operator_id, ip=None):
         old = cur.fetchone()
         if not old:
             raise BusinessError("读者不存在", status=404)
+
+        cur.execute("SELECT CURDATE() AS today")
+        today = cur.fetchone()["today"]
+        _check_dates(register_date, expire_date, today,
+                     unchanged_expire=old["expire_date"])
 
         _check_username(username, exclude_user_id=old["user_id"], cur=cur)
         if reader_no != old["reader_no"]:
