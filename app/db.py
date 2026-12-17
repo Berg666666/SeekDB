@@ -55,8 +55,19 @@ class _Pool:
                 with self._lock:
                     if self._count < self._size:
                         self._count += 1
-                        return self._open()
-                conn = self._idle.get(timeout=10)
+                        try:
+                            return self._open()
+                        except Exception:
+                            # 建连失败必须归还名额，否则反复失败会把连接池计数占满
+                            self._count -= 1
+                            raise
+                try:
+                    conn = self._idle.get(timeout=10)
+                except queue.Empty:
+                    # 等待超时说明池内连接都在忙或卡死，按数据库不可用处理（503）
+                    raise pymysql.err.OperationalError(
+                        2003, "连接池等待超时，数据库可能不可用或负载过高"
+                    ) from None
             try:
                 conn.ping(reconnect=True)
                 return conn

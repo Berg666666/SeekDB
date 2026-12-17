@@ -9,6 +9,7 @@ BGE 系列要求查询侧加指令前缀，文档侧不加，这里已封装。
 
 import math
 import os
+import threading
 
 DIM = 512
 MODEL_NAME = "bge-small-zh-v1.5"
@@ -18,19 +19,31 @@ QUERY_PREFIX = "为这个句子生成表示以用于检索相关文章："
 os.environ.setdefault("HF_ENDPOINT", "https://hf-mirror.com")
 
 _embedder = None
+_embedder_lock = threading.Lock()
+# MNN 运行时不是线程安全的：FastAPI 的同步路由在线程池里并发执行，
+# 多个请求同时首次加载模型或推理会相互踩踏，这里把初始化与推理都串行化。
+_infer_lock = threading.Lock()
 
 
 def get_embedder():
     global _embedder
     if _embedder is None:
-        from pyseekdb.utils.embedding_functions.mnn_embedding_function import MnnEmbeddingFunction
+        with _embedder_lock:
+            if _embedder is None:
+                from pyseekdb.utils.embedding_functions.mnn_embedding_function import MnnEmbeddingFunction
 
-        _embedder = MnnEmbeddingFunction(
-            model_name=MODEL_NAME,
-            hf_model_id=MODEL_ID,
-            dimension=DIM,
-        )
+                _embedder = MnnEmbeddingFunction(
+                    model_name=MODEL_NAME,
+                    hf_model_id=MODEL_ID,
+                    dimension=DIM,
+                )
     return _embedder
+
+
+def _encode(texts):
+    embedder = get_embedder()
+    with _infer_lock:
+        return embedder(list(texts))
 
 
 def normalize(vec):
@@ -42,11 +55,11 @@ def normalize(vec):
 
 
 def embed_documents(texts):
-    return [normalize(list(map(float, v))) for v in get_embedder()(list(texts))]
+    return [normalize(list(map(float, v))) for v in _encode(texts)]
 
 
 def embed_query(text):
-    return normalize(list(map(float, get_embedder()([QUERY_PREFIX + text])[0])))
+    return normalize(list(map(float, _encode([QUERY_PREFIX + text])[0])))
 
 
 def to_sql_vector(vec):

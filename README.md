@@ -68,13 +68,14 @@ powershell -ExecutionPolicy Bypass -File scripts\start_db.ps1
 #     浏览器打开 http://127.0.0.1:8000
 powershell -ExecutionPolicy Bypass -File scripts\run_app.ps1
 
-# 11. 回归验证（图片检索、图书/作者/类别、读者、罚款、并发、界面/CSRF）
+# 11. 回归验证（图片检索、图书/作者/类别、读者、罚款、并发、界面/CSRF、异常分类）
 .venv\Scripts\python.exe scripts\test_image_search.py
 .venv\Scripts\python.exe scripts\test_crud.py
 .venv\Scripts\python.exe scripts\test_reader_crud.py
 .venv\Scripts\python.exe scripts\test_fine_pay.py
 .venv\Scripts\python.exe scripts\test_concurrency.py
 .venv\Scripts\python.exe scripts\test_ui_features.py
+.venv\Scripts\python.exe scripts\test_error_handling.py
 
 # 12. 停止数据库
 powershell -ExecutionPolicy Bypass -File scripts\stop_db.ps1
@@ -160,6 +161,7 @@ SeekDB/
 │  ├─ test_fine_pay.py                 罚款双渠道缴纳、损坏赔偿与越权防护回归
 │  ├─ test_concurrency.py              并发与借还事务回归（8 线程 Barrier）
 │  ├─ test_ui_features.py              排序/筛选/维度页/返回键/错误页/CSRF/隐私回归
+│  ├─ test_error_handling.py           异常分类、连接池与 Embedding 并发初始化回归
 │  ├─ regress_common.py                回归脚本共用：自动携带 CSRF 令牌的 TestClient
 │  ├─ validate_book_library.py         素材库自检 + 重新打包 book_library.zip
 │  └─ run_queries.py                   执行演示查询并格式化输出

@@ -542,8 +542,9 @@ def update_book(book_id, form, operator_id, ip=None):
 
     两件事：
     1. 总册数变化时按差额同步 available_copies，保持库存不变量；
-    2. **乐观锁**：表单带着打开页面时的 `updated_at`（expected_updated_at），
-       若数据库里的版本已经变了（别人在此期间改过），直接拒绝。
+    2. **乐观锁**：表单必须带着打开页面时的版本戳（expected_version），
+       若数据库里的版本已经变了（别人在此期间改过），直接拒绝；缺失版本戳
+       同样拒绝，不能靠省略字段退化成无校验的全字段覆盖写。
 
     第 2 点修的是一个实测出来的真缺陷：这个表单是「全字段覆盖写」，
     管理员 A 打开编辑页后，B 改了简介并保存，A 再只改库存提交，
@@ -556,9 +557,14 @@ def update_book(book_id, form, operator_id, ip=None):
     author_ids = _parse_author_ids(form)
     new_names = _parse_new_authors(form)
     expected = _form_values(form, "expected_version")
-    expected = expected[0] if expected else None
+    expected = expected[0].strip() if expected else ""
     legacy_expected = _form_values(form, "expected_updated_at")
-    legacy_expected = legacy_expected[0] if legacy_expected else None
+    legacy_expected = legacy_expected[0].strip() if legacy_expected else ""
+    if not expected and not legacy_expected:
+        raise BusinessError(
+            "缺少页面版本信息，请刷新编辑页面后重试",
+            hint="编辑表单必须携带打开页面时的版本戳",
+        )
     changed = []
 
     with db.transaction() as cur:
@@ -582,14 +588,14 @@ def update_book(book_id, form, operator_id, ip=None):
 
         if expected:
             current = _book_version(old, old_author_ids)
-            if current != expected.strip():
+            if current != expected:
                 raise BusinessError(
                     "该图书在他处已被修改，为避免覆盖他人改动，请刷新页面后重试",
                     hint="页面版本与当前版本不一致",
                 )
-        elif legacy_expected:
+        else:
             current = old["updated_at"].strftime("%Y-%m-%d %H:%M:%S")
-            if current != legacy_expected.strip():
+            if current != legacy_expected:
                 raise BusinessError(
                     "该图书在他处已被修改，为避免覆盖他人改动，请刷新页面后重试",
                     hint=f"页面版本 {legacy_expected} / 当前版本 {current}",

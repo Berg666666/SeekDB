@@ -278,9 +278,33 @@ async def handle_validation_error(request: Request, exc: RequestValidationError)
     )
 
 
-@app.exception_handler(pymysql.err.OperationalError)
-async def handle_db_unavailable(request: Request, exc: Exception):
-    log.error("数据库不可用：%s", exc)
+# 只有「连不上数据库 / 认证失败 / 连接断开」这类错误码才算数据库不可用。
+# PyMySQL 对未登记的错误码（1054 列不存在、1064 语法错误等）默认也抛
+# OperationalError，若不按错误码区分，这些 SQL 错误会被误报成
+# 「请确认 seekdb 已启动」的 503。
+DB_UNAVAILABLE_CODES = frozenset({
+    1040,  # Too many connections
+    1042,  # Bad host
+    1043,  # Bad handshake
+    1044,  # Access denied for user to database
+    1045,  # Access denied for user
+    1129,  # Host blocked
+    1130,  # Host not allowed
+    2002,  # Can't connect to local server
+    2003,  # Can't connect to server
+    2006,  # Server has gone away
+    2013,  # Lost connection during query
+    2055,  # Lost connection at read
+})
+
+
+def _mysql_error_code(exc):
+    args = getattr(exc, "args", None)
+    return args[0] if args else None
+
+
+def _db_unavailable_response(request, exc):
+    log.error("数据库不可用（%s）：%s", _mysql_error_code(exc), exc)
     message = "数据库连接失败，请确认 seekdb 已启动"
     hint = "在项目根目录执行：powershell -ExecutionPolicy Bypass -File scripts\\start_db.ps1"
     if _wants_json(request):
@@ -291,16 +315,17 @@ async def handle_db_unavailable(request: Request, exc: Exception):
     )
 
 
-@app.exception_handler(pymysql.err.MySQLError)
-async def handle_sql_error(request: Request, exc: Exception):
-    code = exc.args[0] if getattr(exc, "args", None) else None
+def _db_error_response(request, exc):
+    code = _mysql_error_code(exc)
+    if code in DB_UNAVAILABLE_CODES:
+        return _db_unavailable_response(request, exc)
     if code in db.RETRYABLE_CODES:
         # 死锁/锁等待：事务已回滚，重试也没成功，属于瞬时冲突，不是数据问题
         log.warning("数据库并发冲突 %s：%s", code, exc)
         message = "操作冲突，请稍后重试"
         hint = "同一份数据正在被其他操作修改，请重新提交"
     else:
-        log.exception("SQL 执行失败")
+        log.error("SQL 执行失败（%s）：%s", code, exc, exc_info=exc)
         message = "数据库操作失败"
         hint = str(exc) if settings.debug_errors else "详细原因已记录在服务端日志"
     if _wants_json(request):
@@ -309,6 +334,16 @@ async def handle_sql_error(request: Request, exc: Exception):
         request, "error.html", status_code=400, hide_back=True,
         code=400, message=message, hint=hint
     )
+
+
+@app.exception_handler(pymysql.err.OperationalError)
+async def handle_db_operational_error(request: Request, exc: Exception):
+    return _db_error_response(request, exc)
+
+
+@app.exception_handler(pymysql.err.MySQLError)
+async def handle_sql_error(request: Request, exc: Exception):
+    return _db_error_response(request, exc)
 
 
 @app.exception_handler(Exception)

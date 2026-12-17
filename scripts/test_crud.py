@@ -120,6 +120,18 @@ def stored_author_ids(book_id):
         (book_id,))]
 
 
+def edit_book(client, book_id, data, *, expected_version=None):
+    """带上版本戳提交图书编辑；默认从编辑页取当前版本戳。"""
+    if expected_version is None:
+        page = client.get(f"/admin/books/{book_id}/edit").text
+        match = re.search(r'name="expected_version"\s+value="([^"]+)"', page)
+        expected_version = match.group(1) if match else ""
+    payload = dict(data)
+    payload["expected_version"] = expected_version
+    return client.post(f"/admin/books/{book_id}/edit", data=payload,
+                       follow_redirects=False)
+
+
 def main():
     check = Checker()
     cleanup()
@@ -213,8 +225,7 @@ def main():
         check("改前：量子查询过阈值", before_q >= settings.semantic_threshold)
         check("改前：文学查询未过阈值", before_l < settings.semantic_threshold)
 
-        c.post(f"/admin/books/{book_id}/edit",
-               data=dict(payload, description=lit_desc), follow_redirects=False)
+        edit_book(c, book_id, dict(payload, description=lit_desc))
         after_q = score_of(q_quant, book_id)
         after_l = score_of(q_lit, book_id)
         print(f"    改后：量子 {after_q} / 文学 {after_l}")
@@ -227,8 +238,7 @@ def main():
         check("界面提示简介变更已重建向量", "简介已变更并重建向量" in msg)
 
         check.section("内容未变不重算")
-        c.post(f"/admin/books/{book_id}/edit", data=dict(payload, description=lit_desc),
-               follow_redirects=False)
+        edit_book(c, book_id, dict(payload, description=lit_desc))
         check("提示无需重算",
               "无需重算" in " ".join(flashes(c.get(f"/admin/books/{book_id}/edit").text)))
 
@@ -258,10 +268,8 @@ def main():
               f"→ DOM {dom_order} vs DB {stored_author_ids(order_id)}")
 
         # 模拟只改定价、原样提交多选作者
-        c.post(f"/admin/books/{order_id}/edit",
-               data=dict(order_payload, price="12.00", author_ids=dom_order,
-                         new_authors=""),
-               follow_redirects=False)
+        edit_book(c, order_id, dict(order_payload, price="12.00",
+                                    author_ids=dom_order, new_authors=""))
         check("无关修改后顺序不变（多选未丢作者）",
               author_names(order_id) == [PREFIX + "作者", PREFIX + "乙", PREFIX + "甲"],
               f"→ {author_names(order_id)}")
@@ -371,11 +379,11 @@ def main():
                             page).group(1)
         check("编辑页带版本戳", bool(version), f"→ {version}")
 
-        # B 先改简介并保存（不带版本戳，视为直接提交）
+        # B 带当前版本戳先改简介并保存
         # 不等待秒级时间戳：字段快照哈希必须能识别同一秒内的修改
         c.post(f"/admin/books/{lock_id}/edit",
                data=dict(lock_payload, description="B 改过的新简介，内容更完整。",
-                         expected_version=""), follow_redirects=False)
+                         expected_version=version), follow_redirects=False)
         check("B 的简介已生效",
               "B 改过" in db.query_value(
                   "SELECT description FROM book WHERE book_id = %s", (lock_id,)))
@@ -405,6 +413,18 @@ def main():
               db_snapshot_book(lock_id)["total_copies"] == 5
               and "B 改过" in db.query_value(
                   "SELECT description FROM book WHERE book_id = %s", (lock_id,)))
+
+        # 构造不带版本戳的请求必须被拒绝，不能退化成无校验的全字段覆盖写
+        c.get(f"/admin/books/{lock_id}/edit")
+        msg = act(c, f"/admin/books/{lock_id}/edit",
+                  dict(lock_payload, total_copies="3",
+                       description="无版本戳不应写入"),
+                  f"/admin/books/{lock_id}/edit")
+        check("缺少版本戳被拒绝", "版本" in msg and "刷新" in msg, f"→ {msg[:60]}")
+        check("缺少版本戳时数据未被改动",
+              db_snapshot_book(lock_id)["total_copies"] == 5
+              and "B 改过" in db.query_value(
+                  "SELECT description FROM book WHERE book_id = %s", (lock_id,)))
         with db.transaction() as cur:
             cur.execute("DELETE FROM book WHERE book_id = %s", (lock_id,))
 
@@ -426,8 +446,7 @@ def main():
         c.get("/admin/books")
 
         check.section("总册数调整")
-        c.post(f"/admin/books/{book_id}/edit",
-               data=dict(payload, total_copies="4", description=lit_desc), follow_redirects=False)
+        edit_book(c, book_id, dict(payload, total_copies="4", description=lit_desc))
         snap = db_snapshot_book(book_id)
         check("增册同步可借数", (snap["total_copies"], snap["available_copies"]) == (4, 4),
               f"→ {dict(snap)}")
@@ -445,8 +464,7 @@ def main():
                     (r["reader_id"], book_id))
             cur.execute("UPDATE book SET available_copies = 2 WHERE book_id = %s", (book_id,))
         c.get("/admin/books")
-        c.post(f"/admin/books/{book_id}/edit",
-               data=dict(payload, total_copies="1", description=lit_desc), follow_redirects=False)
+        edit_book(c, book_id, dict(payload, total_copies="1", description=lit_desc))
         msg = " ".join(flashes(c.get(f"/admin/books/{book_id}/edit").text))
         check("总册数低于在借被拒", "有 2 册在借" in msg, f"→ {msg[:60]}")
         snap = db_snapshot_book(book_id)

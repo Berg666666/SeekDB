@@ -404,11 +404,17 @@ def main():
         reader_author = c.get("/authors/" + str(author["author_id"])).text
         check("读者在作者页也不会出现下架标记",
               "已下架" not in reader_author or reader_author.count("已下架") == 0)
+        reader_detail = c.get(f"/books/{off['book_id']}")
+        check("读者直接访问下架书详情返回 404",
+              reader_detail.status_code == 404, f"→ {reader_detail.status_code}")
         c.post("/logout")
         c.post("/login", data={"username": "admin", "password": "admin123"})
         admin_view = c.get("/publishers/" + quote(off["publisher"])).text
         check("管理员能看到下架书",
               f'href="/books/{off["book_id"]}"' in admin_view)
+        admin_detail = c.get(f"/books/{off['book_id']}")
+        check("管理员仍可打开下架书详情",
+              admin_detail.status_code == 200, f"→ {admin_detail.status_code}")
 
         # ------------------------------------------------------------------
         check.section("图书列表：排序（读者端与后台）")

@@ -53,12 +53,16 @@ def book_detail(request: Request, book_id: int):
     book = book_service.get_book(book_id)
     if not book:
         raise BusinessError("图书不存在或已被删除", status=404)
+    user = get_current_user(request)
+    if book["status"] != "ON_SHELF" and not (user and user.is_admin):
+        # 列表、检索、作者/出版社维度页都隐藏了下架书，详情页也不能靠猜 URL 绕过
+        raise BusinessError("图书不存在或已下架", status=404)
     return render(
         request,
         "books/detail.html",
         book=book,
         similar=search_service.similar_books(book_id),
-        user=get_current_user(request),
+        user=user,
     )
 
 
