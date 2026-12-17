@@ -1,8 +1,8 @@
 {
-  "status": "PASS",
+  "status": "FAIL",
   "book_count": 100,
   "category_count": 9,
-  "cover_count": 100,
+  "cover_count": 106,
   "category_counts": {
     "中国文学": 14,
     "人工智能": 8,
@@ -15,14 +15,14 @@
     "计算机科学": 11
   },
   "unique_author_count": 112,
-  "cover_image_checks": "skipped (Pillow 未安装)",
+  "cover_image_checks": "performed",
   "checks": {
     "declared_count_matches": true,
     "declared_category_count_matches": true,
     "category_set_matches_declared": true,
     "raw_record_count_matches": true,
     "book_ids_are_contiguous": true,
-    "cover_file_count_matches": true,
+    "cover_file_count_matches": false,
     "unique_book_ids": true,
     "unique_isbns": true,
     "all_isbn13_checksums_valid": true,
@@ -33,6 +33,7 @@
     "inventory_constraints_valid": true,
     "cover_hashes_unique": true,
     "all_covers_exist_and_match_hash": true,
+    "all_covers_decode_with_recorded_size": true,
     "csv_row_count_and_isbns_match": true
   },
   "errors": []

@@ -179,9 +179,10 @@ LEFT JOIN (
 -- V6. 最佳实践说明（对应报告模板 6.3 安全机制）
 --
 --   数据库账号最小权限：应用使用独立账号，仅授予 library 库的
---   SELECT / INSERT / UPDATE，不授予 DROP / ALTER / GRANT。
+--   SELECT / INSERT / UPDATE / DELETE，不授予 DROP / ALTER / GRANT。
+--   已由 scripts/init_app_user.py 落实（init_db.py 调用），默认账号 libapp：
 --     CREATE USER 'libapp'@'%' IDENTIFIED BY '<强口令>';
---     GRANT SELECT, INSERT, UPDATE ON library.* TO 'libapp'@'%';
+--     GRANT SELECT, INSERT, UPDATE, DELETE ON library.* TO 'libapp'@'%';
 --     FLUSH PRIVILEGES;
 --
 --   权限控制的三层落实：

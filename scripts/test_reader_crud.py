@@ -350,6 +350,46 @@ def main():
               f"→ {msg[:60]}")
         check("正常账号不受影响", can_login(c, PREFIX + "01", "test1234"))
 
+        # 限流按 IP + 用户名计数：攻击者连续输错只锁自己的 (IP, 用户名) 组合，
+        # 不会把正常用户从其他 IP 登录也一并锁住
+        from app.errors import BusinessError
+        from app.security import hash_password
+        from app.services import auth_service
+
+        victim_user = PREFIX + "-victim"
+        auth_service._fails.clear()
+        with db.transaction() as cur:
+            cur.execute(
+                "INSERT INTO sys_user (username, password_hash, role, real_name) "
+                "VALUES (%s, %s, 'READER', %s)",
+                (victim_user, hash_password("test1234"), "受害者"),
+            )
+            victim_id = cur.lastrowid
+        try:
+            statuses = []
+            for _ in range(auth_service.FAIL_LIMIT):
+                try:
+                    auth_service.authenticate(victim_user, "wrong", ip="10.0.0.1")
+                except BusinessError as exc:
+                    statuses.append(exc.status)
+            check("错误密码返回 401 而非锁定", statuses == [401] * auth_service.FAIL_LIMIT,
+                  f"→ {statuses}")
+            locked = False
+            try:
+                auth_service.authenticate(victim_user, "wrong", ip="10.0.0.1")
+            except BusinessError as exc:
+                locked = "登录失败次数过多" in exc.message
+            check("同一 IP + 用户名连续失败被锁", locked)
+            other_ip_user = auth_service.authenticate(
+                victim_user, "test1234", ip="10.0.0.2"
+            )
+            check("另一 IP 不受影响，仍可正常登录",
+                  other_ip_user["username"] == victim_user)
+        finally:
+            auth_service._fails.clear()
+            with db.transaction() as cur:
+                cur.execute("DELETE FROM sys_user WHERE user_id = %s", (victim_id,))
+
         check.section("重置密码")
         c.post("/login", data={"username": "admin", "password": "admin123"},
                follow_redirects=False)

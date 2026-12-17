@@ -7,8 +7,6 @@ import os
 import threading
 from pathlib import Path
 
-from PIL import Image, ImageOps, UnidentifiedImageError
-
 from ..config import settings
 from ..errors import BusinessError
 
@@ -22,6 +20,17 @@ _model_lock = threading.Lock()
 os.environ.setdefault("HF_ENDPOINT", "https://hf-mirror.com")
 
 
+def _pil():
+    try:
+        from PIL import Image, ImageOps, UnidentifiedImageError
+    except ImportError as exc:
+        raise BusinessError(
+            "图片检索依赖 Pillow 未安装，请执行 pip install -r requirements.txt",
+            status=503,
+        ) from exc
+    return Image, ImageOps, UnidentifiedImageError
+
+
 def decode_image(data):
     """Validate an image and normalize it to RGB without writing it to disk."""
     if not data:
@@ -30,6 +39,7 @@ def decode_image(data):
         raise BusinessError(
             f"图片不能超过 {settings.image_upload_max_bytes // (1024 * 1024)} MB"
         )
+    Image, ImageOps, UnidentifiedImageError = _pil()
     try:
         with Image.open(io.BytesIO(data)) as source:
             if source.format not in ALLOWED_FORMATS:
@@ -73,9 +83,10 @@ def _get_model():
                     import torch
                     from transformers import CLIPModel, CLIPProcessor
                 except ImportError as exc:
-                    raise RuntimeError(
+                    raise BusinessError(
                         "图片搜索依赖未安装，请按 requirements.txt 安装 torch、"
-                        "transformers 和 Pillow"
+                        "transformers 和 Pillow",
+                        status=503,
                     ) from exc
                 _processor = CLIPProcessor.from_pretrained(MODEL_NAME)
                 _model = CLIPModel.from_pretrained(MODEL_NAME)

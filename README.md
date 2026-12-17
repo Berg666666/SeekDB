@@ -49,7 +49,7 @@ powershell -ExecutionPolicy Bypass -File scripts\start_db.ps1
 .venv\Scripts\python.exe labs\lab3_02_search.py
 .venv\Scripts\python.exe labs\lab3_03_compare.py
 
-# 5. 建库：建表 + 索引 + 测试数据 + 视图
+# 5. 建库：建表 + 索引 + 测试数据 + 视图（同时创建最小权限应用账号 libapp）
 .venv\Scripts\python.exe scripts\init_db.py
 
 # 6. 单独创建图片检索表（非破坏性，不要用重跑 init_db 替代）
@@ -64,7 +64,8 @@ powershell -ExecutionPolicy Bypass -File scripts\start_db.ps1
 # 9. 跑演示查询（多表 JOIN / 聚合统计 / 索引验证 / 语义检索）
 .venv\Scripts\python.exe scripts\run_queries.py
 
-# 10. 启动 Web 应用，浏览器打开 http://127.0.0.1:8000
+# 10. 启动 Web 应用（run_app.ps1 会先执行 check_env.py 自检依赖），
+#     浏览器打开 http://127.0.0.1:8000
 powershell -ExecutionPolicy Bypass -File scripts\run_app.ps1
 
 # 11. 回归验证（图片检索、图书/作者/类别、读者、罚款、并发、界面/CSRF）
@@ -150,6 +151,8 @@ SeekDB/
 │  ├─ init_db.py                       依次执行 SQL 并做一致性检查
 │  ├─ sync_embeddings.py               增量同步语义向量
 │  ├─ init_image_search.py              非破坏性创建封面图像向量表
+│  ├─ init_app_user.py                  创建最小权限应用账号 libapp
+│  ├─ check_env.py                      启动前依赖自检
 │  ├─ sync_image_embeddings.py         增量同步封面图像向量
 │  ├─ test_image_search.py              图片校验与图像检索回归
 │  ├─ test_crud.py                     图书/作者/类别 CRUD、库存调整、乐观锁回归
@@ -181,9 +184,14 @@ SeekDB/
 ```
 SEEKDB_HOST=127.0.0.1
 SEEKDB_PORT=2881
-SEEKDB_USER=root
-SEEKDB_PASSWORD=
+SEEKDB_USER=libapp
+SEEKDB_PASSWORD=libapp_dev_password
 ```
+
+应用默认使用最小权限账号 `libapp`（仅 `SELECT/INSERT/UPDATE/DELETE`，无 DDL/授权权限），
+由 `scripts/init_db.py` 自动创建，也可单独执行 `scripts/init_app_user.py`；正式部署请修改
+`APP_DB_PASSWORD` 并同步 `SEEKDB_PASSWORD`。建库脚本自身使用管理员账号
+`SEEKDB_ADMIN_USER`（默认 `root` 空密码）。
 
 图片检索配置见 `.env.example`：`IMAGE_MODEL_NAME`、`IMAGE_SIMILARITY_THRESHOLD`、
 `IMAGE_UPLOAD_MAX_BYTES` 与 `IMAGE_MAX_PIXELS`。当前功能是**封面视觉相似检索**，

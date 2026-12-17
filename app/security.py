@@ -1,7 +1,7 @@
 """口令哈希、会话读写、一次性提示（flash）与来源页解析。"""
 
 import secrets
-from urllib.parse import urlparse
+from urllib.parse import unquote, urlparse, urlsplit
 
 import bcrypt
 
@@ -72,9 +72,21 @@ def pop_flash(request):
     return request.session.pop(FLASH_KEY, []) or []
 
 
+def _has_unsafe_chars(value):
+    return any(ch == "\\" or ord(ch) < 32 or ord(ch) == 127 for ch in value)
+
+
 def safe_next(url, default="/"):
-    """只接受站内绝对路径，避免 ?next=//evil.com 形式的开放重定向。"""
-    if not url or not url.startswith("/") or url.startswith("//"):
+    """只接受站内绝对路径，避免 ?next=//evil.com、/\\evil.com 等开放重定向。"""
+    if not url or not isinstance(url, str):
+        return default
+    decoded = unquote(url)
+    if (_has_unsafe_chars(url) or _has_unsafe_chars(decoded)
+            or not url.startswith("/") or url.startswith("//")
+            or decoded.startswith("//")):
+        return default
+    parts = urlsplit(url)
+    if parts.scheme or parts.netloc or not parts.path.startswith("/"):
         return default
     return url
 
@@ -96,7 +108,12 @@ def safe_referer_path(request, default="/", *, allow_self=True, block=()):
     if parsed.netloc not in ("", request.url.netloc):
         return default
     path = parsed.path or ""
-    if not path or path in block:
+    if not path or path in block or _has_unsafe_chars(path):
+        return default
+    if _has_unsafe_chars(unquote(path)):
+        return default
+    if parsed.query and (_has_unsafe_chars(parsed.query)
+                         or _has_unsafe_chars(unquote(parsed.query))):
         return default
     if not allow_self and path == request.url.path:
         return default

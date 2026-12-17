@@ -28,13 +28,20 @@ def dashboard():
     )
 
 
-def top_books(limit=10):
+def top_books(limit=10, on_shelf_only=False):
+    """热门图书聚合口径（借阅次数降序）。
+
+    读者端首页传 on_shelf_only=True：下架图书不对读者展示，
+    但排序与统计口径仍与后台共用同一实现，避免两处 SQL 分叉。
+    """
+    where = "WHERE b.status = 'ON_SHELF' " if on_shelf_only else ""
     return db.query_all(
         "SELECT b.book_id, b.title, c.name AS category, b.available_copies, "
         "       COUNT(r.borrow_id) AS borrow_count "
         "FROM book b "
         "JOIN category c ON c.category_id = b.category_id "
         "LEFT JOIN borrow_record r ON r.book_id = b.book_id "
+        + where +
         "GROUP BY b.book_id, b.title, c.name, b.available_copies "
         "ORDER BY borrow_count DESC, b.book_id LIMIT %s",
         (limit,),

@@ -55,8 +55,9 @@ class Settings:
     # --- 数据库 -------------------------------------------------------------
     db_host = os.getenv("SEEKDB_HOST", "127.0.0.1")
     db_port = _env_int("SEEKDB_PORT", 2881)
-    db_user = os.getenv("SEEKDB_USER", "root")
-    db_password = os.getenv("SEEKDB_PASSWORD", "")
+    # 默认使用最小权限应用账号（由 scripts/init_app_user.py 创建），不再默认 root
+    db_user = os.getenv("SEEKDB_USER", "libapp")
+    db_password = os.getenv("SEEKDB_PASSWORD", "libapp_dev_password")
     db_name = os.getenv("SEEKDB_DB", "library")
     db_pool_size = _env_int("SEEKDB_POOL_SIZE", 8)
     db_connect_timeout = _env_int("SEEKDB_CONNECT_TIMEOUT", 5)

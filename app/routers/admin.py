@@ -119,9 +119,9 @@ def readers(
 
 @router.get("/readers/new")
 def reader_new(request: Request, user: CurrentUser = Depends(require_admin)):
-    from datetime import date, timedelta
+    from datetime import timedelta
 
-    today = date.today()
+    today = reader_service.db_today()
     return render(
         request,
         "admin/reader_form.html",

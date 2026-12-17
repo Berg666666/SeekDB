@@ -367,22 +367,22 @@ def main():
         c.post("/admin/books/new", data=lock_payload, follow_redirects=False)
         lock_id = db.query_value("SELECT book_id FROM book WHERE isbn = '9787000000140'")
         page = c.get(f"/admin/books/{lock_id}/edit").text
-        version = re.search(r'name="expected_updated_at"\s+value="([^"]+)"',
+        version = re.search(r'name="expected_version"\s+value="([^"]+)"',
                             page).group(1)
         check("编辑页带版本戳", bool(version), f"→ {version}")
 
         # B 先改简介并保存（不带版本戳，视为直接提交）
-        time.sleep(1.1)   # updated_at 列精度为秒，留出变化窗口
+        # 不等待秒级时间戳：字段快照哈希必须能识别同一秒内的修改
         c.post(f"/admin/books/{lock_id}/edit",
                data=dict(lock_payload, description="B 改过的新简介，内容更完整。",
-                         expected_updated_at=""), follow_redirects=False)
+                         expected_version=""), follow_redirects=False)
         check("B 的简介已生效",
               "B 改过" in db.query_value(
                   "SELECT description FROM book WHERE book_id = %s", (lock_id,)))
 
         # A 用旧版本戳提交（只想改库存）
         msg = act(c, f"/admin/books/{lock_id}/edit",
-                  dict(lock_payload, total_copies="5", expected_updated_at=version),
+                  dict(lock_payload, total_copies="5", expected_version=version),
                   f"/admin/books/{lock_id}/edit")
         check("检测到冲突并拒绝", "已被修改" in msg and "刷新" in msg, f"→ {msg[:60]}")
         check("B 的简介未被覆盖",
@@ -394,13 +394,13 @@ def main():
 
         # A 刷新后重试应成功
         page = c.get(f"/admin/books/{lock_id}/edit").text
-        version2 = re.search(r'name="expected_updated_at"\s+value="([^"]+)"',
+        version2 = re.search(r'name="expected_version"\s+value="([^"]+)"',
                              page).group(1)
         c.get(f"/admin/books/{lock_id}/edit")
         c.post(f"/admin/books/{lock_id}/edit",
                data=dict(lock_payload, total_copies="5",
                          description="B 改过的新简介，内容更完整。",
-                         expected_updated_at=version2), follow_redirects=False)
+                         expected_version=version2), follow_redirects=False)
         check("刷新后重试成功",
               db_snapshot_book(lock_id)["total_copies"] == 5
               and "B 改过" in db.query_value(

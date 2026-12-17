@@ -21,6 +21,11 @@ if (-not (Test-Path ".env")) {
     Write-Host "提示：未找到 .env，将使用默认配置（127.0.0.1:2881/library）" -ForegroundColor Yellow
 }
 
+& $python "scripts\check_env.py"
+if ($LASTEXITCODE -ne 0) {
+    exit $LASTEXITCODE
+}
+
 $uvArgs = @("-m", "uvicorn", "app.main:app", "--host", $HostAddr, "--port", $Port)
 if (-not $NoReload) { $uvArgs += "--reload" }
 

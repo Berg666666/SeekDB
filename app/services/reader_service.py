@@ -14,7 +14,7 @@
 因为借阅历史是审计证据，不能为了删一个账号而丢失。
 """
 
-from datetime import date, datetime
+from datetime import datetime
 
 from .. import db
 from ..errors import BusinessError
@@ -188,21 +188,28 @@ def _check_password(password):
     return password
 
 
-def _check_dates(register_date, expire_date):
+def db_today():
+    """以数据库时间为准，避免 Windows 应用与 WSL 数据库时钟跨日不一致。"""
+    return db.query_value("SELECT CURDATE() AS today")
+
+
+def _check_dates(register_date, expire_date, today=None):
     if expire_date <= register_date:
         raise BusinessError("证件有效期必须晚于注册日期")
-    if expire_date <= date.today():
+    today = today or db_today()
+    if expire_date <= today:
         raise BusinessError("证件有效期必须是将来日期，否则读者立刻无法借书")
     return register_date, expire_date
 
 
-def _generate_reader_no(cur=None):
+def _generate_reader_no(cur=None, today=None):
     """读证号规则：R + 4 位年份 + 3 位序号，如 R2026027。
 
     取当年已有的最大序号 +1，不使用 COUNT(*)：删过中间记录后 COUNT 会重复。
     cur 用于事务内复用调用方的连接（见 _check_username 的说明）。
     """
-    prefix = f"R{date.today().year}"
+    today = today or db_today()
+    prefix = f"R{today.year}"
     sql = "SELECT reader_no FROM reader WHERE reader_no LIKE %s"
     if cur is not None:
         cur.execute(sql, (prefix + "%",))
@@ -244,7 +251,8 @@ def create_reader(form, operator_id, ip=None):
                          MAX_BORROW_MIN, MAX_BORROW_MAX, default=5)
     register_date = _parse_date(form.get("register_date"), "注册日期")
     expire_date = _parse_date(form.get("expire_date"), "证件有效期")
-    _check_dates(register_date, expire_date)
+    today = db_today()
+    _check_dates(register_date, expire_date, today)
 
     reader_no = _text(form.get("reader_no"), "读者证号", 20, required=False)
     reader_status = (form.get("status") or "NORMAL").strip()
@@ -256,7 +264,7 @@ def create_reader(form, operator_id, ip=None):
 
     with db.transaction() as cur:
         if not reader_no:
-            reader_no = _generate_reader_no(cur)
+            reader_no = _generate_reader_no(cur, today)
         cur.execute("SELECT reader_id FROM reader WHERE reader_no = %s", (reader_no,))
         if cur.fetchone():
             raise BusinessError(f"读者证号「{reader_no}」已存在")
@@ -298,7 +306,7 @@ def update_reader(reader_id, form, operator_id, ip=None):
                          MAX_BORROW_MIN, MAX_BORROW_MAX)
     register_date = _parse_date(form.get("register_date"), "注册日期")
     expire_date = _parse_date(form.get("expire_date"), "证件有效期")
-    _check_dates(register_date, expire_date)
+    _check_dates(register_date, expire_date, db_today())
     reader_no = _text(form.get("reader_no"), "读者证号", 20)
     reader_status = (form.get("status") or "").strip()
     user_status = (form.get("user_status") or "").strip()

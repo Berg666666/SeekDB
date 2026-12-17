@@ -81,5 +81,42 @@ class ImageSearchTests(unittest.TestCase):
         self.assertEqual(result["dropped"], 1)
 
 
+class ImageSearchDatabaseSmokeTests(unittest.TestCase):
+    """真实库冒烟：验证 book_image_embedding 表、模型过滤与在架状态过滤。"""
+
+    @classmethod
+    def setUpClass(cls):
+        from app import db
+
+        cls.db = db
+        if not db.ping():
+            raise unittest.SkipTest("SeekDB 不可用")
+        if db.query_value(
+            "SHOW TABLES LIKE 'book_image_embedding'", default=None
+        ) is None:
+            raise unittest.SkipTest("book_image_embedding 未创建")
+        if not db.query_value(
+            "SELECT COUNT(*) FROM book_image_embedding", default=0
+        ):
+            raise unittest.SkipTest("book_image_embedding 无向量")
+
+    def test_image_search_returns_only_on_shelf_books(self):
+        from app.services import search_service
+
+        row = self.db.query_one(
+            "SELECT book_id, embedding FROM book_image_embedding ORDER BY book_id LIMIT 1"
+        )
+        result = search_service.image_search(row["embedding"], limit=5, threshold=-2)
+        self.assertTrue(result["books"], "真实库图像检索应至少命中一条")
+        self.assertLessEqual(len(result["books"]), 5)
+        for book in result["books"]:
+            status = self.db.query_value(
+                "SELECT status FROM book WHERE book_id = %s", (book["book_id"],)
+            )
+            self.assertEqual(status, "ON_SHELF")
+            self.assertIn("cover_path", book)
+            self.assertIn("available_copies", book)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

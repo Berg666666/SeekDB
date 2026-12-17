@@ -101,9 +101,13 @@ def main():
         files.append("03_seed.sql")
         files.append("05_views.sql")
 
-    print(f"连接 {DB_CONF['host']}:{DB_CONF['port']}  user={DB_CONF['user']}")
-    conn = pymysql.connect(**{**DB_CONF, "autocommit": True,
-                              "local_infile": False})
+    # 建库/建表/授权使用管理员账号；应用运行账号（最小权限 libapp）由脚本创建
+    admin_user = os.getenv("SEEKDB_ADMIN_USER", "root")
+    admin_password = os.getenv("SEEKDB_ADMIN_PASSWORD", "")
+    print(f"连接 {DB_CONF['host']}:{DB_CONF['port']}  user={admin_user}")
+    conn = pymysql.connect(**{**DB_CONF, "user": admin_user,
+                              "password": admin_password,
+                              "autocommit": True, "local_infile": False})
     cur = conn.cursor()
     try:
         for f in files:
@@ -111,6 +115,13 @@ def main():
             print(f"\n>>> {f}")
             n, cost = run_file(cur, path, verbose=args.verbose)
             print(f"    完成 {n} 条语句，耗时 {cost:.2f}s")
+
+        print("\n>>> 应用最小权限账号")
+        try:
+            from init_app_user import ensure_app_user
+            ensure_app_user(conn)
+        except Exception as exc:
+            print(f"    创建应用账号失败（不影响建库）：{exc}")
 
         print("\n=== 数据统计 ===")
         cur.execute("USE library")

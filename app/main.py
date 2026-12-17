@@ -1,5 +1,6 @@
 """应用入口：装配中间件、静态资源、路由与统一异常处理。"""
 
+import importlib.util
 import logging
 import time
 from contextlib import asynccontextmanager
@@ -67,11 +68,46 @@ def _check_config():
         )
 
 
+def _check_image_search():
+    missing = [
+        name for name in ("PIL", "torch", "transformers")
+        if importlib.util.find_spec(name) is None
+    ]
+    if missing:
+        log.warning(
+            "图片检索依赖缺失（%s），文本检索与借阅不受影响；"
+            "上传图片检索会提示安装依赖，请执行 pip install -r requirements.txt",
+            "、".join(missing),
+        )
+        return
+    try:
+        exists = db.query_value(
+            "SHOW TABLES LIKE 'book_image_embedding'", default=None
+        )
+        if not exists:
+            log.warning(
+                "book_image_embedding 表不存在，图片检索不可用。"
+                "请运行 scripts\\init_image_search.py 与 scripts\\sync_image_embeddings.py"
+            )
+            return
+        count = db.query_value(
+            "SELECT COUNT(*) FROM book_image_embedding", default=0
+        )
+        if not count:
+            log.warning(
+                "book_image_embedding 尚无封面向量，"
+                "请运行 scripts\\sync_image_embeddings.py"
+            )
+    except Exception as exc:
+        log.warning("检查图片检索表失败：%s", exc)
+
+
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     _check_config()
     if db.init_pool():
         log.info("数据库连通 %s:%s/%s", settings.db_host, settings.db_port, settings.db_name)
+        _check_image_search()
     else:
         log.warning(
             "数据库未连通，页面会提示连接失败。请先运行 "

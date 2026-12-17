@@ -9,6 +9,7 @@
    保证「调整总册数」与并发的借还操作不会互相覆盖。
 """
 
+import hashlib
 import math
 
 from .. import db
@@ -225,23 +226,36 @@ def author_filter_options():
 
 
 def hot_books(limit=8):
-    """热门榜：按累计借阅次数排序，只统计在架图书。"""
-    return db.query_all(
-        "SELECT b.book_id, b.title, c.name AS category, b.available_copies, "
-        "       COUNT(r.borrow_id) AS borrow_count "
-        "FROM book b "
-        "JOIN category c ON c.category_id = b.category_id "
-        "LEFT JOIN borrow_record r ON r.book_id = b.book_id "
-        "WHERE b.status = 'ON_SHELF' "
-        "GROUP BY b.book_id, b.title, c.name, b.available_copies "
-        "ORDER BY borrow_count DESC, b.book_id LIMIT %s",
-        (limit,),
-    )
+    """读者首页热门榜：复用后台统计实现，并按读者可见性过滤为在架图书。"""
+    from .stats_service import top_books
+
+    return top_books(limit, on_shelf_only=True)
 
 
 # ---------------------------------------------------------------------------
 # 维护：表单数据准备
 # ---------------------------------------------------------------------------
+_VERSION_FIELDS = (
+    "book_id", "isbn", "title", "publisher", "publish_year", "category_id",
+    "price", "description", "total_copies", "available_copies", "status",
+    "cover_path", "updated_at",
+)
+
+
+def _book_version(row, author_ids):
+    """由完整可编辑字段与作者顺序生成版本戳。
+
+    只比较 updated_at（秒级）无法识别同一秒内的并发修改，也无法识别
+    只改作者关系、book 行字段未变的情况，因此把字段快照一起纳入哈希。
+    """
+    def text(value):
+        return "" if value is None else str(value)
+
+    parts = [text(row.get(name)) for name in _VERSION_FIELDS]
+    parts.append(",".join(str(author_id) for author_id in author_ids))
+    return hashlib.sha256("|".join(parts).encode("utf-8")).hexdigest()
+
+
 def get_book_for_edit(book_id):
     """编辑页需要 book 原始值 + 已选作者 id 列表 + 乐观锁版本戳。"""
     book = db.query_one(
@@ -268,6 +282,7 @@ def get_book_for_edit(book_id):
             (book_id,),
         )
     ]
+    book["version"] = _book_version(book, book["author_ids"])
     return book
 
 
@@ -540,14 +555,17 @@ def update_book(book_id, form, operator_id, ip=None):
     payload = normalize_payload(form)
     author_ids = _parse_author_ids(form)
     new_names = _parse_new_authors(form)
-    expected = _form_values(form, "expected_updated_at")
+    expected = _form_values(form, "expected_version")
     expected = expected[0] if expected else None
+    legacy_expected = _form_values(form, "expected_updated_at")
+    legacy_expected = legacy_expected[0] if legacy_expected else None
     changed = []
 
     with db.transaction() as cur:
         cur.execute(
-            "SELECT title, isbn, total_copies, available_copies, description, "
-            "       updated_at "
+            "SELECT book_id, isbn, title, publisher, publish_year, category_id, "
+            "       price, description, total_copies, available_copies, status, "
+            "       cover_path, updated_at "
             "FROM book WHERE book_id = %s FOR UPDATE",
             (book_id,),
         )
@@ -555,12 +573,26 @@ def update_book(book_id, form, operator_id, ip=None):
         if not old:
             raise BusinessError("图书不存在或已被删除", status=404)
 
+        cur.execute(
+            "SELECT author_id FROM book_author WHERE book_id = %s "
+            "ORDER BY author_order",
+            (book_id,),
+        )
+        old_author_ids = [r["author_id"] for r in cur.fetchall()]
+
         if expected:
-            current = old["updated_at"].strftime("%Y-%m-%d %H:%M:%S")
+            current = _book_version(old, old_author_ids)
             if current != expected.strip():
                 raise BusinessError(
                     "该图书在他处已被修改，为避免覆盖他人改动，请刷新页面后重试",
-                    hint=f"页面版本 {expected} / 当前版本 {current}",
+                    hint="页面版本与当前版本不一致",
+                )
+        elif legacy_expected:
+            current = old["updated_at"].strftime("%Y-%m-%d %H:%M:%S")
+            if current != legacy_expected.strip():
+                raise BusinessError(
+                    "该图书在他处已被修改，为避免覆盖他人改动，请刷新页面后重试",
+                    hint=f"页面版本 {legacy_expected} / 当前版本 {current}",
                 )
 
         _assert_isbn_free(cur, payload["isbn"], exclude_book_id=book_id)

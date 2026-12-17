@@ -33,9 +33,8 @@
       action="{{ '/admin/books/new' if not book else '/admin/books/' ~ book.book_id ~ '/edit' }}">
   {{ csrf_field(request) }}
   {% if book %}
-  {# 乐观锁：带上打开页面时的版本，若他处已修改则拒绝覆盖 #}
-  <input type="hidden" name="expected_updated_at"
-         value="{{ book.updated_at.strftime('%Y-%m-%d %H:%M:%S') }}">
+  {# 乐观锁：字段与作者快照的哈希，若他处已修改则拒绝覆盖 #}
+  <input type="hidden" name="expected_version" value="{{ book.version }}">
   {% endif %}
   <div class="row g-3">
     <div class="col-lg-8">

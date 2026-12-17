@@ -788,6 +788,46 @@ def main():
                                f"{' '.join(m.group(0).split())[:40]}")
     check("所有 POST 表单都带令牌字段", not missing, f"→ {missing}")
 
+    # ------------------------------------------------------------------
+    # 安全：登录回跳只允许站内绝对路径
+    check.section("安全：登录回跳不接受开放重定向")
+    from app.security import safe_next, safe_referer_path
+
+    for good in ["/books", "/books?page=2", "/my?tab=fines"]:
+        check(f"站内路径保留 {good}", safe_next(good) == good, f"→ {safe_next(good)}")
+    for bad in ["//evil.com", "/\\evil.com", "/%5Cevil.com", "https://evil.com",
+                "javascript:alert(1)", "/%2F%2Fevil.com", "/\t/evil.com",
+                "/books\r\nLocation: x"]:
+        check(f"恶意回跳被拒绝 {bad!r}", safe_next(bad) == "/",
+              f"→ {safe_next(bad)!r}")
+
+    from starlette.requests import Request as _Req
+    from types import SimpleNamespace
+
+    def fake_request(referer, path="/login"):
+        req = SimpleNamespace(
+            headers={"referer": referer},
+            url=SimpleNamespace(netloc="testserver", path=path),
+        )
+        return req
+
+    check("来源页为站外时被拒绝",
+          safe_referer_path(fake_request("http://evil.com/books")) == "/")
+    check("来源页反斜杠绕过被拒绝", safe_referer_path(
+        fake_request("http://testserver/\\evil.com")) == "/")
+
+    redirect_client = CSRFClient(app, raise_server_exceptions=False)
+    resp = redirect_client.post(
+        "/login?next=/%5Cevil.com",
+        data={"username": "admin", "password": "admin123",
+              "next": "/%5Cevil.com"},
+        follow_redirects=False,
+    )
+    check("恶意 next 登录后回到站内首页",
+          resp.status_code == 303 and resp.headers.get("location") == "/",
+          f"→ {resp.status_code} {resp.headers.get('location')}")
+    redirect_client.close()
+
     return check.summary()
 
 

@@ -15,11 +15,12 @@ def main():
     path = os.path.join(ROOT, "sql", "06_image_search.sql")
     with open(path, encoding="utf-8") as source:
         statement = source.read()
+    # DDL 需要管理员权限：应用账号 libapp 只有 DML 权限
     connection = pymysql.connect(
         host=settings.db_host,
         port=settings.db_port,
-        user=settings.db_user,
-        password=settings.db_password,
+        user=os.getenv("SEEKDB_ADMIN_USER", "root"),
+        password=os.getenv("SEEKDB_ADMIN_PASSWORD", ""),
         database=settings.db_name,
         charset="utf8mb4",
         autocommit=True,
