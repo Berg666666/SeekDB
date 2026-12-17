@@ -149,3 +149,47 @@ def sync_after_change(book_id):
     if changed:
         return {"ok": True, "changed": True, "message": "语义向量已重新计算"}
     return {"ok": True, "changed": False, "message": "语义内容未变化，向量无需重算"}
+
+
+def sync_after_catalog_change(book_ids):
+    """作者/类别改名后，重建受影响图书的文本向量。
+
+    source_text 包含作者名与类别名，改名后必须按新内容重算，否则检索仍按旧
+    名称匹配。与 sync_after_change 一样在业务事务提交之后调用；逐本比对
+    source_hash，单本失败不影响其余图书，剩余部分可用 scripts/sync_embeddings.py 补齐。
+    """
+    ids = list(dict.fromkeys(book_ids or []))
+    if not ids:
+        return {"ok": True, "changed": 0, "failed": 0, "total": 0, "message": ""}
+    changed = 0
+    failed = 0
+    last_error = ""
+    for book_id in ids:
+        try:
+            if ensure_embedding(book_id):
+                changed += 1
+        except Exception as exc:
+            failed += 1
+            last_error = f"{type(exc).__name__}: {exc}"
+    if failed:
+        return {
+            "ok": False,
+            "changed": changed,
+            "failed": failed,
+            "total": len(ids),
+            "message": (
+                f"相关图书 {len(ids)} 本中已重建 {changed} 本语义向量，"
+                f"{failed} 本失败：{last_error}；可稍后运行 scripts\\sync_embeddings.py 补齐"
+            ),
+        }
+    if changed:
+        message = f"已按新名称重建 {changed} 本图书的语义向量"
+    else:
+        message = "相关图书的语义内容未变化，向量无需重算"
+    return {
+        "ok": True,
+        "changed": changed,
+        "failed": 0,
+        "total": len(ids),
+        "message": message,
+    }

@@ -128,3 +128,114 @@ def source_hash(data):
 
 def embed_query_image(data):
     return to_sql_vector(embed_images([decode_image(data)])[0])
+
+
+def sync_book(book_id):
+    """封面路径变化后增量同步单本书的图像向量。
+
+    新封面没有对应向量表行/文件缺失时删除旧行，避免检索继续命中旧封面；
+    编码失败也清理旧向量（旧封面已不代表当前图书），并返回可读提示，
+    由管理员重试或运行 scripts/sync_image_embeddings.py 补齐。
+    """
+    from .. import db
+
+    try:
+        exists = db.query_value(
+            "SHOW TABLES LIKE 'book_image_embedding'", default=None
+        )
+        if not exists:
+            return {
+                "ok": False,
+                "changed": False,
+                "message": "图像向量表尚未创建，请运行 scripts\\init_image_search.py",
+            }
+        row = db.query_one(
+            "SELECT cover_path FROM book WHERE book_id = %s", (book_id,)
+        )
+        existing = db.query_value(
+            "SELECT source_hash FROM book_image_embedding WHERE book_id = %s",
+            (book_id,),
+        )
+    except Exception as exc:
+        return {
+            "ok": False,
+            "changed": False,
+            "message": f"读取封面图像向量失败：{type(exc).__name__}: {exc}",
+        }
+
+    path = cover_path(row["cover_path"]) if row else None
+    if row is None or path is None or not path.is_file():
+        if existing:
+            try:
+                db.execute(
+                    "DELETE FROM book_image_embedding WHERE book_id = %s",
+                    (book_id,),
+                )
+            except Exception as exc:
+                return {
+                    "ok": False,
+                    "changed": False,
+                    "message": f"清理旧封面图像向量失败：{type(exc).__name__}: {exc}",
+                }
+        has_path = bool(row and row.get("cover_path"))
+        if has_path:
+            return {
+                "ok": False,
+                "changed": bool(existing),
+                "message": (
+                    "封面路径无效或文件不存在，未生成图像向量"
+                    + ("，旧封面图像向量已清理" if existing else "")
+                ),
+            }
+        if existing:
+            return {
+                "ok": True,
+                "changed": True,
+                "message": "当前无可用封面，旧封面图像向量已清理",
+            }
+        return {"ok": True, "changed": False, "message": "无封面，未生成图像向量"}
+
+    try:
+        if path.stat().st_size > settings.image_upload_max_bytes:
+            raise BusinessError("封面文件超过大小限制")
+        data = path.read_bytes()
+        image = decode_image(data)
+        digest = source_hash(data)
+        if existing == digest:
+            return {
+                "ok": True,
+                "changed": False,
+                "message": "封面未变化，图像向量无需重建",
+            }
+        vector = embed_images([image])[0]
+        db.execute(
+            "INSERT INTO book_image_embedding "
+            "(book_id, source_hash, model_name, dim, embedding) "
+            "VALUES (%s, %s, %s, %s, %s) "
+            "ON DUPLICATE KEY UPDATE source_hash = VALUES(source_hash), "
+            "model_name = VALUES(model_name), dim = VALUES(dim), "
+            "embedding = VALUES(embedding), updated_at = CURRENT_TIMESTAMP",
+            (book_id, digest, MODEL_NAME, DIM, to_sql_vector(vector)),
+        )
+        return {
+            "ok": True,
+            "changed": True,
+            "message": "封面图像向量已更新",
+        }
+    except Exception as exc:
+        if existing:
+            try:
+                db.execute(
+                    "DELETE FROM book_image_embedding WHERE book_id = %s",
+                    (book_id,),
+                )
+            except Exception:
+                pass
+        return {
+            "ok": False,
+            "changed": False,
+            "message": (
+                f"图书已保存，但封面图像向量同步失败：{type(exc).__name__}: {exc}；"
+                "请修复后运行 scripts\\sync_image_embeddings.py"
+            ),
+        }

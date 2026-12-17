@@ -11,6 +11,7 @@ from PIL import Image
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
+from app import db as app_db  # noqa: E402
 from app.errors import BusinessError  # noqa: E402
 from app.services import image_embedding_service, search_service  # noqa: E402
 
@@ -79,6 +80,159 @@ class ImageSearchTests(unittest.TestCase):
         self.assertEqual(params["limit"], 6)
         self.assertEqual([book["book_id"] for book in result["books"]], [1])
         self.assertEqual(result["dropped"], 1)
+
+
+class StructuredSearchFilterTests(unittest.TestCase):
+    def test_semantic_search_applies_availability_and_year_filters(self):
+        with patch.object(search_service.embedding_service,
+                          "query_vector_literal", return_value="[0.1,0.2]"), \
+                patch.object(search_service.db, "query_all",
+                             return_value=[]) as query:
+            result = search_service.semantic_search(
+                "人工智能", category_id=3, only_available=True,
+                year_from=2000, year_to=2020,
+            )
+
+        sql, params = query.call_args.args
+        self.assertIn("b.status = 'ON_SHELF'", sql)
+        self.assertIn("b.available_copies > 0", sql)
+        self.assertIn("b.publish_year >= %(year_from)s", sql)
+        self.assertIn("b.publish_year <= %(year_to)s", sql)
+        self.assertEqual(params["cat"], 3)
+        self.assertEqual(params["year_from"], 2000)
+        self.assertEqual(params["year_to"], 2020)
+        self.assertEqual(result["books"], [])
+
+    def test_image_search_applies_availability_and_year_filters(self):
+        with patch.object(search_service.db, "query_all",
+                          return_value=[]) as query, \
+                patch.object(search_service, "_hydrate",
+                             side_effect=lambda rows: rows):
+            search_service.image_search(
+                "[0.1,0.2]", only_available=True,
+                year_from=2010, year_to=2024,
+            )
+
+        sql, params = query.call_args.args
+        self.assertIn("b.available_copies > 0", sql)
+        self.assertIn("b.publish_year >= %(year_from)s", sql)
+        self.assertIn("b.publish_year <= %(year_to)s", sql)
+        self.assertEqual(params["year_from"], 2010)
+        self.assertEqual(params["year_to"], 2024)
+
+    def test_year_range_validation(self):
+        from app.routers import search as search_router
+
+        self.assertEqual(search_router._validate_year_range(0, 0), (None, None))
+        self.assertEqual(search_router._validate_year_range(2000, 2020), (2000, 2020))
+        with self.assertRaises(BusinessError):
+            search_router._validate_year_range(2020, 2000)
+        with self.assertRaises(BusinessError):
+            search_router._validate_year_range(999, 0)
+
+
+class CoverSyncTests(unittest.TestCase):
+    def _cover_file(self, tmp):
+        from pathlib import Path
+
+        root = Path(tmp)
+        (root / "cover.png").write_bytes(png_bytes())
+        return root, (root / "cover.png").read_bytes()
+
+    def test_missing_cover_removes_stale_vector(self):
+        with patch.object(image_embedding_service.settings,
+                          "covers_dir", __import__("pathlib").Path(".")), \
+                patch.object(app_db, "query_value",
+                             side_effect=["book_image_embedding", "stale"]), \
+                patch.object(app_db, "query_one",
+                             return_value={"cover_path": None}), \
+                patch.object(app_db, "execute") as execute:
+            result = image_embedding_service.sync_book(7)
+
+        self.assertTrue(result["ok"])
+        self.assertTrue(result["changed"])
+        self.assertIn("DELETE FROM book_image_embedding", execute.call_args.args[0])
+
+    def test_unchanged_cover_skips_rebuild(self):
+        import tempfile
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root, data = self._cover_file(tmp)
+            digest = image_embedding_service.source_hash(data)
+            with patch.object(image_embedding_service.settings,
+                              "covers_dir", root), \
+                    patch.object(app_db, "query_value",
+                                 side_effect=["book_image_embedding", digest]), \
+                    patch.object(app_db, "query_one",
+                                 return_value={"cover_path": "cover.png"}), \
+                    patch.object(app_db, "execute") as execute, \
+                    patch.object(image_embedding_service, "embed_images") as embed:
+                result = image_embedding_service.sync_book(7)
+
+        self.assertTrue(result["ok"])
+        self.assertFalse(result["changed"])
+        execute.assert_not_called()
+        embed.assert_not_called()
+
+    def test_changed_cover_rebuilds_vector(self):
+        import tempfile
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root, _data = self._cover_file(tmp)
+            with patch.object(image_embedding_service.settings,
+                              "covers_dir", root), \
+                    patch.object(app_db, "query_value",
+                                 side_effect=["book_image_embedding", "oldhash"]), \
+                    patch.object(app_db, "query_one",
+                                 return_value={"cover_path": "cover.png"}), \
+                    patch.object(app_db, "execute") as execute, \
+                    patch.object(image_embedding_service, "embed_images",
+                                 return_value=[[0.1, 0.2]]) as embed:
+                result = image_embedding_service.sync_book(7)
+
+        self.assertTrue(result["ok"])
+        self.assertTrue(result["changed"])
+        embed.assert_called_once()
+        sql, params = execute.call_args.args
+        self.assertIn("INSERT INTO book_image_embedding", sql)
+        self.assertEqual(params[0], 7)
+
+    def test_invalid_cover_path_is_reported(self):
+        from pathlib import Path
+
+        with patch.object(image_embedding_service.settings,
+                          "covers_dir", Path(".")), \
+                patch.object(app_db, "query_value",
+                             side_effect=["book_image_embedding", None]), \
+                patch.object(app_db, "query_one",
+                             return_value={"cover_path": "missing.png"}), \
+                patch.object(app_db, "execute") as execute, \
+                patch.object(image_embedding_service, "embed_images") as embed:
+            result = image_embedding_service.sync_book(7)
+
+        self.assertFalse(result["ok"])
+        self.assertIn("封面路径无效", result["message"])
+        execute.assert_not_called()
+        embed.assert_not_called()
+
+    def test_failed_rebuild_drops_stale_vector(self):
+        import tempfile
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root, _data = self._cover_file(tmp)
+            with patch.object(image_embedding_service.settings,
+                              "covers_dir", root), \
+                    patch.object(app_db, "query_value",
+                                 side_effect=["book_image_embedding", "oldhash"]), \
+                    patch.object(app_db, "query_one",
+                                 return_value={"cover_path": "cover.png"}), \
+                    patch.object(app_db, "execute") as execute, \
+                    patch.object(image_embedding_service, "embed_images",
+                                 side_effect=RuntimeError("boom")):
+                result = image_embedding_service.sync_book(7)
+
+        self.assertFalse(result["ok"])
+        self.assertIn("DELETE FROM book_image_embedding", execute.call_args.args[0])
 
 
 class ImageSearchDatabaseSmokeTests(unittest.TestCase):

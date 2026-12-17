@@ -534,7 +534,11 @@ def create_book(form, operator_id, ip=None):
             f"title={payload['title']} copies={payload['total_copies']}", ip,
         )
 
-    return {"book_id": book_id, "title": payload["title"]}
+    return {
+        "book_id": book_id,
+        "title": payload["title"],
+        "cover_path": payload["cover_path"],
+    }
 
 
 def update_book(book_id, form, operator_id, ip=None):
@@ -642,6 +646,7 @@ def update_book(book_id, form, operator_id, ip=None):
         "book_id": book_id,
         "title": payload["title"],
         "description_changed": payload["description"] != old["description"],
+        "cover_changed": payload["cover_path"] != old["cover_path"],
     }
 
 

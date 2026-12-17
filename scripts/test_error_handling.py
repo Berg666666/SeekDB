@@ -133,5 +133,36 @@ class EmbeddingInitTests(unittest.TestCase):
             embedding._embedder = original
 
 
+class CatalogEmbeddingSyncTests(unittest.TestCase):
+    def test_sync_after_catalog_change_dedupes_and_collects_failures(self):
+        from app.services import embedding_service
+
+        calls = []
+
+        def fake_ensure(book_id):
+            calls.append(book_id)
+            if book_id == 3:
+                raise RuntimeError("model down")
+            return book_id == 2
+
+        with patch.object(embedding_service, "ensure_embedding",
+                          side_effect=fake_ensure):
+            result = embedding_service.sync_after_catalog_change([1, 2, 3, 2])
+
+        self.assertEqual(calls, [1, 2, 3])
+        self.assertFalse(result["ok"])
+        self.assertEqual(result["changed"], 1)
+        self.assertEqual(result["failed"], 1)
+        self.assertEqual(result["total"], 3)
+        self.assertIn("sync_embeddings.py", result["message"])
+
+    def test_sync_after_catalog_change_empty_list(self):
+        from app.services import embedding_service
+
+        result = embedding_service.sync_after_catalog_change([])
+        self.assertTrue(result["ok"])
+        self.assertEqual(result["total"], 0)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

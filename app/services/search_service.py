@@ -38,15 +38,38 @@ _DETAIL_SQL = """
 """
 
 
-def _top_candidates(vec_literal, limit, category_id=None, exclude_book_id=None):
-    extra = ""
-    params = {"vec": vec_literal, "limit": limit}
+def _filter_clause(category_id=None, exclude_book_id=None,
+                   only_available=False, year_from=None, year_to=None):
+    """按业务字段构造过滤子句；返回的 SQL 始终由服务端拼接，仅参数走占位符。"""
+    clauses = []
+    params = {}
     if category_id:
-        extra += " AND b.category_id = %(cat)s "
+        clauses.append("AND b.category_id = %(cat)s")
         params["cat"] = category_id
     if exclude_book_id:
-        extra += " AND b.book_id <> %(exclude)s "
+        clauses.append("AND b.book_id <> %(exclude)s")
         params["exclude"] = exclude_book_id
+    if only_available:
+        clauses.append("AND b.available_copies > 0")
+    if year_from:
+        clauses.append("AND b.publish_year >= %(year_from)s")
+        params["year_from"] = year_from
+    if year_to:
+        clauses.append("AND b.publish_year <= %(year_to)s")
+        params["year_to"] = year_to
+    return (" ".join(clauses) + " ") if clauses else "", params
+
+
+def _top_candidates(vec_literal, limit, category_id=None, exclude_book_id=None,
+                    only_available=False, year_from=None, year_to=None):
+    extra, params = _filter_clause(
+        category_id=category_id,
+        exclude_book_id=exclude_book_id,
+        only_available=only_available,
+        year_from=year_from,
+        year_to=year_to,
+    )
+    params.update({"vec": vec_literal, "limit": limit})
     return db.query_all(_CANDIDATE_SQL.format(extra=extra), params)
 
 
@@ -68,7 +91,8 @@ def _hydrate(candidates):
     return items
 
 
-def semantic_search(query, category_id=None, limit=None, threshold=None):
+def semantic_search(query, category_id=None, limit=None, threshold=None,
+                    only_available=False, year_from=None, year_to=None):
     """中文语义找书。取 limit+5 条再按阈值过滤，避免刚好被 LIMIT 截断。"""
     query = (query or "").strip()
     limit = limit or settings.semantic_top_k
@@ -77,7 +101,13 @@ def semantic_search(query, category_id=None, limit=None, threshold=None):
         return {"query": "", "books": [], "dropped": 0, "threshold": threshold}
 
     vec = embedding_service.query_vector_literal(query)
-    candidates = _top_candidates(vec, limit + 5, category_id=category_id)
+    candidates = _top_candidates(
+        vec, limit + 5,
+        category_id=category_id,
+        only_available=only_available,
+        year_from=year_from,
+        year_to=year_to,
+    )
     kept = [c for c in candidates if float(c["score"]) >= threshold]
     books = _hydrate(kept[:limit])
     return {
@@ -99,21 +129,24 @@ def similar_books(book_id, limit=6, threshold=None):
     return _hydrate(kept[:limit])
 
 
-def image_search(vector_literal, category_id=None, limit=None, threshold=None):
+def image_search(vector_literal, category_id=None, limit=None, threshold=None,
+                 only_available=False, year_from=None, year_to=None):
     """Find on-shelf books by visual similarity to an uploaded image vector."""
     limit = limit or settings.semantic_top_k
     threshold = (
         settings.image_similarity_threshold if threshold is None else threshold
     )
-    extra = ""
-    params = {
+    extra, params = _filter_clause(
+        category_id=category_id,
+        only_available=only_available,
+        year_from=year_from,
+        year_to=year_to,
+    )
+    params.update({
         "vec": vector_literal,
         "model": settings.image_model_name,
         "limit": limit + 5,
-    }
-    if category_id:
-        extra = " AND b.category_id = %(cat)s "
-        params["cat"] = category_id
+    })
     candidates = db.query_all(
         """
         SELECT e.book_id, ROUND(1 - Cosine_distance(e.embedding, %(vec)s), 4) AS score

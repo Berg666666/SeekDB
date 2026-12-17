@@ -100,7 +100,20 @@ def update_author(author_id, form, operator_id, ip=None):
             f"name={old['name']}→{name}", ip,
         )
 
-    return {"author_id": author_id, "name": name}
+        affected = []
+        if old["name"] != name:
+            cur.execute(
+                "SELECT book_id FROM book_author WHERE author_id = %s "
+                "ORDER BY book_id",
+                (author_id,),
+            )
+            affected = [r["book_id"] for r in cur.fetchall()]
+
+    return {
+        "author_id": author_id,
+        "name": name,
+        "affected_book_ids": affected,
+    }
 
 
 def delete_author(author_id, operator_id, ip=None):
@@ -205,7 +218,19 @@ def update_category(category_id, form, operator_id, ip=None):
             f"name={old['name']}→{name}", ip,
         )
 
-    return {"category_id": category_id, "name": name}
+        affected = []
+        if old["name"] != name:
+            cur.execute(
+                "SELECT book_id FROM book WHERE category_id = %s ORDER BY book_id",
+                (category_id,),
+            )
+            affected = [r["book_id"] for r in cur.fetchall()]
+
+    return {
+        "category_id": category_id,
+        "name": name,
+        "affected_book_ids": affected,
+    }
 
 
 def delete_category(category_id, operator_id, ip=None):

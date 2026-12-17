@@ -19,6 +19,7 @@ from ..services import (
     borrow_service,
     catalog_service,
     embedding_service,
+    image_embedding_service,
     log_service,
     reader_service,
     stats_service,
@@ -381,6 +382,12 @@ async def book_create(request: Request, user: CurrentUser = Depends(require_admi
     )
     flash(request, f"已新增《{created['title']}》", "success")
     flash(request, sync["message"], "info" if sync["ok"] else "warning")
+    if created["cover_path"]:
+        image_sync = await run_in_threadpool(
+            image_embedding_service.sync_book, created["book_id"]
+        )
+        flash(request, image_sync["message"],
+              "info" if image_sync["ok"] else "warning")
     return RedirectResponse(f"/admin/books/{created['book_id']}/edit", status_code=303)
 
 
@@ -402,6 +409,12 @@ async def book_update(
             "简介已变更并重建向量，可到「智能找书」验证检索结果变化",
             "info",
         )
+    if updated["cover_changed"]:
+        image_sync = await run_in_threadpool(
+            image_embedding_service.sync_book, book_id
+        )
+        flash(request, image_sync["message"],
+              "info" if image_sync["ok"] else "warning")
     return RedirectResponse(f"/admin/books/{book_id}/edit", status_code=303)
 
 
@@ -539,6 +552,12 @@ async def author_update(
         catalog_service.update_author, author_id, form, user.user_id, _ip(request)
     )
     flash(request, f"已保存作者「{updated['name']}」", "success")
+    if updated["affected_book_ids"]:
+        sync = await run_in_threadpool(
+            embedding_service.sync_after_catalog_change,
+            updated["affected_book_ids"],
+        )
+        flash(request, sync["message"], "info" if sync["ok"] else "warning")
     return RedirectResponse(f"/admin/authors/{author_id}/edit", status_code=303)
 
 
@@ -598,6 +617,12 @@ async def category_update(
         category_id, form, user.user_id, _ip(request),
     )
     flash(request, f"已保存类别「{updated['name']}」", "success")
+    if updated["affected_book_ids"]:
+        sync = await run_in_threadpool(
+            embedding_service.sync_after_catalog_change,
+            updated["affected_book_ids"],
+        )
+        flash(request, sync["message"], "info" if sync["ok"] else "warning")
     return RedirectResponse("/admin/categories", status_code=303)
 
 

@@ -3,7 +3,7 @@
 检索同样需要登录：查询文本与命中的馆藏都属于读者隐私。
 """
 
-from fastapi import APIRouter, Depends, File, Request, UploadFile
+from fastapi import APIRouter, Depends, File, Form, Request, UploadFile
 
 from ..config import settings
 from ..deps import require_user
@@ -22,11 +22,34 @@ def _validate_category(categories, cat):
         )
 
 
+def _validate_year_range(year_from, year_to):
+    for label, year in (("起始年", year_from), ("结束年", year_to)):
+        if year and not 1000 <= year <= 2100:
+            raise BusinessError(f"{label}必须在 1000~2100 之间")
+    if year_from and year_to and year_from > year_to:
+        raise BusinessError("年代范围无效：起始年不能晚于结束年")
+    return (year_from or None, year_to or None)
+
+
 @router.get("/search")
-def search_page(request: Request, q: str = "", cat: int = 0):
+def search_page(
+    request: Request,
+    q: str = "",
+    cat: int = 0,
+    avail: int = 0,
+    year_from: int = 0,
+    year_to: int = 0,
+):
     categories = book_service.list_categories()
     _validate_category(categories, cat)
-    result = search_service.semantic_search(q, category_id=cat or None)
+    year_from_value, year_to_value = _validate_year_range(year_from, year_to)
+    result = search_service.semantic_search(
+        q,
+        category_id=cat or None,
+        only_available=bool(avail),
+        year_from=year_from_value,
+        year_to=year_to_value,
+    )
     return render(
         request,
         "search.html",
@@ -37,6 +60,9 @@ def search_page(request: Request, q: str = "", cat: int = 0):
         categories=categories,
         q=q,
         cat=cat,
+        avail=avail,
+        year_from=year_from,
+        year_to=year_to,
     )
 
 
@@ -44,10 +70,14 @@ def search_page(request: Request, q: str = "", cat: int = 0):
 def search_by_image(
     request: Request,
     image: UploadFile = File(...),
-    cat: int = 0,
+    cat: int = Form(0),
+    avail: int = Form(0),
+    year_from: int = Form(0),
+    year_to: int = Form(0),
 ):
     categories = book_service.list_categories()
     _validate_category(categories, cat)
+    year_from_value, year_to_value = _validate_year_range(year_from, year_to)
     try:
         data = image.file.read(settings.image_upload_max_bytes + 1)
     finally:
@@ -57,7 +87,13 @@ def search_by_image(
             f"图片不能超过 {settings.image_upload_max_bytes // (1024 * 1024)} MB"
         )
     vector = image_embedding_service.embed_query_image(data)
-    result = search_service.image_search(vector, category_id=cat or None)
+    result = search_service.image_search(
+        vector,
+        category_id=cat or None,
+        only_available=bool(avail),
+        year_from=year_from_value,
+        year_to=year_to_value,
+    )
     return render(
         request,
         "search.html",
@@ -68,4 +104,7 @@ def search_by_image(
         categories=categories,
         q="",
         cat=cat,
+        avail=avail,
+        year_from=year_from,
+        year_to=year_to,
     )

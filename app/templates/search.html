@@ -38,6 +38,29 @@
         <button class="btn btn-outline-primary">以图找书</button>
       </div>
     </div>
+    <div class="row g-2 align-items-end mt-1">
+      <div class="col-6 col-lg-2">
+        <label class="form-label small mb-1" for="image-year-from">起始年</label>
+        <input class="form-control" id="image-year-from" name="year_from"
+               type="number" min="1000" max="2100" placeholder="不限"
+               value="{{ year_from or '' }}">
+      </div>
+      <div class="col-6 col-lg-2">
+        <label class="form-label small mb-1" for="image-year-to">结束年</label>
+        <input class="form-control" id="image-year-to" name="year_to"
+               type="number" min="1000" max="2100" placeholder="不限"
+               value="{{ year_to or '' }}">
+      </div>
+      <div class="col-12 col-lg-4">
+        <div class="form-check">
+          <input class="form-check-input" id="image-avail" name="avail"
+                 type="checkbox" value="1" {{ 'checked' if avail }}>
+          <label class="form-check-label small" for="image-avail">
+            仅看当前可借
+          </label>
+        </div>
+      </div>
+    </div>
   </div>
 </form>
 
@@ -60,6 +83,29 @@
       </div>
       <div class="col-4 col-lg-2 d-grid">
         <button class="btn btn-primary btn-lg">搜索</button>
+      </div>
+    </div>
+    <div class="row g-2 align-items-end mt-1">
+      <div class="col-6 col-lg-2">
+        <label class="form-label small mb-1" for="text-year-from">起始年</label>
+        <input class="form-control" id="text-year-from" name="year_from"
+               type="number" min="1000" max="2100" placeholder="不限"
+               value="{{ year_from or '' }}">
+      </div>
+      <div class="col-6 col-lg-2">
+        <label class="form-label small mb-1" for="text-year-to">结束年</label>
+        <input class="form-control" id="text-year-to" name="year_to"
+               type="number" min="1000" max="2100" placeholder="不限"
+               value="{{ year_to or '' }}">
+      </div>
+      <div class="col-12 col-lg-4">
+        <div class="form-check">
+          <input class="form-check-input" id="text-avail" name="avail"
+                 type="checkbox" value="1" {{ 'checked' if avail }}>
+          <label class="form-check-label small" for="text-avail">
+            仅看当前可借
+          </label>
+        </div>
       </div>
     </div>
   </div>
