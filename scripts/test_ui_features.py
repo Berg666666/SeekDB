@@ -453,6 +453,11 @@ def main():
               f"→ {bad.status_code}")
         good = c.get(f"/search?q=%E4%B8%89%E4%BD%93&cat={ok_cat}")
         check("存在的类别可正常检索", good.status_code == 200, f"→ {good.status_code}")
+        search_page = c.get("/search").text
+        check("图片搜索表单使用 multipart 并携带 CSRF",
+              'action="/search/image"' in search_page
+              and 'enctype="multipart/form-data"' in search_page
+              and 'name="csrf_token"' in search_page)
 
         # 同一句查询会有编码开销（约 190ms），重复查必须命中缓存
         embedding_service.clear_query_cache()

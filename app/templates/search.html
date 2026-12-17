@@ -3,7 +3,7 @@
 
 {% block content %}
 <div class="mb-3">
-  <h1 class="h4 mb-1">智能找书（中文语义检索）</h1>
+  <h1 class="h4 mb-1">智能找书</h1>
   <p class="text-body-secondary small mb-0">
     不需要记住书名或关键词，用一句自然语言描述你想看的内容即可。
     查询会经 bge-small-zh-v1.5 编码为 512 维向量，在
@@ -11,6 +11,35 @@
     只返回状态为 <code>ON_SHELF</code> 的图书。
   </p>
 </div>
+
+<form class="card shadow-sm mb-4" method="post" action="/search/image"
+      enctype="multipart/form-data">
+  {{ csrf_field(request) }}
+  <div class="card-body">
+    <div class="row g-2 align-items-end">
+      <div class="col-12 col-lg-7">
+        <label class="form-label small mb-1" for="image-query">上传封面或书籍照片</label>
+        <input class="form-control" id="image-query" name="image" type="file"
+               accept="image/jpeg,image/png,image/webp" required>
+        <div class="form-text">
+          JPEG、PNG 或 WebP，最大 {{ image_upload_max_mb }} MB；不会保存到馆藏目录或数据库。
+        </div>
+      </div>
+      <div class="col-8 col-lg-3">
+        <label class="form-label small mb-1" for="image-category">限定类别</label>
+        <select class="form-select" id="image-category" name="cat">
+          <option value="0">全部类别</option>
+          {% for c in categories %}
+          <option value="{{ c.category_id }}" {{ 'selected' if c.category_id == cat }}>{{ c.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-4 col-lg-2 d-grid">
+        <button class="btn btn-outline-primary">以图找书</button>
+      </div>
+    </div>
+  </div>
+</form>
 
 <form class="card shadow-sm mb-4" method="get" action="/search">
   <div class="card-body">
@@ -35,6 +64,56 @@
     </div>
   </div>
 </form>
+
+{% if image_result is not none %}
+<section class="mb-4">
+  <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+    <div class="text-body-secondary small">
+      图片查询：<span class="text-body fw-semibold">{{ image_name }}</span>
+      · 命中 {{ image_result.books|length }} 条视觉相似图书
+      {% if image_result.dropped %}
+      · 已过滤 {{ image_result.dropped }} 条低于相似度阈值的结果
+      {% endif %}
+    </div>
+  </div>
+  {% if image_result.books %}
+  <div class="list-group shadow-sm">
+    {% for b in image_result.books %}
+    <div class="list-group-item">
+      <div class="d-flex gap-3">
+        {% if b.cover_path %}
+        <a href="/books/{{ b.book_id }}">
+          <img class="cover-thumb-sm" src="{{ b.cover_path|cover_url }}" alt="{{ b.title }} 封面">
+        </a>
+        {% endif %}
+        <div class="flex-grow-1 min-width-0">
+          <div class="d-flex justify-content-between align-items-start gap-2">
+            <div>
+              <a href="/books/{{ b.book_id }}" class="text-decoration-none fw-semibold">{{ b.title }}</a>
+              <span class="text-muted-small ms-2">{{ b.authors or '佚名' }}</span>
+            </div>
+            <span class="badge text-bg-info">视觉相似度 {{ '%.3f'|format(b.score) }}</span>
+          </div>
+          <div class="text-muted-small mt-1">
+            {{ b.category }} · {{ b.publisher }} · {{ b.publish_year }}
+            {% if b.available_copies > 0 %}
+            · <span class="text-success">可借 {{ b.available_copies }} 册</span>
+            {% else %}
+            · <span class="text-secondary">已借完</span>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="alert alert-secondary">
+    暂无达到视觉相似度阈值的馆藏图书；可换一张封面，或检查管理员是否已完成图像向量同步。
+  </div>
+  {% endif %}
+</section>
+{% endif %}
 
 {% if result.query %}
 <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
@@ -92,7 +171,7 @@
 </div>
 {% endif %}
 
-{% else %}
+{% elif image_result is none %}
 <div class="card shadow-sm">
   <div class="card-header bg-white fw-semibold">试试这些查询</div>
   <div class="card-body d-flex flex-wrap gap-2">

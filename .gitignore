@@ -16,6 +16,7 @@ __pycache__/
 
 # 本地临时与调试文件
 _*.py
+!app/routers/__init__.py
 _*.txt
 *.log
 .tmp/

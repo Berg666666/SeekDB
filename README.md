@@ -3,13 +3,15 @@
 数据库系统课程「数智系统综合应用」实验工程。题目一：**基于 SeekDB 的智能图书馆管理系统**。
 
 当前进度：**阶段一（实验 0）、阶段二（实验 3）、阶段三 M1（数据库设计与实现）、
-阶段三 M2（Web 应用 + 图书/作者/类别/读者维护 + 罚款双渠道缴纳 + 库存调整与乐观锁）已完成并实跑通过**。
+阶段三 M2（Web 应用 + 图书/作者/类别/读者维护 + 罚款双渠道缴纳 + 库存调整与乐观锁）
+及封面图片相似检索已实现**。
 
 Web 应用：`http://127.0.0.1:8000`，管理员 `admin/admin123`，读者 `reader01~26/reader123`。
 
-三条可现场演示的链路：
+四条可现场演示的链路：
 
 - **改图书简介 → 向量自动重建 → 智能找书结果随之变化**；
+- **上传封面图片 → CLIP 图像向量检索 → 返回视觉相似的在架图书**；
 - **读者欠费 → 无法借书 → 自助缴纳逾期罚款 → 恢复借阅**；
 - **他人改简介 vs 管理员只改库存 → 两条路径互不覆盖**（乐观锁 + 增量语义）。
 
@@ -50,28 +52,38 @@ powershell -ExecutionPolicy Bypass -File scripts\start_db.ps1
 # 5. 建库：建表 + 索引 + 测试数据 + 视图
 .venv\Scripts\python.exe scripts\init_db.py
 
-# 6. 生成 100 本图书的语义向量（首次约 20 秒，之后只增量更新）
+# 6. 单独创建图片检索表（非破坏性，不要用重跑 init_db 替代）
+.venv\Scripts\python.exe scripts\init_image_search.py
+
+# 7. 生成 100 本图书的文本语义向量（首次约 20 秒，之后只增量更新）
 .venv\Scripts\python.exe scripts\sync_embeddings.py
 
-# 7. 跑演示查询（多表 JOIN / 聚合统计 / 索引验证 / 语义检索）
+# 8. 生成封面图像向量（首次下载 CLIP 模型权重，之后只增量更新）
+.venv\Scripts\python.exe scripts\sync_image_embeddings.py
+
+# 9. 跑演示查询（多表 JOIN / 聚合统计 / 索引验证 / 语义检索）
 .venv\Scripts\python.exe scripts\run_queries.py
 
-# 8. 启动 Web 应用，浏览器打开 http://127.0.0.1:8000
+# 10. 启动 Web 应用，浏览器打开 http://127.0.0.1:8000
 powershell -ExecutionPolicy Bypass -File scripts\run_app.ps1
 
-# 9. 回归验证（图书/作者/类别、读者、罚款缴纳、并发借还、界面交互/CSRF，共 411 项）
+# 11. 回归验证（图片检索、图书/作者/类别、读者、罚款、并发、界面/CSRF）
+.venv\Scripts\python.exe scripts\test_image_search.py
 .venv\Scripts\python.exe scripts\test_crud.py
 .venv\Scripts\python.exe scripts\test_reader_crud.py
 .venv\Scripts\python.exe scripts\test_fine_pay.py
 .venv\Scripts\python.exe scripts\test_concurrency.py
 .venv\Scripts\python.exe scripts\test_ui_features.py
 
-# 10. 停止数据库
+# 12. 停止数据库
 powershell -ExecutionPolicy Bypass -File scripts\stop_db.ps1
 ```
 
 首次运行 `lab0_02_vector.py` / `lab0_03_collection.py` 会下载中文 Embedding 模型
 （`bge-small-zh-v1.5`，约 95 MB，走 `hf-mirror.com` 镜像），耗时约 30 秒。
+图片检索使用独立的 `openai/clip-vit-base-patch32` 图像编码器；首次同步或检索时会下载
+数百 MB 模型权重，CPU 推理。上传图片不会持久化到馆藏目录或数据库，请求临时缓冲会关闭清理。
+两类向量不能互换。
 
 素材库自检（可选，改过 `assets/book_library` 后建议跑一次）：会校验数量/类别/编号连续
 /ISBN 校验位/封面哈希，并按当前内容重新打包 `assets/book_library.zip`。
@@ -93,6 +105,7 @@ SeekDB/
 │  ├─ deps.py                           current_user / require_admin / require_reader
 │  ├─ errors.py                         BusinessError / AuthRequired
 │  ├─ templating.py                     模板环境与统一 render()
+│  ├─ routers/__init__.py               路由注册表
 │  ├─ routers/                          home / auth / books / search / borrow / admin
 │  ├─ services/                         全部 SQL 与事务逻辑
 │  │  ├─ book_service.py                图书查询、分页、CRUD、库存调整
@@ -100,6 +113,7 @@ SeekDB/
 │  │  ├─ reader_service.py              读者维护（账号 + 档案双记录）
 │  │  ├─ borrow_service.py              借 / 还 / 续借 / 遗失 / 罚款（核心事务）
 │  │  ├─ search_service.py              语义检索与相似推荐
+│  │  ├─ image_embedding_service.py     CLIP 图像编码、上传图片校验
 │  │  ├─ stats_service.py               统计报表
 │  │  ├─ embedding_service.py           向量构造、编码、增量同步
 │  │  └─ log_service.py                 审计日志
@@ -127,13 +141,17 @@ SeekDB/
 │  ├─ 02_index.sql                     普通索引 + 全文索引
 │  ├─ 03_seed.sql                      测试数据（由 gen_seed.py 生成）
 │  ├─ 04_queries.sql                   演示查询（A 纯 SQL / B 向量）
-│  └─ 05_views.sql                     5 个视图 + 安全机制说明
+│  ├─ 05_views.sql                     5 个视图 + 安全机制说明
+│  └─ 06_image_search.sql              图片检索专用的非破坏性向量表迁移
 ├─ scripts/
 │  ├─ start_db.ps1 / stop_db.ps1 / status_db.ps1   seekdb 启停与保活
 │  ├─ run_app.ps1                      启动 Web 应用（uvicorn）
 │  ├─ gen_seed.py                      从素材库生成 03_seed.sql（含自校验）
 │  ├─ init_db.py                       依次执行 SQL 并做一致性检查
 │  ├─ sync_embeddings.py               增量同步语义向量
+│  ├─ init_image_search.py              非破坏性创建封面图像向量表
+│  ├─ sync_image_embeddings.py         增量同步封面图像向量
+│  ├─ test_image_search.py              图片校验与图像检索回归
 │  ├─ test_crud.py                     图书/作者/类别 CRUD、库存调整、乐观锁回归
 │  ├─ test_reader_crud.py              读者 CRUD 与账号/档案一致性回归
 │  ├─ test_fine_pay.py                 罚款双渠道缴纳、损坏赔偿与越权防护回归
@@ -166,6 +184,11 @@ SEEKDB_PORT=2881
 SEEKDB_USER=root
 SEEKDB_PASSWORD=
 ```
+
+图片检索配置见 `.env.example`：`IMAGE_MODEL_NAME`、`IMAGE_SIMILARITY_THRESHOLD`、
+`IMAGE_UPLOAD_MAX_BYTES` 与 `IMAGE_MAX_PIXELS`。当前功能是**封面视觉相似检索**，
+不是 OCR 书名识别，也不是用图片语义替代文字语义搜索。新增或替换封面后运行
+`scripts\sync_image_embeddings.py` 更新对应向量。
 
 安全相关的三项（同样在 `.env.example` 里）：
 

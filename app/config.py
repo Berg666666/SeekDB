@@ -82,6 +82,12 @@ class Settings:
     semantic_threshold = _env_float("SEMANTIC_THRESHOLD", 0.55)
     semantic_top_k = _env_int("SEMANTIC_TOP_K", 10)
 
+    # --- 封面图片检索 -------------------------------------------------------
+    image_model_name = os.getenv("IMAGE_MODEL_NAME", "openai/clip-vit-base-patch32")
+    image_similarity_threshold = _env_float("IMAGE_SIMILARITY_THRESHOLD", 0.20)
+    image_upload_max_bytes = _env_int("IMAGE_UPLOAD_MAX_BYTES", 10 * 1024 * 1024)
+    image_max_pixels = _env_int("IMAGE_MAX_PIXELS", 20_000_000)
+
     # --- 分页与静态资源 -----------------------------------------------------
     page_size = _env_int("PAGE_SIZE", 12)
     covers_dir = PROJECT_ROOT / "assets" / "book_library" / "covers"

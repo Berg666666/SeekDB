@@ -97,3 +97,41 @@ def similar_books(book_id, limit=6, threshold=None):
     candidates = _top_candidates(vec, limit + 5, exclude_book_id=book_id)
     kept = [c for c in candidates if float(c["score"]) >= threshold]
     return _hydrate(kept[:limit])
+
+
+def image_search(vector_literal, category_id=None, limit=None, threshold=None):
+    """Find on-shelf books by visual similarity to an uploaded image vector."""
+    limit = limit or settings.semantic_top_k
+    threshold = (
+        settings.image_similarity_threshold if threshold is None else threshold
+    )
+    extra = ""
+    params = {
+        "vec": vector_literal,
+        "model": settings.image_model_name,
+        "limit": limit + 5,
+    }
+    if category_id:
+        extra = " AND b.category_id = %(cat)s "
+        params["cat"] = category_id
+    candidates = db.query_all(
+        """
+        SELECT e.book_id, ROUND(1 - Cosine_distance(e.embedding, %(vec)s), 4) AS score
+        FROM book_image_embedding e
+        JOIN book b ON b.book_id = e.book_id
+        WHERE b.status = 'ON_SHELF' AND e.model_name = %(model)s
+        """
+        + extra
+        + """
+        ORDER BY Cosine_distance(e.embedding, %(vec)s) APPROXIMATE
+        LIMIT %(limit)s
+        """,
+        params,
+    )
+    kept = [candidate for candidate in candidates
+            if float(candidate["score"]) >= threshold]
+    return {
+        "books": _hydrate(kept[:limit]),
+        "dropped": len(candidates) - len(kept),
+        "threshold": threshold,
+    }
