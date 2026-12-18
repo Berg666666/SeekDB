@@ -2,11 +2,12 @@
 
 from fastapi import APIRouter, Depends, Form, Request
 from fastapi.responses import RedirectResponse
+from starlette.concurrency import run_in_threadpool
 
 from ..deps import CurrentUser, get_current_user, require_user
 from ..errors import BusinessError
 from ..security import flash, login_session, logout_session, safe_next
-from ..services import auth_service
+from ..services import auth_service, reader_service
 from ..templating import render
 
 router = APIRouter()
@@ -34,6 +35,43 @@ def login_submit(
     login_session(request, user["user_id"])
     flash(request, f"欢迎回来，{user['real_name'] or user['username']}", "success")
     return RedirectResponse(safe_next(next, "/"), status_code=303)
+
+
+@router.get("/register")
+def register_form(request: Request):
+    if get_current_user(request):
+        return RedirectResponse("/", status_code=303)
+    return render(request, "register.html")
+
+
+@router.post("/register")
+async def register_submit(
+    request: Request,
+    username: str = Form(""),
+    real_name: str = Form(""),
+    phone: str = Form(""),
+    password: str = Form(""),
+    confirm_password: str = Form(""),
+):
+    if get_current_user(request):
+        return RedirectResponse("/", status_code=303)
+    form = {
+        "username": username,
+        "real_name": real_name,
+        "phone": phone,
+        "password": password,
+        "confirm_password": confirm_password,
+    }
+    created = await run_in_threadpool(
+        reader_service.register_reader, form, _ip(request)
+    )
+    login_session(request, created["user_id"])
+    flash(
+        request,
+        f"注册成功，欢迎你，{created['real_name']}（读者证号 {created['reader_no']}）",
+        "success",
+    )
+    return RedirectResponse("/", status_code=303)
 
 
 @router.post("/logout")

@@ -14,7 +14,7 @@
 因为借阅历史是审计证据，不能为了删一个账号而丢失。
 """
 
-from datetime import datetime
+from datetime import datetime, timedelta
 
 from .. import db
 from ..errors import BusinessError
@@ -294,6 +294,61 @@ def create_reader(form, operator_id, ip=None):
         "reader_no": reader_no,
         "username": username,
         "real_name": real_name,
+    }
+
+
+# ---------------------------------------------------------------------------
+# 自助注册（公开入口，角色固定为 READER）
+# ---------------------------------------------------------------------------
+SELF_REGISTER_MAX_BORROW = 5
+SELF_REGISTER_YEARS = 3
+
+
+def register_reader(form, ip=None):
+    """读者自助注册：只建普通读者账号，不能指定角色/状态/借阅上限。
+
+    与管理员新增读者一样，`sys_user` 与 `reader` 必须在同一事务成对创建；
+    读者证号、注册日期与有效期由服务端生成，前端提交的角色字段一律忽略。
+    """
+    username = _text(form.get("username"), "用户名", 50)
+    real_name = _text(form.get("real_name"), "姓名", 50)
+    phone = _text(form.get("phone"), "联系电话", 20, required=False)
+    password = _check_password((form.get("password") or "").strip())
+    confirm = (form.get("confirm_password") or "").strip()
+    if password != confirm:
+        raise BusinessError("两次输入的密码不一致")
+
+    today = db_today()
+    expire_date = today + timedelta(days=365 * SELF_REGISTER_YEARS)
+
+    with db.transaction() as cur:
+        _check_username(username, cur=cur)
+        reader_no = _generate_reader_no(cur, today)
+        cur.execute(
+            "INSERT INTO sys_user (username, password_hash, role, real_name, phone, status) "
+            "VALUES (%s, %s, 'READER', %s, %s, 'ACTIVE')",
+            (username, hash_password(password), real_name, phone),
+        )
+        user_id = cur.lastrowid
+        cur.execute(
+            "INSERT INTO reader (user_id, reader_no, max_borrow, status, "
+            "                    register_date, expire_date) "
+            "VALUES (%s, %s, %s, 'NORMAL', %s, %s)",
+            (user_id, reader_no, SELF_REGISTER_MAX_BORROW, today, expire_date),
+        )
+        reader_id = cur.lastrowid
+        log_service.write(
+            cur, user_id, "READER_REGISTER", "reader", reader_id,
+            f"reader_no={reader_no} username={username}", ip,
+        )
+
+    return {
+        "user_id": user_id,
+        "reader_id": reader_id,
+        "reader_no": reader_no,
+        "username": username,
+        "real_name": real_name,
+        "expire_date": expire_date,
     }
 
 

@@ -149,15 +149,15 @@ def new_payload(**overrides):
 def can_login(client, username, password):
     """用独立会话试登录。
 
-    不能只看 POST /login 的状态码：登录失败时 BusinessError 也会 303 回跳。
-    真正的判据是「带上会话再访问首页能不能拿到 200」——
-    登录成功才有 uid 进 index，失败会被 AuthRequired 挡回 /login。
+    不能只看 POST /login 的状态码：登录失败时 BusinessError 也会 303 回跳；
+    也不能再看 GET / 是否 200——匿名首页现已公开。判据改为访问需要登录的
+    /books：登录成功 200，未登录被 AuthRequired 303 到 /login。
     """
     client.post("/logout", follow_redirects=False)
     client.post("/login", data={"username": username, "password": password},
                 follow_redirects=False)
-    home = client.get("/", follow_redirects=False)
-    ok = home.status_code == 200
+    page = client.get("/books", follow_redirects=False)
+    ok = page.status_code == 200
     client.post("/logout", follow_redirects=False)
     return ok
 
@@ -495,6 +495,81 @@ def main():
                follow_redirects=False)
         check("读者无法禁用他人账号",
               db.query_value("SELECT status FROM sys_user WHERE user_id = 1") == "ACTIVE")
+        c.post("/logout", follow_redirects=False)
+
+        check.section("读者自助注册")
+        reg_username = PREFIX + "reg01"
+        reg_data = {
+            "username": reg_username,
+            "real_name": "自助注册读者",
+            "phone": "13900000088",
+            "password": "regpass88",
+            "confirm_password": "regpass88",
+            "role": "ADMIN",          # 伪造成管理员角色，必须被忽略
+            "max_borrow": "20",       # 伪造借阅上限，必须被忽略
+        }
+        with CSRFClient(app, raise_server_exceptions=False) as reg:
+            reg.get("/register")
+            bad = dict(reg_data, confirm_password="different")
+            reg.post("/register", data=bad, follow_redirects=False)
+            msg = " ".join(flashes(reg.get("/").text))
+            check("两次密码不一致被拒", "两次输入的密码不一致" in msg, f"→ {msg[:56]}")
+
+            reg.post("/register", data=dict(reg_data, password="123",
+                                            confirm_password="123"),
+                     follow_redirects=False)
+            msg = " ".join(flashes(reg.get("/").text))
+            check("密码过短被拒", "至少 6 位" in msg, f"→ {msg[:56]}")
+
+            reg.post("/register", data=dict(reg_data, username="admin"),
+                     follow_redirects=False)
+            msg = " ".join(flashes(reg.get("/").text))
+            check("已存在用户名被拒", "已被占用" in msg, f"→ {msg[:56]}")
+
+            ok = reg.post("/register", data=reg_data, follow_redirects=False)
+            check("注册成功跳转首页",
+                  ok.status_code == 303 and ok.headers.get("location") == "/",
+                  f"→ {ok.status_code} {ok.headers.get('location')}")
+            home = reg.get("/")
+            check("注册后自动登录进入读者首页",
+                  "你好，自助注册读者" in home.text, f"→ {home.status_code}")
+            check("注册后已登录再访问 /register 回首页",
+                  reg.get("/register", follow_redirects=False).status_code == 303)
+
+            row_reg = reader_row(reg_username)
+            check("注册生成 sys_user + reader 成对记录", row_reg is not None)
+            if row_reg:
+                check("注册角色固定为 READER（伪造字段无效）",
+                      db.query_value(
+                          "SELECT role FROM sys_user WHERE user_id = %s",
+                          (row_reg["user_id"],)) == "READER")
+                check("注册账号状态 ACTIVE、读者证 NORMAL",
+                      row_reg["user_status"] == "ACTIVE"
+                      and row_reg["status"] == "NORMAL")
+                check("注册默认借阅上限为 5（伪造字段无效）",
+                      row_reg["max_borrow"] == 5, f"→ {row_reg['max_borrow']}")
+                check("注册自动生成读者证号",
+                      row_reg["reader_no"].startswith("R2026"),
+                      f"→ {row_reg['reader_no']}")
+                check("注册日期为当天、有效期为 3 年",
+                      db.query_value(
+                          "SELECT DATEDIFF(expire_date, CURDATE()) FROM reader "
+                          "WHERE reader_id = %s", (row_reg["reader_id"],)) == 1095)
+                check("注册密码以 bcrypt 存储",
+                      row_reg["password_hash"].startswith("$2b$")
+                      and "regpass88" not in row_reg["password_hash"])
+                check("注册写入操作日志",
+                      db.query_value(
+                          "SELECT COUNT(*) FROM operation_log WHERE action = "
+                          "'READER_REGISTER' AND target_id = %s",
+                          (str(row_reg["reader_id"]),)) >= 1)
+            reg.post("/logout", follow_redirects=False)
+            check("注册的账号可用新密码登录",
+                  can_login(reg, reg_username, "regpass88"))
+            reg.post("/register", data=dict(reg_data, real_name="重复注册"),
+                     follow_redirects=False)
+            msg = " ".join(flashes(reg.get("/").text))
+            check("重复注册同名账号被拒", "已被占用" in msg, f"→ {msg[:56]}")
 
         check.section("数据一致性")
         check("无孤儿账号（有账号必有档案）",

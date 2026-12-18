@@ -7,6 +7,8 @@
 及封面图片相似检索已实现**。
 
 Web 应用：`http://127.0.0.1:8000`，管理员 `admin/admin123`，读者 `reader01~26/reader123`。
+未登录首页提供「登录 / 注册」入口，新读者可在 `/register` 自助注册读者账号
+（默认借阅上限 5 册、证件有效期 3 年，自动生成读者证号）。
 
 四条可现场演示的链路：
 
@@ -119,7 +121,7 @@ SeekDB/
 │  │  ├─ stats_service.py               统计报表
 │  │  ├─ embedding_service.py           向量构造、编码、增量同步
 │  │  └─ log_service.py                 审计日志
-│  ├─ templates/                        27 个模板（含 base 与宏）
+│  ├─ templates/                        29 个模板（含 base 与宏）
 │  └─ static/                           Bootstrap 5.3（本地）+ app.css
 ├─ assets/book_library/                图书素材库（100 本、9 类、100 张封面）
 ├─ docs/
@@ -211,7 +213,7 @@ SEEKDB_PASSWORD=libapp_dev_password
 登录失败限流：同一用户名 10 分钟内失败 5 次即锁 60 秒（见 `app/services/auth_service.py`）。
 写操作另有表单令牌（CSRF）：每个 POST 表单带 `csrf_field`，服务端在路由依赖里校验，
 登录/登出会轮换令牌（见 `app/csrf.py`）。
-未登录只能看到登录页：图书/检索/作者/出版社/关于都在路由层要求登录；
+未登录只能看到公开首页（`/`，提供登录与注册入口）、登录页与注册页；图书/检索/作者/出版社/关于都在路由层要求登录；
 会话绑定本次进程启动，**应用重启后旧会话自动作废，需要重新登录**
 （共享电脑上的隐私边界，见 `app/security.py` 的 `SESSION_EPOCH`）。
 借阅规则里的 `MAX_RENEW` 受 `sql/01_schema.sql` 的 `ck_br_renew` 约束上限为 2，填更大只会被钳到 2 并在启动日志告警。

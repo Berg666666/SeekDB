@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}首页 · {{ app_name }}{% endblock %}
+
+{% block content %}
+<div class="p-4 p-lg-5 mb-4 rounded-3 bg-brand text-white shadow-sm text-center">
+  <h1 class="h2 fw-semibold mb-2">{{ app_name }}</h1>
+  <p class="mb-4 opacity-75">
+    基于 SeekDB 的关系数据与向量语义检索，提供图书借阅、读者管理、中文智能找书与封面相似检索。
+  </p>
+  <div class="d-flex justify-content-center gap-3 flex-wrap">
+    <a class="btn btn-light btn-lg px-4" href="/login">登 录</a>
+    <a class="btn btn-outline-light btn-lg px-4" href="/register">注 册</a>
+  </div>
+</div>
+
+<div class="row g-3">
+  <div class="col-md-4">
+    <div class="card shadow-sm h-100">
+      <div class="card-body">
+        <h2 class="h5 fw-semibold">图书借阅</h2>
+        <p class="text-body-secondary small mb-0">
+          图书查询、借书、还书、续借、遗失与损坏登记、罚款缴纳，关键操作由数据库事务与约束保证一致。
+        </p>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="card shadow-sm h-100">
+      <div class="card-body">
+        <h2 class="h5 fw-semibold">智能找书</h2>
+        <p class="text-body-secondary small mb-0">
+          用一句自然语言描述需求，系统在 SeekDB 向量索引上检索相似图书，并结合馆藏状态与类别、年代过滤。
+        </p>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="card shadow-sm h-100">
+      <div class="card-body">
+        <h2 class="h5 fw-semibold">以图找书</h2>
+        <p class="text-body-secondary small mb-0">
+          上传封面或书籍照片，通过 CLIP 图像向量检索外观相似的馆藏图书。
+        </p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<p class="text-center text-body-secondary small mt-4 mb-0">
+  新读者可直接注册读者账号；管理员与已有读者请从「登录」进入。
+</p>
+{% endblock %}

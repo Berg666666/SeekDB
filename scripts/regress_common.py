@@ -16,8 +16,8 @@ import re
 from fastapi.testclient import TestClient
 
 TOKEN_RE = re.compile(r'<meta name="csrf-token" content="([^"]+)"')
-# 这些路径会重建会话，令牌随之轮换
-ROTATE_PATHS = ("/login", "/logout")
+# 这些路径会重建会话，令牌随之轮换（注册成功会自动登录）
+ROTATE_PATHS = ("/login", "/logout", "/register")
 SAFE_METHODS = ("GET", "HEAD", "OPTIONS", "TRACE")
 
 

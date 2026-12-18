@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}注册 · {{ app_name }}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center align-items-center" style="min-height: 62vh;">
+  <div class="col-md-7 col-lg-6">
+    <div class="text-center mb-4">
+      <div class="display-6 fw-semibold text-brand mb-2">注册读者账号</div>
+      <p class="text-body-secondary mb-0">
+        注册后自动生成读者证号，默认借阅上限 5 册，证件有效期 3 年。
+      </p>
+    </div>
+
+    <div class="card shadow-sm">
+      <div class="card-body p-4">
+        <form method="post" action="/register">
+          {{ csrf_field(request) }}
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label" for="username">用户名 <span class="text-danger">*</span></label>
+              <input class="form-control" id="username" name="username"
+                     autocomplete="username" minlength="3" maxlength="50"
+                     placeholder="3~50 位字母、数字或 _ . -" required autofocus>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label" for="real_name">姓名 <span class="text-danger">*</span></label>
+              <input class="form-control" id="real_name" name="real_name"
+                     autocomplete="name" maxlength="50" required>
+            </div>
+            <div class="col-12">
+              <label class="form-label" for="phone">联系电话</label>
+              <input class="form-control" id="phone" name="phone"
+                     autocomplete="tel" maxlength="20" placeholder="选填">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label" for="password">密码 <span class="text-danger">*</span></label>
+              <input class="form-control" id="password" name="password" type="password"
+                     autocomplete="new-password" minlength="6" required>
+              <div class="form-text">至少 6 位；bcrypt 上限 72 字节（约 24 个汉字）。</div>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label" for="confirm_password">确认密码 <span class="text-danger">*</span></label>
+              <input class="form-control" id="confirm_password" name="confirm_password"
+                     type="password" autocomplete="new-password" minlength="6" required>
+            </div>
+          </div>
+          <button class="btn btn-primary w-100 py-2 mt-4">注 册</button>
+        </form>
+      </div>
+    </div>
+
+    <div class="text-center small mt-3 text-body-secondary">
+      已有账号？<a href="/login">去登录</a>
+      · <a href="/">返回首页</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

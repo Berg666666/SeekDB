@@ -677,10 +677,26 @@ def main():
               "data-fallback=" not in kicked.text)
 
     # ------------------------------------------------------------------
-    # 隐私：未登录只能看到登录页；会话绑定进程，重启应用即失效
-    check.section("隐私：未登录只能看到登录页")
+    # 隐私：未登录只能看到公开首页、登录页与注册页；会话绑定进程，重启应用即失效
+    check.section("隐私：未登录只能看到公开首页/登录/注册页")
     anon = TestClient(app, raise_server_exceptions=False)
-    probes = ["/", "/books", "/books/1", "/search?q=%E4%B8%89%E4%BD%93",
+    landing = anon.get("/", follow_redirects=False)
+    check("未登录访问 / 显示公开首页（不再重定向登录）",
+          landing.status_code == 200, f"→ {landing.status_code}")
+    check("首页提供登录与注册入口",
+          'href="/login"' in landing.text and 'href="/register"' in landing.text)
+    check("公开首页不暴露馆藏数据",
+          "热门图书" not in landing.text and "读者证号" not in landing.text)
+    register_page = anon.get("/register", follow_redirects=False)
+    check("注册页可直接打开", register_page.status_code == 200,
+          f"→ {register_page.status_code}")
+    check("注册页表单带 CSRF 令牌",
+          'action="/register"' in register_page.text
+          and 'name="csrf_token"' in register_page.text)
+    check("注册页提供登录入口", 'href="/login"' in register_page.text)
+    login_page_anon = anon.get("/login")
+    check("登录页提供注册入口", 'href="/register"' in login_page_anon.text)
+    probes = ["/books", "/books/1", "/search?q=%E4%B8%89%E4%BD%93",
               "/authors", "/authors/1", "/publishers", "/about", "/my", "/admin"]
     leaked = []
     for path in probes:

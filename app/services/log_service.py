@@ -46,6 +46,7 @@ ACTION_LABEL = {
     "CATEGORY_UPDATE": "修改类别",
     "CATEGORY_DELETE": "删除类别",
     "READER_CREATE": "新增读者",
+    "READER_REGISTER": "读者自助注册",
     "READER_UPDATE": "修改读者",
     "READER_DELETE": "删除读者",
     "READER_STATUS": "读者证状态",
@@ -68,7 +69,7 @@ ACTION_GROUP = {
              "BOOK_ON_SHELF", "BOOK_OFF_SHELF", "STOCK_ADJUST"),
     "作者/类别": ("AUTHOR_CREATE", "AUTHOR_UPDATE", "AUTHOR_DELETE",
                   "CATEGORY_CREATE", "CATEGORY_UPDATE", "CATEGORY_DELETE"),
-    "读者": ("READER_CREATE", "READER_UPDATE", "READER_DELETE",
+    "读者": ("READER_CREATE", "READER_REGISTER", "READER_UPDATE", "READER_DELETE",
              "READER_STATUS", "USER_STATUS", "RESET_PASSWORD",
              # 历史动作名，见 ACTION_LABEL 的说明
              "READER_NORMAL", "READER_FROZEN",

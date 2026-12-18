@@ -14,7 +14,8 @@ router = APIRouter()
 def index(request: Request):
     user = get_current_user(request)
     if user is None:
-        return RedirectResponse("/login", status_code=303)
+        # 公开首页：只展示系统介绍与登录/注册入口，不暴露任何馆藏或读者数据
+        return render(request, "landing.html")
     if user.is_admin:
         return RedirectResponse("/admin", status_code=303)
 
