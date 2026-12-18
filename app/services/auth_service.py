@@ -21,9 +21,12 @@ FAIL_WINDOW = 600
 FAIL_LIMIT = 5
 IP_FAIL_LIMIT = 20
 LOCK_SECONDS = 60
+REGISTER_WINDOW = 600
+REGISTER_LIMIT = 10
 _MAX_TRACKED = 2000
 
 _fails = {}          # key -> 失败时间戳列表
+_register_hits = {}  # ip -> 注册提交时间戳列表
 _fails_lock = threading.Lock()
 
 
@@ -77,6 +80,23 @@ def _note_failure(username, ip=None):
 def _note_success(username, ip=None):
     with _fails_lock:
         _fails.pop(_user_key(username, ip), None)
+
+
+def register_rate_limit(ip=None):
+    """限制同一 IP 的注册提交频率，避免批量注册消耗 bcrypt 与数据库资源。"""
+    now = time.time()
+    key = ip or "-"
+    with _fails_lock:
+        marks = [t for t in _register_hits.get(key, []) if now - t < REGISTER_WINDOW]
+        if len(marks) >= REGISTER_LIMIT:
+            wait = max(1, int(marks[0] + REGISTER_WINDOW - now) + 1)
+            raise BusinessError(f"注册操作过于频繁，请 {wait} 秒后重试", status=429)
+        marks.append(now)
+        _register_hits[key] = marks
+        if len(_register_hits) > _MAX_TRACKED:
+            for k in [k for k, v in _register_hits.items()
+                      if not v or now - v[-1] > REGISTER_WINDOW]:
+                _register_hits.pop(k, None)
 
 
 def authenticate(username, password, ip=None):

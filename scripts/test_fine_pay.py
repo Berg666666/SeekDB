@@ -394,6 +394,73 @@ def main():
             "AND active_flag = 1", (a["reader_id"],))
         c.post(f"/borrow/{new_borrow}/return", follow_redirects=False)
 
+        check.section("逾期未还时不能借书")
+        seed_books = db.query_all(
+            "SELECT book_id FROM book WHERE status = 'ON_SHELF' "
+            "AND available_copies > 0 ORDER BY book_id LIMIT 2")
+        if len(seed_books) == 2:
+            overdue_book = seed_books[0]["book_id"]
+            target_book = seed_books[1]["book_id"]
+            with db.transaction() as cur:
+                cur.execute(
+                    "INSERT INTO borrow_record (reader_id, book_id, borrow_date, "
+                    "due_date, renew_count, status, active_flag) VALUES "
+                    "(%s, %s, DATE_SUB(CURDATE(), INTERVAL 40 DAY), "
+                    "DATE_SUB(CURDATE(), INTERVAL 10 DAY), 0, 'BORROWED', 1)",
+                    (a["reader_id"], overdue_book),
+                )
+                cur.execute(
+                    "UPDATE book SET available_copies = available_copies - 1 "
+                    "WHERE book_id = %s", (overdue_book,))
+            msg = act(c, f"/books/{target_book}/borrow", {}, "/books?avail=1")
+            check("逾期未还借书被拦", "逾期未还" in msg, f"→ {msg[:60]}")
+            check("被拦后未新增借阅",
+                  db.query_value(
+                      "SELECT COUNT(*) FROM borrow_record WHERE reader_id = %s "
+                      "AND book_id = %s AND active_flag = 1",
+                      (a["reader_id"], target_book)) == 0)
+            with db.transaction() as cur:
+                cur.execute(
+                    "DELETE FROM borrow_record WHERE reader_id = %s AND book_id = %s "
+                    "AND active_flag = 1", (a["reader_id"], overdue_book))
+                cur.execute(
+                    "UPDATE book SET available_copies = available_copies + 1 "
+                    "WHERE book_id = %s", (overdue_book,))
+
+        check.section("管理员代办借书")
+        login(c, "admin", "admin123")
+        page = c.get("/admin/borrows").text
+        check("借阅管理页提供代办借书表单",
+              'action="/admin/borrows/borrow"' in page
+              and 'name="reader_id"' in page and 'name="book_id"' in page)
+        before = db.query_value(
+            "SELECT available_copies FROM book WHERE book_id = %s", (book,))
+        msg = act(c, "/admin/borrows/borrow",
+                  {"reader_id": a["reader_id"], "book_id": book},
+                  "/admin/borrows")
+        check("管理员代办借书成功", "已代办借阅" in msg, f"→ {msg[:60]}")
+        check("可借数已减 1",
+              db.query_value("SELECT available_copies FROM book WHERE book_id = %s",
+                             (book,)) == before - 1)
+        proxy_borrow = db.query_value(
+            "SELECT borrow_id FROM borrow_record WHERE reader_id = %s AND book_id = %s "
+            "AND active_flag = 1", (a["reader_id"], book))
+        admin_id = db.query_value("SELECT user_id FROM sys_user WHERE username='admin'")
+        check("代办记录写明经办管理员",
+              proxy_borrow is not None
+              and db.query_value(
+                  "SELECT operator_id FROM borrow_record WHERE borrow_id = %s",
+                  (proxy_borrow,)) == admin_id)
+        check("代办借书写入操作日志",
+              db.query_value(
+                  "SELECT COUNT(*) FROM operation_log WHERE action = 'BORROW' "
+                  "AND target_id = %s AND user_id = %s",
+                  (str(proxy_borrow), admin_id)) >= 1)
+        c.post(f"/borrow/{proxy_borrow}/return", follow_redirects=False)
+        check("管理员可代还并恢复库存",
+              db.query_value("SELECT available_copies FROM book WHERE book_id = %s",
+                             (book,)) == before)
+
         check.section("数据库层强制状态成组（CHECK 约束）")
         try:
             db.execute(

@@ -69,17 +69,44 @@ def borrows(
         dir=dir or None,
         page=page,
     )
+    readers, books = borrow_service.borrow_form_options()
     return render(
         request,
         "admin/borrows.html",
         result=result,
         rows=result["rows"],
+        reader_options=readers,
+        book_options=books,
         kw=kw,
         status=status,
         sort=result["sort"],
         dir=result["dir"],
         params={"kw": kw, "status": status, "sort": sort, "dir": dir},
     )
+
+
+@router.post("/borrows/borrow")
+async def borrow_for_reader(
+    request: Request, user: CurrentUser = Depends(require_admin)
+):
+    """管理员为读者代办借书：与读者自助借书走同一事务服务与校验。"""
+    form = await request.form()
+    ids = {}
+    for field, label in (("reader_id", "读者"), ("book_id", "图书")):
+        try:
+            ids[field] = int(str(form.get(field) or "").strip())
+        except ValueError:
+            raise BusinessError(f"请选择有效的{label}") from None
+    result = await run_in_threadpool(
+        borrow_service.borrow_book,
+        ids["reader_id"], ids["book_id"], user.user_id, _ip(request),
+    )
+    flash(
+        request,
+        f"已代办借阅：《{result['title']}》，应还日期 {result['due_date']}",
+        "success",
+    )
+    return RedirectResponse("/admin/borrows", status_code=303)
 
 
 @router.get("/readers")

@@ -112,6 +112,19 @@ def borrow_book(reader_id, book_id, operator_id, ip=None):
                     f"尚有未缴罚款 {float(unpaid):.2f} 元，请先到馆缴纳后再借阅"
                 )
 
+        if settings.block_borrow_on_overdue:
+            cur.execute(
+                "SELECT COUNT(*) AS n, MIN(due_date) AS earliest FROM borrow_record "
+                "WHERE reader_id = %s AND active_flag = 1 AND due_date < %s",
+                (reader_id, today),
+            )
+            overdue = cur.fetchone()
+            if overdue["n"]:
+                raise BusinessError(
+                    f"您有 {overdue['n']} 册图书已逾期未还"
+                    f"（最早应还日期 {overdue['earliest']}），请先归还后再借阅"
+                )
+
         due_date = today + timedelta(days=settings.borrow_days)
         cur.execute(
             "INSERT INTO borrow_record "
@@ -565,6 +578,24 @@ def my_fines(reader_id):
     return rows
 
 
+def borrow_form_options():
+    """管理员代办借书表单：可选读者与当前有可借复本的在架图书。"""
+    readers = db.query_all(
+        "SELECT r.reader_id, r.reader_no, u.real_name, r.status, "
+        "       u.status AS user_status, (r.expire_date < CURDATE()) AS expired "
+        "FROM reader r JOIN sys_user u ON u.user_id = r.user_id "
+        "ORDER BY r.reader_no"
+    )
+    books = db.query_all(
+        "SELECT b.book_id, b.title, c.name AS category, "
+        "       b.available_copies, b.total_copies "
+        "FROM book b JOIN category c ON c.category_id = b.category_id "
+        "WHERE b.status = 'ON_SHELF' AND b.available_copies > 0 "
+        "ORDER BY b.title, b.book_id"
+    )
+    return readers, books
+
+
 def all_borrows(keyword=None, status=None, sort=None, dir=None,
                 page=1, page_size=25):
     """管理员用的全量借阅列表。
@@ -576,12 +607,14 @@ def all_borrows(keyword=None, status=None, sort=None, dir=None,
     一旦显式点了某一列，就按该列整体排序（不再把在借记录单独提到最前），
     否则"按读者名排序"看起来会像只排了在借那一部分。
     """
+    from .book_service import _escape_like
+
     where = []
     params = {}
     if keyword:
         where.append("(book_title LIKE %(kw)s OR reader_no LIKE %(kw)s "
                      "OR reader_name LIKE %(kw)s)")
-        params["kw"] = f"%{keyword}%"
+        params["kw"] = f"%{_escape_like(keyword)}%"
     if status == "ACTIVE":
         where.append("active_flag = 1")
     elif status == "OVERDUE":

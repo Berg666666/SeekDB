@@ -1,0 +1,5 @@
+# 封面图片相似检索可选依赖（CLIP 首次使用会下载模型权重）
+# 完整功能安装：pip install -r requirements.txt -r requirements-image.txt
+Pillow>=10.0
+torch>=2.2
+transformers>=4.45,<5

@@ -101,6 +101,8 @@ def main():
         files.append("03_seed.sql")
     # 视图只依赖表结构，不依赖种子数据；--skip-seed 也必须创建
     files.append("05_views.sql")
+    # 图像检索表使用 CREATE TABLE IF NOT EXISTS，非破坏性，默认一并创建
+    files.append("06_image_search.sql")
 
     # 建库/建表/授权使用管理员账号；应用运行账号（最小权限 libapp）由脚本创建
     admin_user = os.getenv("SEEKDB_ADMIN_USER", "root")
@@ -127,7 +129,8 @@ def main():
         print("\n=== 数据统计 ===")
         cur.execute("USE library")
         tables = ["sys_user", "reader", "category", "author", "book", "book_author",
-                  "borrow_record", "fine_record", "book_embedding", "operation_log"]
+                  "borrow_record", "fine_record", "book_embedding", "operation_log",
+                  "book_image_embedding"]
         for t in tables:
             cur.execute(f"SELECT COUNT(*) FROM {t}")
             print(f"  {t:<16}{cur.fetchone()[0]:>6} 行")
@@ -208,7 +211,9 @@ def main():
         cur.execute("SELECT SUM(total_borrow) FROM v_reader_admin")
         print(f"  v_reader_admin 合计 total_borrow {cur.fetchone()[0]} vs 实际 {src}")
 
-        print("\n初始化完成。下一步：python scripts/sync_embeddings.py")
+        print("\n初始化完成。下一步：")
+        print("  1. python scripts/sync_embeddings.py")
+        print("  2. python scripts/sync_image_embeddings.py")
     finally:
         cur.close()
         conn.close()

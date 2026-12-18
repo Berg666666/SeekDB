@@ -35,7 +35,7 @@ def main():
     missing_image = _missing(IMAGE_MODULES)
     if missing_image:
         print("提示：缺少图片检索依赖（" + " ".join(missing_image) + "）。"
-              "文本检索与借阅可正常运行；如需封面图片检索请安装 requirements.txt。")
+              "文本检索与借阅可正常运行；如需封面图片检索请安装 requirements-image.txt。")
     return 0
 
 

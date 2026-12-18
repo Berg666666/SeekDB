@@ -407,8 +407,36 @@ def main():
         reader_detail = c.get(f"/books/{off['book_id']}")
         check("读者直接访问下架书详情返回 404",
               reader_detail.status_code == 404, f"→ {reader_detail.status_code}")
+
+        from app.services import catalog_service
+        off_author = db.query_one(
+            "SELECT a.author_id FROM author a "
+            "JOIN book_author ba ON ba.author_id = a.author_id "
+            "JOIN book b ON b.book_id = ba.book_id "
+            "GROUP BY a.author_id HAVING SUM(CASE WHEN b.status = 'ON_SHELF' "
+            "THEN 1 ELSE 0 END) = 0 LIMIT 1")
+        if off_author:
+            admin_stat = catalog_service.author_profile(
+                off_author["author_id"], include_off_shelf=True)
+            reader_stat = catalog_service.author_profile(
+                off_author["author_id"], include_off_shelf=False)
+            check("读者视角作者统计不含下架书",
+                  admin_stat["title_total"] > 0 and reader_stat["title_total"] == 0
+                  and reader_stat["copy_total"] == 0,
+                  f"admin={admin_stat['title_total']} reader={reader_stat['title_total']}")
+        off_pub = db.query_one(
+            "SELECT publisher FROM book GROUP BY publisher "
+            "HAVING SUM(CASE WHEN status = 'ON_SHELF' THEN 1 ELSE 0 END) = 0 LIMIT 1")
+        if off_pub:
+            r = c.get("/publishers/" + quote(off_pub["publisher"]))
+            check("读者打不开只有下架书的出版社页",
+                  r.status_code == 404, f"→ {r.status_code}")
         c.post("/logout")
         c.post("/login", data={"username": "admin", "password": "admin123"})
+        if off_pub:
+            r = c.get("/publishers/" + quote(off_pub["publisher"]))
+            check("管理员仍可打开出版社页", r.status_code == 200,
+                  f"→ {r.status_code}")
         admin_view = c.get("/publishers/" + quote(off["publisher"])).text
         check("管理员能看到下架书",
               f'href="/books/{off["book_id"]}"' in admin_view)

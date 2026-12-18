@@ -76,7 +76,7 @@ def _check_image_search():
     if missing:
         log.warning(
             "图片检索依赖缺失（%s），文本检索与借阅不受影响；"
-            "上传图片检索会提示安装依赖，请执行 pip install -r requirements.txt",
+            "上传图片检索会提示安装依赖，请执行 pip install -r requirements-image.txt",
             "、".join(missing),
         )
         return
@@ -120,7 +120,8 @@ async def lifespan(app: FastAPI):
 app = FastAPI(
     title=settings.app_name,
     version=settings.app_version,
-    docs_url="/api/docs",
+    docs_url="/api/docs" if settings.api_docs_enabled else None,
+    openapi_url="/openapi.json" if settings.api_docs_enabled else None,
     redoc_url=None,
     lifespan=lifespan,
 )

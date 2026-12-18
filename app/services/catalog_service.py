@@ -276,12 +276,18 @@ def list_categories_with_usage():
 # ---------------------------------------------------------------------------
 # 作者作品库
 # ---------------------------------------------------------------------------
-def author_profile(author_id):
-    """作者详情：档案 + 作品统计。"""
+def author_profile(author_id, include_off_shelf=True):
+    """作者详情：档案 + 作品统计。
+
+    include_off_shelf=False 时（普通读者视角）所有统计只计在架图书，
+    避免下架图书通过品种/馆藏等汇总数字泄露。
+    """
+    book_cond = "" if include_off_shelf else " AND b.status = 'ON_SHELF'"
+    category_cond = "" if include_off_shelf else " AND b2.status = 'ON_SHELF'"
     row = db.query_one(
-        """
+        f"""
         SELECT a.author_id, a.name, a.country, a.bio,
-               COUNT(ba.book_id)                                   AS title_total,
+               COUNT(b.book_id)                                    AS title_total,
                COALESCE(SUM(CASE WHEN b.status = 'ON_SHELF'
                                  THEN 1 ELSE 0 END), 0)            AS title_on_shelf,
                COALESCE(SUM(b.total_copies), 0)                    AS copy_total,
@@ -291,10 +297,10 @@ def author_profile(author_id):
                (SELECT GROUP_CONCAT(DISTINCT c2.name ORDER BY c2.name SEPARATOR '、')
                   FROM book_author x2 JOIN book b2 ON b2.book_id = x2.book_id
                   JOIN category c2 ON c2.category_id = b2.category_id
-                 WHERE x2.author_id = a.author_id)                 AS categories
+                 WHERE x2.author_id = a.author_id{category_cond}) AS categories
         FROM author a
         LEFT JOIN book_author ba ON ba.author_id = a.author_id
-        LEFT JOIN book b ON b.book_id = ba.book_id
+        LEFT JOIN book b ON b.book_id = ba.book_id{book_cond}
         WHERE a.author_id = %s
         GROUP BY a.author_id, a.name, a.country, a.bio
         """,
@@ -340,7 +346,9 @@ def author_works(author_id, include_off_shelf=True):
 #   因此这里按「统计视图 + 聚合查询」的方式提供出版社维度，
 #   口径与作者页一致：统计全部图书，展示时标注上架状态。
 
-_PUBLISHER_BASE = """
+def _publisher_base(include_off_shelf=True):
+    category_cond = "" if include_off_shelf else " AND b2.status = 'ON_SHELF'"
+    return f"""
     SELECT b.publisher AS publisher,
            COUNT(*)                                        AS title_total,
            SUM(CASE WHEN b.status = 'ON_SHELF' THEN 1 ELSE 0 END) AS title_on_shelf,
@@ -351,17 +359,19 @@ _PUBLISHER_BASE = """
            MAX(b.publish_year)                             AS last_year,
            (SELECT GROUP_CONCAT(DISTINCT c2.name ORDER BY c2.name SEPARATOR '、')
               FROM book b2 JOIN category c2 ON c2.category_id = b2.category_id
-             WHERE b2.publisher = b.publisher)             AS categories
+             WHERE b2.publisher = b.publisher{category_cond}) AS categories
     FROM book b
 """
 
 
 def list_publishers(keyword=None, category_id=None, sort=None, dir=None,
-                    only_on_shelf=False, page=1, page_size=20):
+                    only_on_shelf=False, page=1, page_size=20,
+                    include_off_shelf=True):
     """出版社信息库：按出版社聚合品种、册数、类别覆盖与出版年跨度。
 
     `only_on_shelf` 用来只看「还有在架图书」的出版社，
     否则读者点进去可能看到空列表。
+    `include_off_shelf=False`（读者视角）时汇总口径只统计在架图书。
 
     分页放在聚合之后：`page_window` 拿到的必须是「出版社家数」，
     不能是 book 表行数，否则页码会多出一大截空白页。
@@ -370,6 +380,8 @@ def list_publishers(keyword=None, category_id=None, sort=None, dir=None,
     from .book_service import _escape_like
 
     where, params = [], {}
+    if not include_off_shelf:
+        where.append("b.status = 'ON_SHELF'")
     if keyword:
         where.append("b.publisher LIKE %(kw)s")
         params["kw"] = f"%{_escape_like(keyword)}%"
@@ -396,7 +408,8 @@ def list_publishers(keyword=None, category_id=None, sort=None, dir=None,
 
     key, dirn, order = PUBLISHER_SORTER.resolve(sort, dir)
     rows = db.query_all(
-        _PUBLISHER_BASE + where_sql + " GROUP BY b.publisher" + having +
+        _publisher_base(include_off_shelf) + where_sql
+        + " GROUP BY b.publisher" + having +
         " ORDER BY " + order +
         " LIMIT %(limit)s OFFSET %(offset)s",
         dict(params, limit=win["page_size"], offset=win["offset"]),
@@ -404,10 +417,12 @@ def list_publishers(keyword=None, category_id=None, sort=None, dir=None,
     return {"rows": rows, "sort": key, "dir": dirn, **win}
 
 
-def publisher_profile(publisher):
-    """单个出版社的汇总。"""
+def publisher_profile(publisher, include_off_shelf=True):
+    """单个出版社的汇总；读者视角只统计在架图书。"""
+    cond = "" if include_off_shelf else " AND b.status = 'ON_SHELF'"
     return db.query_one(
-        _PUBLISHER_BASE + " WHERE b.publisher = %s GROUP BY b.publisher",
+        _publisher_base(include_off_shelf)
+        + " WHERE b.publisher = %s" + cond + " GROUP BY b.publisher",
         (publisher,),
     )
 

@@ -119,14 +119,30 @@ def run():
         print(f"{query[:15]:<32}{stats['关键词'][i][1]:>8.2f}{stats['语义'][i][1]:>8.2f}{stats['混合'][i][1]:>8.2f}")
 
     section("4. 结论（依据上表实测值）")
-    print("""
-  1. 关键词基线并不弱：加 ngram 解析器后 Recall@5 = 0.800、MRR@5 = 1.000，
-     命中时几乎总排第一；但它漏掉部分相关文档，且对"零字面重合"的查询直接 0 命中。
-  2. 语义检索 Recall@5 = 0.917 更高，能召回同义表述与跨类别同主题内容；
-     但 MRR@5 = 0.950 略低，说明它偶尔把正确答案挤到第 2、3 位。
-     第 10 条查询里《人类简史》被漏掉，是语料简介偏重"虚构故事"表述导致的。
-  3. 混合检索 RRF 融合后 Recall@5 = MRR@5 = 1.000，同时拿到最高召回与最好排序，
-     因为两路的错误并不重合：关键词擅长专有名词与书名，语义擅长意图理解。
+    metric = {}
+    for name in ("关键词", "语义", "混合"):
+        rows = stats[name]
+        metric[name] = (
+            sum(r[1] for r in rows) / n,
+            sum(r[0] for r in rows) / n,
+            sum(r[2] for r in rows) / n,
+        )
+    kw_r, _, kw_m = metric["关键词"]
+    sem_r, _, sem_m = metric["语义"]
+    hyb_r, _, hyb_m = metric["混合"]
+    missed = [
+        f"第 {i} 条「{query[:18]}」"
+        for i, ((query, truth), row) in enumerate(
+            zip(lab3_corpus.QRELS, stats["语义"]), start=1)
+        if row[1] < 1.0
+    ]
+    print(f"""
+  1. 关键词基线（ngram 全文）Recall@5 = {kw_r:.3f}、MRR@5 = {kw_m:.3f}，
+     对含专有名词/书名的查询有效，但对"零字面重合"的查询会直接 0 命中。
+  2. 语义检索 Recall@5 = {sem_r:.3f}、MRR@5 = {sem_m:.3f}，能召回同义表述与跨类别同主题内容；
+     {('未完全召回标注答案的查询：' + '、'.join(missed)) if missed else '本轮全部查询都覆盖了标注答案'}。
+  3. 混合检索 RRF 融合后 Recall@5 = {hyb_r:.3f}、MRR@5 = {hyb_m:.3f}；
+     两路结果互补时混合通常能同时提升召回与排序。
   4. 语义检索必须叠加结构化过滤（可借、类别、年代），否则会召回"很相关但借不到"的书。
 """)
 

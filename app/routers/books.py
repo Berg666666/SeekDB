@@ -106,11 +106,11 @@ def author_list(
 
 @router.get("/authors/{author_id}")
 def author_detail(request: Request, author_id: int):
-    author = catalog_service.author_profile(author_id)
-    if not author:
-        raise BusinessError("作者不存在", status=404)
     user = get_current_user(request)
     include_off = bool(user and user.is_admin)
+    author = catalog_service.author_profile(author_id, include_off_shelf=include_off)
+    if not author:
+        raise BusinessError("作者不存在", status=404)
     return render(
         request,
         "books/author_detail.html",
@@ -133,6 +133,8 @@ def publisher_list(
     dir: str = "",
     page: int = 1,
 ):
+    user = get_current_user(request)
+    include_off = bool(user and user.is_admin)
     result = catalog_service.list_publishers(
         keyword=kw or None,
         category_id=cat or None,
@@ -140,6 +142,7 @@ def publisher_list(
         dir=dir or None,
         only_on_shelf=bool(on_shelf),
         page=page,
+        include_off_shelf=include_off,
     )
     return render(
         request,
@@ -160,11 +163,13 @@ def publisher_list(
 @router.get("/publishers/{publisher:path}")
 def publisher_detail(request: Request, publisher: str):
     publisher = (publisher or "").strip()
-    profile = catalog_service.publisher_profile(publisher)
-    if not profile:
-        raise BusinessError("出版社不存在或已无馆藏图书", status=404)
     user = get_current_user(request)
     include_off = bool(user and user.is_admin)
+    profile = catalog_service.publisher_profile(
+        publisher, include_off_shelf=include_off
+    )
+    if not profile:
+        raise BusinessError("出版社不存在或已无馆藏图书", status=404)
     books = catalog_service.publisher_books(publisher)
     if not include_off:
         books = [b for b in books if b["status"] == "ON_SHELF"]

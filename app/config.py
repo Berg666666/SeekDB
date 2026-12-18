@@ -69,6 +69,8 @@ class Settings:
     session_https_only = os.getenv("SESSION_HTTPS_ONLY", "0") == "1"
     # 是否把异常原文显示在页面上。默认关闭，细节只进服务端日志。
     debug_errors = os.getenv("DEBUG_ERRORS", "0") == "1"
+    # OpenAPI 文档默认关闭，避免未登录访客探测全部路由结构
+    api_docs_enabled = os.getenv("API_DOCS_ENABLED", "0") == "1"
 
     # --- 借阅规则（与 sql/01_schema.sql、docs/阶段三-数据库实现.md 一致） ----
     borrow_days = _env_int("BORROW_DAYS", 30)
@@ -78,6 +80,7 @@ class Settings:
     damaged_ratio = _env_float("DAMAGED_RATIO", 0.5)
     fallback_price = _env_float("FALLBACK_PRICE", 45.0)
     block_borrow_on_unpaid = os.getenv("BLOCK_BORROW_ON_UNPAID", "1") == "1"
+    block_borrow_on_overdue = os.getenv("BLOCK_BORROW_ON_OVERDUE", "1") == "1"
 
     # --- 语义检索 -----------------------------------------------------------
     semantic_threshold = _env_float("SEMANTIC_THRESHOLD", 0.55)

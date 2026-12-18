@@ -35,6 +35,44 @@
   </div>
 </form>
 
+<form class="card shadow-sm mb-3" method="post" action="/admin/borrows/borrow">
+  {{ csrf_field(request) }}
+  <div class="card-header bg-white fw-semibold">为读者代办借书</div>
+  <div class="card-body">
+    <div class="row g-2 align-items-end">
+      <div class="col-12 col-lg-5">
+        <label class="form-label small mb-1" for="borrow-reader">读者</label>
+        <select class="form-select" id="borrow-reader" name="reader_id" required>
+          <option value="">请选择读者</option>
+          {% for r in reader_options %}
+          <option value="{{ r.reader_id }}">
+            {{ r.reader_no }} · {{ r.real_name }}{% if r.status != 'NORMAL' %}（读者证冻结）{% elif r.user_status != 'ACTIVE' %}（账号禁用）{% elif r.expired %}（证件过期）{% endif %}
+          </option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-12 col-lg-5">
+        <label class="form-label small mb-1" for="borrow-book">图书（当前有可借复本）</label>
+        <select class="form-select" id="borrow-book" name="book_id" required>
+          <option value="">请选择图书</option>
+          {% for b in book_options %}
+          <option value="{{ b.book_id }}">
+            {{ b.title }} · {{ b.category }}（可借 {{ b.available_copies }}/{{ b.total_copies }}）
+          </option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-12 col-lg-2 d-grid">
+        <button class="btn btn-primary">确认借出</button>
+      </div>
+    </div>
+    <div class="form-text mt-2">
+      代办借阅与读者自助借书使用同一套服务端校验：图书在架且有复本、读者证正常且未过期、
+      未超借阅上限、无重复在借、无未缴罚款且无逾期未还图书。
+    </div>
+  </div>
+</form>
+
 <div class="card shadow-sm">
   <div class="card-header bg-white d-flex flex-wrap justify-content-between gap-2">
     <span class="fw-semibold">借阅记录</span>

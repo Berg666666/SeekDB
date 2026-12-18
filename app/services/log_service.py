@@ -245,11 +245,13 @@ def _filter_clause(keyword, group, target_type, date_from, date_to):
             hint=f"{date_from} → {date_to}",
         )
     if keyword:
+        from .book_service import _escape_like
+
         where.append(
             "(l.detail LIKE %(kw)s OR l.target_id LIKE %(kw)s"
             " OR u.username LIKE %(kw)s OR u.real_name LIKE %(kw)s)"
         )
-        params["kw"] = f"%{keyword}%"
+        params["kw"] = f"%{_escape_like(keyword)}%"
     if group and group in ACTION_GROUP:
         actions = ACTION_GROUP[group]
         marks = ",".join([f"%(a{i})s" for i in range(len(actions))])

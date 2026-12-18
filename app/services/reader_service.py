@@ -16,6 +16,8 @@
 
 from datetime import datetime, timedelta
 
+import pymysql
+
 from .. import db
 from ..errors import BusinessError
 from ..security import hash_password
@@ -257,6 +259,7 @@ def create_reader(form, operator_id, ip=None):
     _check_dates(register_date, expire_date, today)
 
     reader_no = _text(form.get("reader_no"), "读者证号", 20, required=False)
+    auto_reader_no = not reader_no
     reader_status = (form.get("status") or "NORMAL").strip()
     user_status = (form.get("user_status") or "ACTIVE").strip()
     if reader_status not in READER_STATUS_LABEL:
@@ -264,37 +267,52 @@ def create_reader(form, operator_id, ip=None):
     if user_status not in USER_STATUS_LABEL:
         raise BusinessError("账号状态参数无效")
 
-    with db.transaction() as cur:
-        if not reader_no:
-            reader_no = _generate_reader_no(cur, today)
-        cur.execute("SELECT reader_id FROM reader WHERE reader_no = %s", (reader_no,))
-        if cur.fetchone():
-            raise BusinessError(f"读者证号「{reader_no}」已存在")
+    hashed_password = hash_password(password)
+    last_error = None
+    for attempt in range(3):
+        try:
+            with db.transaction() as cur:
+                _check_username(username, cur=cur)
+                candidate = (
+                    _generate_reader_no(cur, today) if auto_reader_no else reader_no
+                )
+                cur.execute(
+                    "SELECT reader_id FROM reader WHERE reader_no = %s", (candidate,)
+                )
+                if cur.fetchone():
+                    raise BusinessError(f"读者证号「{candidate}」已存在")
 
-        cur.execute(
-            "INSERT INTO sys_user (username, password_hash, role, real_name, phone, status) "
-            "VALUES (%s, %s, 'READER', %s, %s, %s)",
-            (username, hash_password(password), real_name, phone, user_status),
-        )
-        user_id = cur.lastrowid
-        cur.execute(
-            "INSERT INTO reader (user_id, reader_no, max_borrow, status, "
-            "                    register_date, expire_date) "
-            "VALUES (%s, %s, %s, %s, %s, %s)",
-            (user_id, reader_no, max_borrow, reader_status, register_date, expire_date),
-        )
-        reader_id = cur.lastrowid
-        log_service.write(
-            cur, operator_id, "READER_CREATE", "reader", reader_id,
-            f"reader_no={reader_no} username={username} max_borrow={max_borrow}", ip,
-        )
-
-    return {
-        "reader_id": reader_id,
-        "reader_no": reader_no,
-        "username": username,
-        "real_name": real_name,
-    }
+                cur.execute(
+                    "INSERT INTO sys_user (username, password_hash, role, real_name, phone, status) "
+                    "VALUES (%s, %s, 'READER', %s, %s, %s)",
+                    (username, hashed_password, real_name, phone, user_status),
+                )
+                user_id = cur.lastrowid
+                cur.execute(
+                    "INSERT INTO reader (user_id, reader_no, max_borrow, status, "
+                    "                    register_date, expire_date) "
+                    "VALUES (%s, %s, %s, %s, %s, %s)",
+                    (user_id, candidate, max_borrow, reader_status,
+                     register_date, expire_date),
+                )
+                reader_id = cur.lastrowid
+                log_service.write(
+                    cur, operator_id, "READER_CREATE", "reader", reader_id,
+                    f"reader_no={candidate} username={username} max_borrow={max_borrow}", ip,
+                )
+            return {
+                "reader_id": reader_id,
+                "reader_no": candidate,
+                "username": username,
+                "real_name": real_name,
+            }
+        except pymysql.err.IntegrityError as exc:
+            if not (exc.args and exc.args[0] == 1062):
+                raise
+            last_error = exc
+            if not auto_reader_no and attempt >= 1:
+                break
+    raise BusinessError("用户名或读者证号已被占用，请刷新页面后重试") from last_error
 
 
 # ---------------------------------------------------------------------------
@@ -320,36 +338,45 @@ def register_reader(form, ip=None):
 
     today = db_today()
     expire_date = today + timedelta(days=365 * SELF_REGISTER_YEARS)
+    hashed_password = hash_password(password)
+    last_error = None
 
-    with db.transaction() as cur:
-        _check_username(username, cur=cur)
-        reader_no = _generate_reader_no(cur, today)
-        cur.execute(
-            "INSERT INTO sys_user (username, password_hash, role, real_name, phone, status) "
-            "VALUES (%s, %s, 'READER', %s, %s, 'ACTIVE')",
-            (username, hash_password(password), real_name, phone),
-        )
-        user_id = cur.lastrowid
-        cur.execute(
-            "INSERT INTO reader (user_id, reader_no, max_borrow, status, "
-            "                    register_date, expire_date) "
-            "VALUES (%s, %s, %s, 'NORMAL', %s, %s)",
-            (user_id, reader_no, SELF_REGISTER_MAX_BORROW, today, expire_date),
-        )
-        reader_id = cur.lastrowid
-        log_service.write(
-            cur, user_id, "READER_REGISTER", "reader", reader_id,
-            f"reader_no={reader_no} username={username}", ip,
-        )
-
-    return {
-        "user_id": user_id,
-        "reader_id": reader_id,
-        "reader_no": reader_no,
-        "username": username,
-        "real_name": real_name,
-        "expire_date": expire_date,
-    }
+    for attempt in range(3):
+        try:
+            with db.transaction() as cur:
+                _check_username(username, cur=cur)
+                reader_no = _generate_reader_no(cur, today)
+                cur.execute(
+                    "INSERT INTO sys_user (username, password_hash, role, real_name, phone, status) "
+                    "VALUES (%s, %s, 'READER', %s, %s, 'ACTIVE')",
+                    (username, hashed_password, real_name, phone),
+                )
+                user_id = cur.lastrowid
+                cur.execute(
+                    "INSERT INTO reader (user_id, reader_no, max_borrow, status, "
+                    "                    register_date, expire_date) "
+                    "VALUES (%s, %s, %s, 'NORMAL', %s, %s)",
+                    (user_id, reader_no, SELF_REGISTER_MAX_BORROW, today, expire_date),
+                )
+                reader_id = cur.lastrowid
+                log_service.write(
+                    cur, user_id, "READER_REGISTER", "reader", reader_id,
+                    f"reader_no={reader_no} username={username}", ip,
+                )
+            return {
+                "user_id": user_id,
+                "reader_id": reader_id,
+                "reader_no": reader_no,
+                "username": username,
+                "real_name": real_name,
+                "expire_date": expire_date,
+                "password_hash": hashed_password,
+            }
+        except pymysql.err.IntegrityError as exc:
+            if not (exc.args and exc.args[0] == 1062):
+                raise
+            last_error = exc
+    raise BusinessError("用户名或读者证号生成冲突，请稍后重试") from last_error
 
 
 # ---------------------------------------------------------------------------

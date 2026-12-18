@@ -13,7 +13,7 @@ Set-Location (Join-Path $PSScriptRoot "..")
 $python = ".\.venv\Scripts\python.exe"
 if (-not (Test-Path $python)) {
     Write-Host "未找到虚拟环境 $python" -ForegroundColor Red
-    Write-Host "请先执行：python -m venv .venv; .\.venv\Scripts\pip install -r requirements.txt"
+    Write-Host "请先执行：python -m venv .venv; .\.venv\Scripts\pip install -r requirements.txt -r requirements-image.txt"
     exit 1
 }
 

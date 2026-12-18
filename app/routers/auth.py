@@ -32,7 +32,7 @@ def login_submit(
     next: str = Form("/"),
 ):
     user = auth_service.authenticate(username, password, _ip(request))
-    login_session(request, user["user_id"])
+    login_session(request, user["user_id"], user["password_hash"])
     flash(request, f"欢迎回来，{user['real_name'] or user['username']}", "success")
     return RedirectResponse(safe_next(next, "/"), status_code=303)
 
@@ -55,6 +55,7 @@ async def register_submit(
 ):
     if get_current_user(request):
         return RedirectResponse("/", status_code=303)
+    auth_service.register_rate_limit(_ip(request))
     form = {
         "username": username,
         "real_name": real_name,
@@ -65,7 +66,7 @@ async def register_submit(
     created = await run_in_threadpool(
         reader_service.register_reader, form, _ip(request)
     )
-    login_session(request, created["user_id"])
+    login_session(request, created["user_id"], created["password_hash"])
     flash(
         request,
         f"注册成功，欢迎你，{created['real_name']}（读者证号 {created['reader_no']}）",

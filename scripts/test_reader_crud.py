@@ -417,9 +417,20 @@ def main():
         c.post("/login", data={"username": "admin", "password": "admin123"},
                follow_redirects=False)
         old_hash = reader_row(PREFIX + "01")["password_hash"]
-        c.get(f"/admin/readers/{row['reader_id']}/edit")
-        c.post(f"/admin/readers/{row['reader_id']}/reset-password",
-               data={"new_password": "newpass99"}, follow_redirects=False)
+        with CSRFClient(app, raise_server_exceptions=False) as old_sess:
+            old_sess.post("/login",
+                          data={"username": PREFIX + "01", "password": "test1234"},
+                          follow_redirects=False)
+            check("重置前旧密码会话可访问受保护页",
+                  old_sess.get("/books").status_code == 200)
+            c.get(f"/admin/readers/{row['reader_id']}/edit")
+            c.post(f"/admin/readers/{row['reader_id']}/reset-password",
+                   data={"new_password": "newpass99"}, follow_redirects=False)
+            stale = old_sess.get("/books", follow_redirects=False)
+            check("重置密码后旧会话立即失效",
+                  stale.status_code == 303
+                  and stale.headers.get("location", "").startswith("/login"),
+                  f"→ {stale.status_code} {stale.headers.get('location')}")
         new_hash = reader_row(PREFIX + "01")["password_hash"]
         check("哈希已变化", old_hash != new_hash)
         check("旧密码失效", not can_login(c, PREFIX + "01", "test1234"))
@@ -570,6 +581,22 @@ def main():
                      follow_redirects=False)
             msg = " ".join(flashes(reg.get("/").text))
             check("重复注册同名账号被拒", "已被占用" in msg, f"→ {msg[:56]}")
+
+        check.section("注册限流")
+        from app.services import auth_service as auth_mod
+        fake_ip = "10.99.99.99"
+        auth_mod._register_hits.clear()
+        try:
+            for _ in range(auth_mod.REGISTER_LIMIT):
+                auth_mod.register_rate_limit(fake_ip)
+            blocked = False
+            try:
+                auth_mod.register_rate_limit(fake_ip)
+            except BusinessError as exc:
+                blocked = exc.status == 429 and "频繁" in exc.message
+            check("同一 IP 注册提交超过阈值被限流", blocked)
+        finally:
+            auth_mod._register_hits.clear()
 
         check.section("数据一致性")
         check("无孤儿账号（有账号必有档案）",

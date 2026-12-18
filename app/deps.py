@@ -11,10 +11,11 @@ from fastapi import Request
 
 from . import db, security
 from .errors import AuthRequired, BusinessError
-from .security import SESSION_BOOT_KEY, SESSION_USER_KEY
+from .security import SESSION_BOOT_KEY, SESSION_PW_KEY, SESSION_USER_KEY
 
 _USER_SQL = """
     SELECT u.user_id, u.username, u.role, u.real_name, u.status,
+           u.password_hash,
            r.reader_id, r.reader_no,
            r.status      AS reader_status,
            r.expire_date AS reader_expire_date
@@ -65,7 +66,12 @@ def get_current_user(request: Request):
     if uid:
         row = db.query_one(_USER_SQL, (uid,))
         if row and row["status"] == "ACTIVE":
-            user = CurrentUser(**row)
+            stored_hash = row.pop("password_hash")
+            if request.session.get(SESSION_PW_KEY) != security.password_fingerprint(stored_hash):
+                # 密码已修改：旧会话里的指纹对不上，立即作废
+                request.session.clear()
+            else:
+                user = CurrentUser(**row)
         else:
             # 账号被禁用或删除：立即清空会话，下次请求即视为未登录
             request.session.clear()

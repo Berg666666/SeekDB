@@ -25,7 +25,7 @@ def _pil():
         from PIL import Image, ImageOps, UnidentifiedImageError
     except ImportError as exc:
         raise BusinessError(
-            "图片检索依赖 Pillow 未安装，请执行 pip install -r requirements.txt",
+            "图片检索依赖 Pillow 未安装，请执行 pip install -r requirements-image.txt",
             status=503,
         ) from exc
     return Image, ImageOps, UnidentifiedImageError
@@ -84,7 +84,7 @@ def _get_model():
                     from transformers import CLIPModel, CLIPProcessor
                 except ImportError as exc:
                     raise BusinessError(
-                        "图片搜索依赖未安装，请按 requirements.txt 安装 torch、"
+                        "图片搜索依赖未安装，请按 requirements-image.txt 安装 torch、"
                         "transformers 和 Pillow",
                         status=503,
                     ) from exc

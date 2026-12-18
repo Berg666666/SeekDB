@@ -1,5 +1,6 @@
 """口令哈希、会话读写、一次性提示（flash）与来源页解析。"""
 
+import hashlib
 import secrets
 from urllib.parse import unquote, urlparse, urlsplit
 
@@ -9,6 +10,7 @@ from .errors import BusinessError
 
 SESSION_USER_KEY = "uid"
 SESSION_BOOT_KEY = "_boot"
+SESSION_PW_KEY = "_pwv"
 FLASH_KEY = "_flash"
 
 # 进程启动标识：会话绑定到「本次运行」，应用一重启旧 Cookie 全部作废。
@@ -39,12 +41,18 @@ def verify_password(raw, hashed):
         return False
 
 
-def login_session(request, user_id):
+def password_fingerprint(hashed):
+    """口令哈希的短指纹：写入会话，改密后旧会话立即失效。"""
+    return hashlib.sha256((hashed or "").encode("utf-8")).hexdigest()[:16]
+
+
+def login_session(request, user_id, password_hash):
     # 先清空：防止会话固定攻击（攻击者预置的 session 不应延续到登录后）
     request.session.clear()
     request.session[SESSION_USER_KEY] = user_id
     # 绑定本次进程：应用重启后旧的签名 Cookie 依然能验签，但没有这个标识就作废
     request.session[SESSION_BOOT_KEY] = SESSION_EPOCH
+    request.session[SESSION_PW_KEY] = password_fingerprint(password_hash)
     # 会话内容变了，CSRF 令牌一并轮换（旧令牌随旧会话作废）
     from .csrf import rotate_token
 

@@ -4,11 +4,13 @@
   图书/作者/类别   assets/book_library/books.json（100 本，9 类，112 位作者）
   读者/借阅/罚款   本脚本按固定随机种子生成，保证可重复
   库存一致性        available_copies = total_copies - 在借记录数（含下架书的存量外借）
-  基准日期          2026-11-26（固定，不用 CURDATE()，否则每次重跑逾期天数都变）
+  基准日期          默认取运行当天，避免固定日期导致种子数据随时间推移大面积逾期；
+                    需要复现历史数据时可用 --anchor YYYY-MM-DD 指定
 
 生成后自校验：读者借阅上限、每书在借不超总册、同书同读者不重复在借、罚款金额规则。
 """
 
+import argparse
 import json
 import os
 import random
@@ -21,7 +23,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BOOKS_JSON = os.path.join(ROOT, "assets", "book_library", "books.json")
 OUT_SQL = os.path.join(ROOT, "sql", "03_seed.sql")
 
-ANCHOR = date(2026, 11, 26)
+ANCHOR = date.today()
 RNG = random.Random(20261126)
 
 # 罚款规则
@@ -71,7 +73,27 @@ class Reader:
         self.history = []         # rows
 
 
+def _parse_args():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--anchor",
+        default=os.getenv("SEED_ANCHOR"),
+        help="种子数据基准日期 YYYY-MM-DD（默认取当天，也可用环境变量 SEED_ANCHOR）",
+    )
+    return parser.parse_args()
+
+
 def main():
+    global ANCHOR
+    args = _parse_args()
+    if args.anchor:
+        try:
+            ANCHOR = date.fromisoformat(args.anchor)
+        except ValueError:
+            raise SystemExit(f"--anchor 格式应为 YYYY-MM-DD，当前值：{args.anchor}")
+    else:
+        ANCHOR = date.today()
+
     data = json.load(open(BOOKS_JSON, encoding="utf-8"))
     books = data["books"]
     categories = data["categories"]
@@ -287,7 +309,8 @@ def main():
     w("-- ============================================================================")
     w("-- 智能图书馆管理系统 · 初始化测试数据")
     w("-- 由 scripts/gen_seed.py 生成，请勿手工修改（改生成器后重新生成）")
-    w(f"-- 基准日期：{ANCHOR.isoformat()}   固定随机种子：20261126")
+    w(f"-- 基准日期：{ANCHOR.isoformat()}（默认取生成当天，可用 --anchor 指定）")
+    w("-- 固定随机种子：20261126")
     w("-- 图书元数据来自 assets/book_library/books.json；读者、借阅、罚款为实验构造数据")
     w("-- ============================================================================")
     w("")
@@ -423,8 +446,10 @@ def main():
         amount = round(days * FINE_PER_DAY, 2)
         paid = RNG.random() < 0.7
         created = f"{ret.isoformat()} 10:00:00"
-        paid_at = (f"{(ret + timedelta(days=RNG.randint(1, 20))).isoformat()} 15:30:00"
-                   if paid else None)
+        paid_at = None
+        if paid:
+            paid_day = min(ANCHOR, ret + timedelta(days=RNG.randint(1, 20)))
+            paid_at = f"{paid_day.isoformat()} 15:30:00"
         fine_rows.append(
             f"({fid}, {{BID_OVERDUE_{ridx}_{bpk}_{ret}}}, {amount:.2f}, 'OVERDUE', "
             f"{sql_str('PAID' if paid else 'UNPAID')}, {sql_str(created)}, "
@@ -437,11 +462,13 @@ def main():
         fid += 1
         amount = round(price * LOST_MULTIPLIER, 2)
         paid = i == 0
+        lost_created = (ANCHOR - timedelta(days=6)).isoformat() + " 09:00:00"
+        lost_paid_at = (ANCHOR - timedelta(days=4)).isoformat() + " 14:00:00"
         fine_rows.append(
             f"({fid}, {bid_lost}, {amount:.2f}, 'LOST', "
             f"{sql_str('PAID' if paid else 'UNPAID')}, "
-            f"'2026-11-20 09:00:00', "
-            f"{sql_str('2026-11-22 14:00:00') if paid else 'NULL'}, "
+            f"{sql_str(lost_created)}, "
+            f"{sql_str(lost_paid_at) if paid else 'NULL'}, "
             f"{sql_str('COUNTER') if paid else 'NULL'}, {1 if paid else 'NULL'})")
     w(f"--    共 {len(fine_rows)} 条")
     w("--    PAID 记录一律 pay_channel='COUNTER'：都是历史柜台代缴，没有自助缴费记录")

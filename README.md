@@ -15,6 +15,8 @@ Web 应用：`http://127.0.0.1:8000`，管理员 `admin/admin123`，读者 `read
 - **改图书简介 → 向量自动重建 → 智能找书结果随之变化**；
 - **上传封面图片 → CLIP 图像向量检索 → 返回视觉相似的在架图书**；
 - **读者欠费 → 无法借书 → 自助缴纳逾期罚款 → 恢复借阅**；
+- **读者有逾期未还图书 → 无法继续借书**（`BLOCK_BORROW_ON_OVERDUE=1`，可配置关闭）；
+- **管理员在借阅管理页为读者代办借书**（与读者自助借书共用同一事务服务与校验）；
 - **他人改简介 vs 管理员只改库存 → 两条路径互不覆盖**（乐观锁 + 增量语义）。
 
 并发安全：`SELECT ... FOR UPDATE` + 短事务 + 唯一索引 + CHECK 约束四层防护，
@@ -37,6 +39,8 @@ Web 应用：`http://127.0.0.1:8000`，管理员 `admin/admin123`，读者 `read
 # 1. 安装 Windows 侧依赖（一次即可）
 python -m venv .venv
 .venv\Scripts\python.exe -m pip install -r requirements.txt
+# 如需封面图片相似检索，再安装可选依赖（torch/transformers 体积较大）
+.venv\Scripts\python.exe -m pip install -r requirements-image.txt
 
 # 2. 启动数据库（每次开机后执行）
 powershell -ExecutionPolicy Bypass -File scripts\start_db.ps1
@@ -51,16 +55,16 @@ powershell -ExecutionPolicy Bypass -File scripts\start_db.ps1
 .venv\Scripts\python.exe labs\lab3_02_search.py
 .venv\Scripts\python.exe labs\lab3_03_compare.py
 
-# 5. 建库：建表 + 索引 + 测试数据 + 视图（同时创建最小权限应用账号 libapp）
+# 5. 建库：建表 + 索引 + 测试数据 + 视图 + 图像向量表（同时创建最小权限账号 libapp）
 .venv\Scripts\python.exe scripts\init_db.py
 
-# 6. 单独创建图片检索表（非破坏性，不要用重跑 init_db 替代）
+# 6. 仅当已有数据库需要补建图像向量表时执行（非破坏性；init_db 已包含该表）
 .venv\Scripts\python.exe scripts\init_image_search.py
 
 # 7. 生成 100 本图书的文本语义向量（首次约 20 秒，之后只增量更新）
 .venv\Scripts\python.exe scripts\sync_embeddings.py
 
-# 8. 生成封面图像向量（首次下载 CLIP 模型权重，之后只增量更新）
+# 8. 生成封面图像向量（需已安装 requirements-image.txt；首次下载 CLIP 权重）
 .venv\Scripts\python.exe scripts\sync_image_embeddings.py
 
 # 9. 跑演示查询（多表 JOIN / 聚合统计 / 索引验证 / 语义检索）
@@ -150,8 +154,8 @@ SeekDB/
 ├─ scripts/
 │  ├─ start_db.ps1 / stop_db.ps1 / status_db.ps1   seekdb 启停与保活
 │  ├─ run_app.ps1                      启动 Web 应用（uvicorn）
-│  ├─ gen_seed.py                      从素材库生成 03_seed.sql（含自校验）
-│  ├─ init_db.py                       依次执行 SQL 并做一致性检查
+│  ├─ gen_seed.py                      从素材库生成 03_seed.sql（--anchor 指定基准日，含自校验）
+│  ├─ init_db.py                       依次执行 SQL（含图像向量表）并做一致性检查
 │  ├─ sync_embeddings.py               增量同步语义向量
 │  ├─ init_image_search.py              非破坏性创建封面图像向量表
 │  ├─ init_app_user.py                  创建最小权限应用账号 libapp
@@ -167,7 +171,8 @@ SeekDB/
 │  ├─ regress_common.py                回归脚本共用：自动携带 CSRF 令牌的 TestClient
 │  ├─ validate_book_library.py         素材库自检 + 重新打包 book_library.zip
 │  └─ run_queries.py                   执行演示查询并格式化输出
-├─ requirements.txt
+├─ requirements.txt                     核心依赖
+├─ requirements-image.txt               可选：封面图片检索（Pillow / torch / transformers）
 └─ .env.example
 ```
 
@@ -202,20 +207,26 @@ SEEKDB_PASSWORD=libapp_dev_password
 不是 OCR 书名识别，也不是用图片语义替代文字语义搜索。新增或替换封面后运行
 `scripts\sync_image_embeddings.py` 更新对应向量。
 
-安全相关的三项（同样在 `.env.example` 里）：
+安全相关的配置（同样在 `.env.example` 里）：
 
 | 变量                   | 默认                          | 说明                                                  |
 | ---------------------- | ----------------------------- | ----------------------------------------------------- |
 | `SESSION_SECRET`     | `dev-only-please-change-me` | 保持默认值时启动日志会告警：拿到源码即可伪造会话      |
 | `SESSION_HTTPS_ONLY` | `0`                         | 走 HTTPS 时置 `1`，会话 Cookie 带 `Secure`        |
 | `DEBUG_ERRORS`       | `0`                         | 置 `1` 才把异常原文显示在错误页；默认只写服务端日志 |
+| `API_DOCS_ENABLED`   | `0`                         | 置 `1` 才开放 `/api/docs` 与 `/openapi.json`（默认关闭） |
 
-登录失败限流：同一用户名 10 分钟内失败 5 次即锁 60 秒（见 `app/services/auth_service.py`）。
+借阅规则：`BLOCK_BORROW_ON_UNPAID` 与 `BLOCK_BORROW_ON_OVERDUE` 默认均为 `1`，
+分别拦截“有未缴罚款”和“有逾期未还图书”的读者继续借书；可在 `.env` 中按需关闭。
+
+登录失败限流：同一 IP + 用户名 10 分钟内失败 5 次即锁 60 秒，另设单 IP 失败总量上限；
+同一 IP 自助注册提交 10 分钟内超过 10 次会被限流（见 `app/services/auth_service.py`）。
 写操作另有表单令牌（CSRF）：每个 POST 表单带 `csrf_field`，服务端在路由依赖里校验，
 登录/登出会轮换令牌（见 `app/csrf.py`）。
 未登录只能看到公开首页（`/`，提供登录与注册入口）、登录页与注册页；图书/检索/作者/出版社/关于都在路由层要求登录；
-会话绑定本次进程启动，**应用重启后旧会话自动作废，需要重新登录**
-（共享电脑上的隐私边界，见 `app/security.py` 的 `SESSION_EPOCH`）。
+会话绑定本次进程启动，**应用重启后旧会话自动作废，需要重新登录**；
+修改/重置密码后，旧会话也会因口令指纹不匹配而立即失效
+（见 `app/security.py` 的 `SESSION_EPOCH` / `password_fingerprint`）。
 借阅规则里的 `MAX_RENEW` 受 `sql/01_schema.sql` 的 `ck_br_renew` 约束上限为 2，填更大只会被钳到 2 并在启动日志告警。
 
 ## 已知限制
@@ -228,10 +239,19 @@ SEEKDB_PASSWORD=libapp_dev_password
 - **seekdb 1.4.0 方言限制**（详见阶段三文档第 5 节）：
   - `ENUM` 列建索引后字符串等值查询报 `1210 Invalid argument` → 已改用 `VARCHAR + CHECK`；
   - `ALTER TABLE ADD VECTOR INDEX` 不支持 → 向量索引内联建表。
-- 种子数据的基准日期固定为 **2026-11-26**（`gen_seed.py` 内部使用），
-  但**查询与视图一律用 `CURDATE()`**，两者用途不同，不能混用。
+- 种子数据的基准日期默认取**生成当天**（`gen_seed.py` 可用 `--anchor YYYY-MM-DD`
+  或环境变量 `SEED_ANCHOR` 指定），重新生成后需重跑 `init_db.py`；查询与视图一律用
+  `CURDATE()`，两者用途不同，不能混用。若长时间不重新初始化，在借图书会自然变成逾期。
+- 完整封面图片检索需安装 `requirements-image.txt`；仅安装 `requirements.txt` 时
+  文本检索与借阅功能正常，图片上传会提示缺少可选依赖。
 
 ## 文档
+
+最终 Word 报告可由 Markdown 重新生成（需 `pip install python-docx`）：
+
+```powershell
+python scripts\export_report_docx.py
+```
 
 - [实验 0 实验步骤与实测结果](docs/实验0-环境配置与向量入门.md)
 - [实验 3 实验步骤与实测结果](docs/实验3-中文语义查询.md)
